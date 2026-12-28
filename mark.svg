@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -20 40 40" fill="#ff623c">
+  <defs>
+    <path id="leaf" d="M-2.5-19.3 2-19.4 6.2-4.9 4.6-3.9Z"/>
+    <g id="sector">
+      <use href="#leaf"/>
+      <use href="#leaf" transform="rotate(22.5)"/>
+      <use href="#leaf" transform="rotate(45)"/>
+      <use href="#leaf" transform="rotate(67.5)"/>
+    </g>
+  </defs>
+  <use href="#sector"/>
+  <use href="#sector" transform="rotate(90)"/>
+  <use href="#sector" transform="rotate(180)"/>
+  <use href="#sector" transform="rotate(270)"/>
+</svg>

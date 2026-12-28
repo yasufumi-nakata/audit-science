@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#131217">
+  <title>Paper Audit — AI review</title>
+  <meta name="description" content="An independent parody of Audit Science. AI takes the place of peer reviewers.">
+  <link rel="canonical" href="https://www.yasufumi.net/audit-science/">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;650;700;750&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=Newsreader:opsz,wght@60,450;60,500&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="paper.css">
+  <script type="module" src="paper.js"></script>
+</head>
+<body id="home">
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
+    <symbol id="lens" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7.5"/><path d="m15.5 15.5 6 6"/></symbol>
+  </svg>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="#home"><img src="mark.svg" width="35" height="35" alt="">Paper Audit</a>
+      <nav aria-label="Main">
+        <a href="#findings" aria-current="page">Findings</a>
+        <a href="#scorecard">Scorecard</a>
+        <a href="#methodology">Methodology</a>
+        <a href="#search" id="search-link" aria-label="Search"><svg class="icon" aria-hidden="true"><use href="#lens"/></svg><span>Search</span></a>
+      </nav>
+    </header>
+    <main>
+      <div id="overview">
+        <section class="hero" aria-label="Overview">
+          <div class="intro">
+            <h1 aria-label="AI review"><span class="strike">Peer<span class="edit">AI</span></span> review</h1>
+            <p>A parody of <a href="https://audit.science/">Audit Science<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a></p>
+          </div>
+          <div class="stats">
+            <a href="#scorecard"><b id="paper-count">0</b><span>Papers audited</span></a>
+            <a href="#findings"><b id="finding-count">0</b><span>Findings <svg class="icon down" aria-hidden="true"><use href="#arrow"/></svg></span></a>
+          </div>
+        </section>
+        <section id="findings" aria-labelledby="findings-title">
+          <div class="toolbar">
+            <h2 id="findings-title">Findings</h2>
+            <form role="search" action="#findings">
+              <svg class="icon" aria-hidden="true"><use href="#lens"/></svg>
+              <input id="q" aria-label="Search findings" type="search" placeholder="Search papers, journals or DOIs" autocomplete="off">
+              <kbd aria-hidden="true">/</kbd>
+            </form>
+          </div>
+          <div id="filters" hidden>
+            <select aria-label="Journal" id="journal"><option value="">All journals</option></select>
+            <select aria-label="Sort" id="sort"><option value="new">Newest first</option><option value="old">Oldest first</option></select>
+            <button id="random">Random finding ↗</button>
+          </div>
+          <div id="results" aria-live="polite"></div>
+          <div class="empty" id="empty">
+            <svg class="art" viewBox="0 0 132 100" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <g stroke="#8e8898" stroke-width="1.6">
+                <rect x="33" y="19" width="48" height="61" rx="3" transform="rotate(-12 57 50)" fill="#201f26"/>
+                <g transform="rotate(6 64 48)">
+                  <path d="M42 13h35l13 13v48q0 3-3 3H42q-3 0-3-3V16q0-3 3-3Z" fill="#26252e" stroke="#d3cdd4"/>
+                  <path d="M77 13v11q0 2 2 2h11M48 37h32M48 44h24M48 51h24M48 58h13M48 65h19"/>
+                  <path d="M48 25h18" stroke="#f5f1e8" stroke-width="3"/>
+                </g>
+              </g>
+              <g stroke="currentColor">
+                <path d="M100 16v9m-4-4.5h8M17 46v6m-3-3h6M110 32v4m-2-2h4" stroke-width="1.5"/>
+                <circle cx="86" cy="61" r="19" fill="#1b1a21" stroke-width="2.7"/>
+                <path d="M99.5 74.5 115 90" stroke-width="5"/>
+                <path d="M75 61q1-9 10-11" stroke-width="2"/>
+              </g>
+            </svg>
+            <h3>Nothing to report.</h3>
+            <p>No papers have been audited yet.</p>
+            <button id="clear" hidden>Clear search</button>
+          </div>
+        </section>
+      </div>
+      <section id="scorecard" class="page" hidden>
+        <h1>Scorecard</h1>
+        <p id="score-summary">No papers have been audited yet.</p>
+        <div id="journals"></div>
+        <a href="#findings">Back to findings ↗</a>
+      </section>
+      <section id="methodology" class="page" hidden>
+        <h1>Methodology</h1>
+        <p>Paper Audit is an independent parody of <a href="https://audit.science/">Audit Science ↗</a>.</p>
+        <p>We’ve replaced “Peer” with “AI” in the headline. That’s as far as the review has gone.</p>
+        <p id="method-status">Audits have yet to begin. The scorecard counts only completed reviews.</p>
+        <a href="#findings">Back to findings ↗</a>
+      </section>
+    </main>
+    <footer>
+      <a class="brand" href="#home"><img src="mark.svg" width="26" height="26" alt="">Paper Audit</a>
+      <div>
+        <a href="https://www.yasufumi.net/">Yasufumi Nakata <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+        <a href="https://github.com/yasufumi-nakata/audit-science">GitHub <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

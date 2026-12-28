@@ -146,3 +146,28 @@ footer .icon { width: 1em; height: 1em; color: var(--accent); }
   .wrap { width: 91%; }
   nav { gap: 12px; }
 }
+
+/* The archive and individual reviews work without JavaScript. */
+.review-page { width: min(100%, 875px); margin: clamp(38px,6vw,83px) auto; overflow-wrap: anywhere; }
+.return { display: inline-block; margin-bottom: 36px; color: var(--body); font-size: 15px; }
+.publication, .doi { font: 500 14px/1.6 var(--mono); color: var(--muted); }
+.review-page h1 { margin: 12px 0 18px; font: 500 clamp(36px,4.6vw,62px)/1.06 var(--serif); letter-spacing: -.045em; text-wrap: pretty; }
+.review-page h2 { margin: 60px 0 16px; font-size: 30px; letter-spacing: -.045em; }
+.review-page h1 span, .review-page h2 span, .doi { color: var(--accent); }
+.doi:hover { text-decoration: underline; text-underline-offset: 4px; }
+.review-page h1 + article { margin-top: 40px; }
+.review-page article { scroll-margin-top: 28px; }
+.review-page article:target { border-color: var(--accent); }
+.review-page article h3 { margin-top: 0; }
+.review-page .publication + h3 { margin-top: 8px; }
+.review-page article p { white-space: pre-line; }
+article { overflow-wrap: anywhere; }
+article h3 a { display: inline; font-size: inherit; text-decoration: none; }
+.no-findings { color: var(--body); border-top: 1px solid var(--rule); padding: 24px 0; }
+.page > a + a { margin-left: 20px; }
+@media (max-width: 720px) {
+  .review-page h2 { margin-top: 42px; }
+  .review-page article p { font-size: 16px; }
+  .review-page .publication, .doi { font-size: 13px; }
+  .page > a + a { display: block; margin: 15px 0 0; }
+}

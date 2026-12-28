@@ -6,7 +6,7 @@ const journal = byId("journal");
 const sort = byId("sort");
 const clear = byId("clear");
 const empty = byId("empty");
-const findings = reviews.flatMap(paper => paper.findings.map(finding => ({paper, finding})));
+const findings = reviews.flatMap(paper => paper.findings.map((finding, i) => ({paper, finding, number: i + 1})));
 const count = n => n.toLocaleString("en-US");
 byId("paper-count").textContent = count(reviews.length);
 byId("finding-count").textContent = count(findings.length);
@@ -18,7 +18,7 @@ if (reviews.length) {
     const papers = reviews.filter(p => p.journal === name);
     const n = papers.reduce((total, p) => total + p.findings.length, 0);
     const row = document.createElement("a");
-    row.href = "#findings?journal=" + encodeURIComponent(name);
+    row.href = n ? "#findings?journal=" + encodeURIComponent(name) : "papers/";
     row.textContent = name + " · " + count(papers.length) + " audited · " + count(n) + " findings";
     byId("journals").append(row);
     if (n) journal.add(new Option(name, name));
@@ -35,14 +35,17 @@ function showResults() {
     return words.every(word => text.includes(word));
   });
   matches.sort((a,b) => (a.paper.year - b.paper.year) * (sort.value === "new" ? -1 : 1));
-  byId("results").replaceChildren(...matches.map(({paper, finding}) => {
+  byId("results").replaceChildren(...matches.map(({paper, finding, number}) => {
     const article = document.createElement("article");
     const title = document.createElement("h3");
+    const link = document.createElement("a");
     const summary = document.createElement("p");
     const source = document.createElement("a");
-    title.textContent = finding.title;
+    link.href = "papers/" + paper.id + "/#finding-" + number;
+    link.textContent = finding.title;
+    title.append(link);
     summary.textContent = finding.summary;
-    source.href = "https://doi.org/" + paper.doi;
+    source.href = "papers/" + paper.id + "/";
     source.textContent = paper.title + " · " + paper.journal + " (" + paper.year + ") ↗";
     article.append(title, summary, source);
     return article;

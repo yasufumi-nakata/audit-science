@@ -1,0 +1,4 @@
+interface:
+  display_name: "Paper Audit のサイト更新"
+  short_description: "論文と指摘を照合し、可視化データや公開用の原稿を検証します"
+  default_prompt: "$paper-audit-site を使って、論文別の指摘と公開用データを照合し、公開せずに不足項目を報告してください。"

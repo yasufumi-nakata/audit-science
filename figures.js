@@ -159,7 +159,7 @@ export const figures = {
     type: "middle",
     title: ["Supplementary Fig. S57: three simulation runs", "補足図S57：3回のシミュレーション"],
     rows: [{ name: ["One time point of the first panel", "最初の図の、ある時点"], points: [[["Run 2", "2回目"], "1.2558"], [["Run 3", "3回目"], "1.27525"], [["Run 1", "1回目"], "1.2947"]], gap: "0.01945" }],
-    count: { n: 7068, of: 7068, text: ["time points in Fig. S57 and S58 have run 3 halfway between runs 1 and 2", "3回目が1回目と2回目の中間にある時点（補足図S57 と S58）"] }
+    count: { n: 7068, of: 7068, text: ["points in Fig. S57 and S58 have run 3 halfway between runs 1 and 2", "3回目が1回目と2回目の中間にある点（補足図S57 と S58）"] }
   },
   8533: {
     type: "pairs",

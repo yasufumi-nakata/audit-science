@@ -439,6 +439,41 @@ test("a paper lists its authors with the KAKENHI each has led, and everyone iden
   assert.doesNotMatch(await read("funding/index.html"), /noindex/);
 });
 
+test("the ranking counts the papers of every author and never merges namesakes", async t => {
+  const dir = await site(t, reviews, { funding, figures, people });
+  const read = name => readFile(join(dir, name), "utf8");
+  const plain = name => name.normalize("NFKD").toLowerCase().replace(/[^a-z]/g, "");
+  const counts = new Map();
+  for (const names of Object.values(people.authors)) for (const [name, number] of names.map(entry => [entry].flat())) {
+    const key = number ?? plain(name);
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  const html = await read("authors/index.html");
+  const rows = html.match(/<table class="people ranking">.*?<\/table>/s)[0].match(/<tr><th scope="row">.*?<\/tr>/gs).map(row => inLanguage(row, "ja"));
+  const listed = rows.slice(0, -1).map(row => [Number(row.match(/class="rank">(\d+)位/)[1]), row.match(/href="\.\/(\d{8})\//)?.[1] ?? plain(row.match(/<\/span><b>(.*?)<\/b> <small>/)[1]), Number(row.match(/<b>(\d+)本/)[1]), row.match(/href="\.\.\/papers\//g).length]);
+  assert.deepEqual(new Map(listed.map(([, key, n]) => [key, n])), new Map([...counts].filter(([, n]) => n > 1)));
+  for (const [rank, key, n, links] of listed) {
+    assert.equal(rank, 1 + [...counts.values()].filter(other => other > n).length, key);
+    assert.equal(links, n, key);
+  }
+  assert.ok(rows.at(-1).includes(`>${listed.length + 1}位</span>ほかの${counts.size - listed.length}人 `) && rows.at(-1).includes("<b>1本</b>"));
+  // Two people print their name as Kazuhiro Tanaka. Each is on one paper.
+  assert.equal(Object.values(people.authors).flat().filter(entry => entry[0] === "Kazuhiro Tanaka").length, 2);
+  assert.doesNotMatch(rows.join(""), /Kazuhiro Tanaka/);
+  // The home page links to the ranking and leaves the names out.
+  const home = await read("index.html");
+  assert.ok(inLanguage(home, "ja").includes(`著者${counts.size}人のうち、2本以上に名前が載っているのは${listed.length}人です。 <a href="authors/#listed">`));
+  assert.doesNotMatch(home, /Nakauchi|中内/);
+
+  const papers = prepareReviews([paper, imported]);
+  const names = { "10.0000/test.1": ["Wei Li-Wang", "Someone Else"], "10.0000/imported": ["Wei LiWang"] };
+  const papersOf = samePerson => prepareAuthors({ authors: names, samePerson }, papers).everyone.map(({ papers }) => papers.length);
+  assert.deepEqual(papersOf({ "Wei Li-Wang": ["A University", "A大学"] }), [2, 1]);
+  assert.deepEqual(papersOf({ "Wei Li-Wang": false }), [1, 1, 1]);
+  assert.throws(() => papersOf({}), /Check whether it is one person/);
+  assert.throws(() => papersOf({ "Wei Li-Wang": false, "Someone Else": ["A University", "A大学"] }), /not in several papers/);
+});
+
 test("the total counts what each year brought, and says what it leaves out", async t => {
   const grant = changes => ({ id: "PROJECT-1", title: "課題", type: "基盤研究(B)", years: [2020, 2022], paid: { 2020: 100, 2021: 200, 2022: 300 }, ...changes });
   const person = (grants, more) => ({ en: "Taro Test", ja: "試験 太郎", place: "東京大学", post: "教授", year: 2026, joined: 2, grants, ...more });

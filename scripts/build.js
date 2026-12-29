@@ -419,7 +419,10 @@ function fundingPage(rows, dates, { placesOf, institutions }) {
 // Authors. The papers give the names. KAKEN gives the grants that the identified ones have led.
 const amountOf = ({ paid = {}, later = 0, total = 0 }) => Object.values(paid).reduce((all, amount) => all + amount, 0) + later + total;
 
-export function prepareAuthors({ authors = {}, researchers = {}, places = {}, institutions = {}, grantTypes = {} }, papers) {
+// A name without case, accents, spaces and hyphens, which differ between papers.
+const letters = name => name.normalize("NFKD").toLowerCase().replace(/\P{L}/gu, "");
+
+export function prepareAuthors({ authors = {}, samePerson = {}, researchers = {}, places = {}, institutions = {}, grantTypes = {} }, papers) {
   const byDoi = new Map(papers.map(paper => [paper.doi.toLowerCase(), paper]));
   const amount = (value, field) => {
     if (!Number.isInteger(value) || value < 1) throw new Error(`Invalid amount in ${field}`);
@@ -470,7 +473,16 @@ export function prepareAuthors({ authors = {}, researchers = {}, places = {}, in
     for (const name of names) label(name, institutions, `institutions of ${doi}`);
     return [paper, names];
   }));
-  return { lists, placesOf: paper => named.get(paper) ?? [], researchers: [...byNumber.values()], institutions, grantTypes };
+  // Everyone that the papers name, with their papers. Two entries without a number are one person only when samePerson says so.
+  const byName = Map.groupBy([...lists].flatMap(([paper, names]) => names.filter(({ person }) => !person).map(({ name }) => ({ name, paper }))), ({ name }) => letters(name));
+  const checkedNames = new Map(Object.entries(samePerson).map(([name, place]) => [letters(name), { name, place }]));
+  for (const [key, { name }] of checkedNames) if (!(byName.get(key)?.length > 1)) throw new Error(`${name} in samePerson is not in several papers`);
+  const others = [...byName].flatMap(([key, entries]) => {
+    if (entries.length > 1 && !checkedNames.has(key)) throw new Error(`${entries[0].name} is in the author lists ${entries.length} times. Check whether it is one person and add the name to samePerson`);
+    const { name, place } = checkedNames.get(key) ?? {};
+    return place ? [{ en: name, place, papers: entries.map(({ paper }) => paper) }] : entries.map(({ name, paper }) => ({ en: name, papers: [paper] }));
+  });
+  return { lists, placesOf: paper => named.get(paper) ?? [], researchers: [...byNumber.values()], everyone: [...byNumber.values(), ...others], institutions, grantTypes };
 }
 
 // research-er.jp asks automated readers to stay away, so its page numbers are known for a few people only.
@@ -620,7 +632,34 @@ function authorPage(person, { institutions, grantTypes, lists, read }, grantOf) 
     `, grants.length >= listed ? "list.js" : "");
 }
 
-function authorIndex({ researchers, institutions, lists, read }) {
+const several = everyone => everyone.filter(({ papers }) => papers.length > 1);
+const paperCount = n => both(`${n} ${n === 1 ? "paper" : "papers"}`, `${n}本`);
+
+// Who is named on the most papers of this site. Nearly everyone is on one, so they share the last row.
+function ranking(everyone, institutions, papers) {
+  const family = ({ en }) => en.split(" ").at(-1);
+  const top = several(everyone).sort((a, b) => b.papers.length - a.papers.length || family(a).localeCompare(family(b), "en"));
+  if (!top.length) return "";
+  const rank = n => 1 + everyone.filter(({ papers }) => papers.length > n).length;
+  const row = (n, name, detail, links) => `
+            <tr><th scope="row"><span class="rank">${both(`#${rank(n)}`, `${rank(n)}位`)}</span>${name} <small>${detail}</small></th><td><b>${paperCount(n)}</b>${share(n, top[0].papers.length)}</td><td>${links}</td></tr>`;
+  const rest = everyone.length - top.length;
+  return `<section id="listed" aria-labelledby="listed-title">
+        <h2 id="listed-title">${both("Most listed authors", "記載数ランキング")}</h2>
+        <p class="caption">${both(`Authors by how many of the ${papers} papers here name them. The site lists only papers with a critical finding, so the count says nothing about the rest of a person’s work.`, `このサイトの${papers}本のうち、著者として名前が載っている本数の順です。重大な指摘がある論文だけを載せているため、その人の仕事全体を表すものではありません。`)}</p>
+        <table class="people ranking">
+          <thead><tr><th scope="col">${both("Author", "著者")}</th><th scope="col">${both("Listed on", "記載数")}</th><th scope="col">${both("Papers", "論文")}</th></tr></thead>
+          <tbody>${top.map(({ number, en, ja, place, papers }) => {
+    const [placeEn, placeJa] = number ? [institutions[place], place] : place;
+    return row(papers.length, number ? `<a href="./${number}/">${both(escape(en), escape(ja))}</a>` : `<b>${escape(en)}</b>`, both(escape(placeEn), `${number ? `${escape(en)} · ` : ""}${escape(placeJa)}`),
+      papers.map(paper => `<a href="../papers/${paper.id}/">${escape(paper.journal)} (${paper.year}) ↗</a>`).join(" "));
+  }).join("")}${rest ? row(1, both(`${rest} others`, `ほかの${rest}人`), both("Named on their papers’ pages", "名前は各論文のページにあります"), "") : ""}
+          </tbody>
+        </table>
+      </section>`;
+}
+
+function authorIndex({ researchers, everyone, institutions, lists, read }) {
   const people = [...researchers].sort((a, b) => b.total - a.total || a.en.localeCompare(b.en, "en"));
   const largest = Math.max(...people.map(person => person.total));
   const all = [...lists.values()].flat().length;
@@ -629,7 +668,9 @@ function authorIndex({ researchers, institutions, lists, read }) {
       <h1>${both("Authors", "著者")} <span>${people.length}</span></h1>
       <p class="lede">${both("Authors of the papers on this site, and the KAKENHI grants they have led.", "このサイトの論文の著者と、研究代表者として獲得した科研費の累計。")}</p>
       <p class="notice">${both("These people wrote papers with a finding made by AI, which the editor may not have checked. They may not have worked on the part in question, and being listed here does not mean that they did anything wrong. The amounts are not the money spent on those papers.", "AIの指摘がある論文の著者です。指摘は編集者が確認していないことがあり、指摘された部分をその人が担当したとは限りません。ここに載っていることは、不正を意味しません。金額は、その論文に使われた額ではありません。")}</p>
-      ${people.length ? `<form class="filters" role="search" data-of="people" hidden>
+      ${ranking(everyone, institutions, lists.size)}
+      ${people.length ? `<h2>${both("KAKENHI led, in total", "科研費の累計")}</h2>
+      <form class="filters" role="search" data-of="people" hidden>
         ${search("Name or institution", "氏名、所属")}
         ${select("place", "Institution", "所属", [any, ...placeOptions(people.map(person => person.place), institutions)])}
         ${select("amount", "KAKENHI led, in total", "科研費の累計", [any, ...totalRanges])}
@@ -645,11 +686,16 @@ function authorIndex({ researchers, institutions, lists, read }) {
       ${listEmpty("Nobody matches these filters.", "条件に合う著者はいません。")}` : ""}
       <h2>${both("How this list was made", "この一覧の作り方")}</h2>
       <p class="caption">${both(`The papers have ${all} author entries. This list has the ${people.length} people who could be identified in KAKEN, by the grants that a paper names, by co-investigators, or by name and institution. A mix-up with someone of the same name is still possible. The others, most of them outside Japan, are named on each paper’s page only.`, `論文の著者は延べ${all}人です。このうち KAKEN で特定できた${people.length}人を載せています。論文にある課題番号、共同研究者、氏名と所属から判断しました。同姓同名の別人である可能性は残ります。そのほかの著者（多くは海外の人）は、各論文のページに名前だけを載せています。`)}</p>
+      <p class="caption">${both("The ranking covers all authors. People who share a name were told apart by KAKEN number, institution and co-authors.", "記載数ランキングは、すべての著者を対象にしています。名前が同じ人は、KAKEN の研究者番号、所属、共著者で見分けました。")}</p>
       <p class="caption">${both(`Amounts were read in KAKEN on ${read}. They add up the projects each person led, for whole projects, with direct and indirect costs and what is planned for later years. AMED, JST and other funds are not included. The institution is the latest one in KAKEN, which can differ from the one on the paper.`, `金額は KAKEN で調べました（${read} 時点）。研究代表者を務めた課題の、直接経費と間接経費を合わせた課題全体の額で、今後の予定額も含みます。AMED や JST などの資金は含みません。所属は KAKEN にある最新のもので、論文に書かれた所属とは異なることがあります。`)}</p>
       <p class="caption">${both("The links to research-er.jp open that site’s page for the person, or a web search of the site for their name and institution.", "日本の研究.com へのリンクは、本人のページか、氏名と所属でそのサイトの中を探す検索結果を開きます。")}</p>
       <p class="caption">${creditKaken}</p>
     `, people.length ? "list.js" : "");
 }
+
+// The Scorecard only links to the ranking. The home page is open to search engines, and the author pages are not.
+const byAuthor = everyone => several(everyone).length ? `<h2>${both("By author", "著者別")}</h2>
+          <p class="caption">${both(`Of the ${everyone.length} authors, ${several(everyone).length} are named on more than one paper.`, `著者${everyone.length}人のうち、2本以上に名前が載っているのは${several(everyone).length}人です。`)} <a href="authors/#listed">${both("Most listed authors ↗", "著者の記載数ランキング ↗")}</a></p>` : "";
 
 // Figures join the findings by Audit Science number.
 export function checkFigures(input, papers) {
@@ -686,6 +732,7 @@ export async function buildSite(input, output, { funding = [], figures = {}, peo
     .replaceAll("<!-- budgets -->", budgets.length)
     .replace("<!-- places -->", options(placeOptions(papers.flatMap(paper => paper.findings.map(() => authors.placesOf(paper))), authors.institutions)))
     .replace("<!-- amounts -->", options([...budgetRanges, unfunded]))
+    .replace("<!-- by author -->", byAuthor(authors.everyone))
     .replace('id="empty"', papers.length ? 'id="empty" hidden' : 'id="empty"');
   await writeFile(join(output, "index.html"), home);
   // The funding line in a figure links from where the figure stands.

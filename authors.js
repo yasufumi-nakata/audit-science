@@ -3,6 +3,13 @@
 // and were processed for this site. An author without a number was not identified there, so the site gives no amount for them.
 export const checked = "2026-12-30";
 
+// Authors without a number whose name is in several of the papers. The name alone does not show that it is one person,
+// so check the ORCID iD, the institution and the co-authors. Give the institution for one person, or false for different people.
+export const samePerson = {
+  "Hua-Chuan Zheng": ["Affiliated Hospital of Chengde Medical University", "承徳医学院附属病院"],
+  "Hang Xue": ["Affiliated Hospital of Chengde Medical University", "承徳医学院附属病院"]
+};
+
 export const authors = {
   "10.1038/s43587-025-01057-z": [["Masahiro Wakita", "70794668"], "Koyu Ito", "Kaho Fujii", "Dai Sakamoto", ["Takumi Mikawa", "90608051"], "Sho Sugawara", "Xiangyu Zhou", "Jeong Hoon Park", "Hideka Miyagawa", ["Daisuke Motooka", "10636830"], ["Emi Ogasawara", "70778274"], ["Naotada Ishihara", "10325516"], ["Akiko Takahashi", "60380052"], ["Hiroshi Kondoh", "80402890"], ["Eiji Hara", "80263268"]],
   "10.1038/s41467-026-71749-6": ["Kerstin Filippi", "Kathrin Graf-Riesen", "Maithreyan Kuppusamy", "Andreas Unger", ["Kenichi Kimura", "50633153"], "Martin Matijass", "Henrique Baeta", "Magdalena Podlacha", "Daniel Haertter", "Alexei P. Kudin", "Martin Wiemann", "Grzegorz Węgrzyn", "Cornelia Kornblum", "Jens Reimann", "Wolfgang A. Linke", "Pitter F. Huesgen", "Wolfram S. Kunz", "Bernd K. Fleischmann", "Michael Hesse"],

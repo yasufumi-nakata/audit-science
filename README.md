@@ -36,6 +36,7 @@ Each paper page lists the paper's authors under its title. Those identified in K
 
 - Identify a person by a grant that the paper names, by co-investigators, or by name and institution, and check the field and the years. The tests fail when a paper has no entry. When in doubt, leave the researcher number out. The page then shows the name without an amount.
 - A total adds up the grants a person led, for whole projects. A finished grant counts what each year brought. One that ended early or was declined counts only the years before that. One that is on hold, that has no amount in KAKEN, or that the person only joined is not counted.
+- The Authors page also ranks everyone by how many of the papers name them. Authors without a researcher number count as one person only when `samePerson` in `authors.js` says so, because different people share names. The build stops when such a name turns up in a second paper, so that somebody checks it. The Scorecard links to the ranking and leaves the names out, because search engines may list the home page.
 - Do not suggest that an author is responsible for a finding. Author pages say that the person may not have worked on the part in question, and they ask search engines not to list them.
 - research-er.jp turns automated readers away. Do not fetch its pages or copy its amounts. `page` holds a person's number there when a web search has shown it. For the others the link opens a web search of that site for the name and institution.
 

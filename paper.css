@@ -146,6 +146,10 @@ footer .icon { width: 1em; height: 1em; color: var(--accent); }
   .wrap { width: 91%; }
   nav { gap: 7px; font-size: 11.5px; letter-spacing: -.01em; }
 }
+/* The menu has no room for the search icon here. The search field is at the top of the findings. */
+@media (max-width: 340px) {
+  #search-link { display: none; }
+}
 
 /* The archive and individual reviews work without JavaScript. */
 .review-page { width: min(100%, 875px); margin: clamp(38px,6vw,83px) auto; overflow-wrap: anywhere; }
@@ -302,6 +306,12 @@ summary + .grants { margin-top: 8px; }
 .people td a { color: var(--body); font-size: 13px; text-decoration: underline; text-decoration-color: #716d76; text-underline-offset: .18em; }
 .people td a:hover, .people th a:hover { color: var(--accent); }
 .people .project { display: block; min-width: 2px; height: 4px; margin-top: 6px; border-radius: 2px; background: #338ced; }
+.people.ranking th:first-child { position: relative; padding-left: 48px; }
+.ranking th b { font-weight: 600; }
+.rank { position: absolute; left: 0; color: var(--muted); }
+.people.ranking td:nth-child(3) { width: 38%; white-space: normal; }
+.ranking td a { display: block; }
+.ranking td a + a { margin-top: 4px; }
 #authors h2 { margin-top: 44px; }
 #authors summary { padding: 12px 0; border-top: 1px solid var(--rule); font-size: 15px; font-weight: 600; }
 #authors details .people { margin-top: 0; }
@@ -333,7 +343,8 @@ summary + .grants { margin-top: 8px; }
   .people tr { display: grid; grid-template-columns: minmax(0, 1fr) 37%; }
   .people td:nth-child(2) { width: auto; }
   .people tbody td:nth-child(3) { grid-column: 1 / -1; width: auto; margin-top: -7px; padding: 0 0 11px; border-top: none; }
-  .people thead td { display: none; }
+  .people thead td, .ranking thead th:nth-child(3) { display: none; }
+  .people.ranking tbody td:nth-child(3) { width: auto; padding-left: 48px; }
   .by-year .plot ol { height: 144px; gap: 1px; }
 }
 

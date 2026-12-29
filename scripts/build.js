@@ -36,7 +36,8 @@ export function prepareReviews(input) {
     if (!/^[1-9]\d{3}$/.test(paper.year)) throw new Error(`Invalid publication year in ${field}`);
     // Every page must say who wrote the review and what a person checked.
     const reviewer = text(paper.reviewer, field + ".reviewer");
-    const checked = text(paper.checked, field + ".checked");
+    // Unless the editor wrote down what they checked, the page says the review was not checked.
+    const checked = paper.checked === undefined || paper.checked === false ? null : text(paper.checked, field + ".checked");
     const reviewed = text(paper.reviewed, field + ".reviewed");
     if (!/^\d{4}-\d{2}-\d{2}$/.test(reviewed) || Number.isNaN(Date.parse(reviewed + "T00:00:00Z"))
       || new Date(reviewed + "T00:00:00Z").toISOString().slice(0, 10) !== reviewed) {
@@ -87,7 +88,7 @@ function page(path, title, description, content) {
     <footer>
       <a href="https://audit.science/">A parody of Audit Science ↗</a>
       <a href="https://github.com/yasufumi-nakata/audit-science">GitHub ↗</a>
-      <p class="note">Not affiliated with Audit Science. AI-written reviews, not allegations of misconduct.</p>
+      <p class="note">Not affiliated with Audit Science. AI-written reviews, not all checked by the editor, and not allegations of misconduct.</p>
     </footer>
   </div>
 </body>
@@ -111,7 +112,7 @@ function paperPage(paper) {
         <dl>
           <dt>Written by</dt><dd>${escape(reviewer)}</dd>
           <dt>Review date</dt><dd><time datetime="${reviewed}">${reviewed}</time></dd>
-          <dt>Checked by a person</dt><dd>${escape(checked)}</dd>
+          <dt>Checked by the editor</dt><dd>${checked ? escape(checked) : "Not checked. Published as the AI wrote it."}</dd>
         </dl>
       </section>
       <h2>Findings <span>${findings.length}</span></h2>
@@ -119,7 +120,7 @@ function paperPage(paper) {
         <h3><a href="#finding-${index + 1}">${escape(finding.title)}</a></h3>
         <p>${escape(finding.summary)}</p>
       </article>`).join("\n      ") || '<p class="no-findings">This review recorded no findings.</p>'}
-      <p class="notice">These findings were written by an AI system and have not been through journal peer review. They describe possible discrepancies, not allegations of misconduct, fraud or intent by any author. Read the original paper before relying on them. <a href="../../#methodology">Methodology</a> · <a href="${escape(report)}">Report an error ↗</a></p>
+      <p class="notice">These findings were written by an AI system and have not been through journal peer review.${checked ? "" : " The editor has not checked them."} They describe possible discrepancies, not allegations of misconduct, fraud or intent by any author. Read the original paper before relying on them. <a href="../../#methodology">Methodology</a> · <a href="${escape(report)}">Report an error ↗</a></p>
     `;
   return page(`papers/${id}/`, title, `${journal} (${year}) · ${findingCount(paper)}. ${title}`, content);
 }
@@ -129,7 +130,7 @@ function archive(papers) {
   return page("papers/", "Papers audited", "All papers reviewed by Paper Audit, including reviews with no findings.", `
       <a class="return" href="../">← Paper Audit</a>
       <h1>Papers audited <span>${entries.length}</span></h1>
-      <p class="notice">Reviews are written by AI and supplied by the editor. Findings are not allegations of misconduct. <a href="../#methodology">Methodology</a></p>
+      <p class="notice">Reviews are written by AI, and the editor has not checked every one. Findings are not allegations of misconduct. <a href="../#methodology">Methodology</a></p>
       ${entries.map(paper => `<article>
         <div class="publication">${escape(paper.journal)} · ${paper.year} · ${findingCount(paper)}</div>
         <h3><a href="./${paper.id}/">${escape(paper.title)} ↗</a></h3>

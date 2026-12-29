@@ -4,9 +4,9 @@
 
 ## How reviews are made
 
-AI systems write the reviews in place of peer reviewers. The editor, Yasufumi Nakata, chooses the papers, supplies the completed reviews and decides what is published. The build does not audit papers, and it does not import, copy or republish data or findings from Audit Science or any other service.
+AI systems write the reviews in place of peer reviewers. The editor, Yasufumi Nakata, publishes them but does not check every one. Some reviews are published exactly as the AI wrote them. The build does not audit papers, and it does not import, copy or republish data or findings from Audit Science or any other service.
 
-Every paper page states which AI system wrote the review, the review date, and what a person checked before publication. The build fails if any of these is missing.
+Every paper page states which AI system wrote the review, the review date, and whether the editor checked it. The build fails if the AI system or the date is missing. A review without a `checked` note is shown as not checked.
 
 ## What a finding means
 
@@ -27,9 +27,9 @@ Add one object per paper to the `reviews` array in [reviews.js](reviews.js) and 
 | `year` | Four-digit publication year |
 | `doi` | DOI or DOI URL |
 | `reviewer` | The AI system, with its version, that wrote the review |
-| `checked` | What a person checked before publication, as plain text. Write `"None."` when nobody checked the review. |
 | `reviewed` | Review date as `YYYY-MM-DD` |
 | `findings` | Array of objects with `title` and `summary` as plain text. Use `[]` for an audited paper with no findings. |
+| `checked` | Optional. What the editor checked before publication, as plain text. Leave it out when the editor did not check the review, and the page says "Not checked". |
 | `id` | Optional permanent URL identifier, such as `"000001"`. Use lowercase letters, digits, periods and hyphens. |
 
 By default the DOI determines the path. For example, DOI `10.0000/Example.1` maps to `/audit-science/papers/10.0000-example.1/`. Supplying `id: "000001"` gives `/audit-science/papers/000001/`. Keep the identifier stable after publication. A title change or reordering does not affect the URL.

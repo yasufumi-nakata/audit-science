@@ -1,6 +1,20 @@
 # Paper Audit
 
-[Paper Audit](https://www.yasufumi.net/audit-science/) is an independent, dark-mode parody of [Audit Science](https://audit.science/). It publishes completed reviews supplied by the editor. The build does not audit papers or import results from another service.
+[Paper Audit](https://www.yasufumi.net/audit-science/) is an independent, dark-mode parody of [Audit Science](https://audit.science/). It is not affiliated with or endorsed by Audit Science.
+
+## How reviews are made
+
+AI systems write the reviews in place of peer reviewers. The editor, Yasufumi Nakata, chooses the papers, supplies the completed reviews and decides what is published. The build does not audit papers, and it does not import, copy or republish data or findings from Audit Science or any other service.
+
+Every paper page states which AI system wrote the review, the review date, and what a person checked before publication. The build fails if any of these is missing.
+
+## What a finding means
+
+A finding describes a possible discrepancy in a published paper and its possible effect on the results, as read by an AI system. It is not an allegation of misconduct, fraud or intent by any author, and it has not been through journal peer review. The home page, the methodology section, the paper index and every paper page say so.
+
+## Corrections
+
+To report a wrong or unfair finding, [open an issue](https://github.com/yasufumi-nakata/audit-science/issues/new) with the paper's DOI and the finding number. Each paper page links to a prefilled issue. Findings shown to be wrong are corrected or removed.
 
 ## Publish a review
 
@@ -12,6 +26,9 @@ Add one object per paper to the `reviews` array in [reviews.js](reviews.js) and 
 | `journal` | Publication name |
 | `year` | Four-digit publication year |
 | `doi` | DOI or DOI URL |
+| `reviewer` | The AI system, with its version, that wrote the review |
+| `checked` | What a person checked before publication, as plain text. Write `"None."` when nobody checked the review. |
+| `reviewed` | Review date as `YYYY-MM-DD` |
 | `findings` | Array of objects with `title` and `summary` as plain text. Use `[]` for an audited paper with no findings. |
 | `id` | Optional permanent URL identifier, such as `"000001"`. Use lowercase letters, digits, periods and hyphens. |
 

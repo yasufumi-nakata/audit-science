@@ -91,7 +91,8 @@ article a { display: inline-block; margin-top: 10px; font-size: 14px; }
 .page p,article p { margin-top: 14px; color: var(--body); font-size: 18px; line-height: 1.65; font-weight: 400; }
 .page > a { display: inline-block; margin-top: 30px; color: var(--accent); }
 #journals a { display: block; padding: 20px 0; border-bottom: 1px solid var(--rule); }
-footer { border-top: 1px solid #827e86; padding: 32px 0 42px; justify-content: space-between; }
+footer { border-top: 1px solid #827e86; padding: 32px 0 42px; justify-content: space-between; flex-wrap: wrap; row-gap: 18px; }
+footer .note { flex-basis: 100%; color: var(--muted); font-size: 13px; }
 footer .brand { font-size: 22px; gap: 8px; }
 footer div { gap: 30px; color: var(--body); font-size: 14px; }
 footer .icon { width: 1em; height: 1em; color: var(--accent); }
@@ -170,4 +171,17 @@ article h3 a { display: inline; font-size: inherit; text-decoration: none; }
   .review-page article p { font-size: 16px; }
   .review-page .publication, .doi { font-size: 13px; }
   .page > a + a { display: block; margin: 15px 0 0; }
+}
+
+/* Disclosure of who wrote each review and what it does not claim. */
+.intro p.disclosure { max-width: 34em; font-size: 15px; color: var(--muted); }
+.page h2 { margin-top: 42px; font-size: 26px; letter-spacing: -.04em; }
+.provenance dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 24px; margin: 0; border-top: 1px solid var(--rule); padding-top: 18px; }
+.provenance dt { font: 500 14px/1.6 var(--mono); color: var(--muted); }
+.provenance dd { margin: 0; color: var(--body); white-space: pre-line; }
+.notice { margin: 36px 0 0; padding: 18px 20px; border: 1px solid var(--rule); border-radius: 6px; color: var(--body); font-size: 15px; line-height: 1.6; }
+.notice a { text-decoration: underline; text-decoration-color: #716d76; text-underline-offset: .18em; }
+@media (max-width: 720px) {
+  .provenance dl { grid-template-columns: 1fr; gap: 2px; }
+  .provenance dd + dt { margin-top: 10px; }
 }

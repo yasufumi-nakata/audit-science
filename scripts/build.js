@@ -4,6 +4,7 @@ import { reviews } from "../reviews.js";
 
 const root = join(import.meta.dirname, "..");
 const base = "https://www.yasufumi.net/audit-science/";
+const issues = "https://github.com/yasufumi-nakata/audit-science/issues/new";
 
 function text(value, field) {
   if (typeof value !== "string" || !value.trim()) throw new Error(`Missing ${field}`);
@@ -33,12 +34,20 @@ export function prepareReviews(input) {
     const title = text(paper.title, field + ".title");
     const journal = text(paper.journal, field + ".journal");
     if (!/^[1-9]\d{3}$/.test(paper.year)) throw new Error(`Invalid publication year in ${field}`);
+    // Every page must say who wrote the review and what a person checked.
+    const reviewer = text(paper.reviewer, field + ".reviewer");
+    const checked = text(paper.checked, field + ".checked");
+    const reviewed = text(paper.reviewed, field + ".reviewed");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(reviewed) || Number.isNaN(Date.parse(reviewed + "T00:00:00Z"))
+      || new Date(reviewed + "T00:00:00Z").toISOString().slice(0, 10) !== reviewed) {
+      throw new Error(`Invalid review date in ${field}. Use YYYY-MM-DD.`);
+    }
     if (!Array.isArray(paper.findings)) throw new Error(`Expected an array in ${field}.findings`);
     const findings = paper.findings.map((item, i) => ({
       title: text(item?.title, `${field}.findings[${i}].title`),
       summary: text(item?.summary, `${field}.findings[${i}].summary`)
     }));
-    return { id, doi, title, journal, year: Number(paper.year), findings };
+    return { id, doi, title, journal, year: Number(paper.year), reviewer, checked, reviewed, findings };
   });
 }
 
@@ -78,6 +87,7 @@ function page(path, title, description, content) {
     <footer>
       <a href="https://audit.science/">A parody of Audit Science ↗</a>
       <a href="https://github.com/yasufumi-nakata/audit-science">GitHub ↗</a>
+      <p class="note">Not affiliated with Audit Science. AI-written reviews, not allegations of misconduct.</p>
     </footer>
   </div>
 </body>
@@ -88,18 +98,28 @@ function page(path, title, description, content) {
 const findingCount = paper => `${paper.findings.length} ${paper.findings.length === 1 ? "finding" : "findings"}`;
 
 function paperPage(paper) {
-  const { id, title, journal, year, doi, findings } = paper;
+  const { id, title, journal, year, doi, reviewer, checked, reviewed, findings } = paper;
   const source = doi.split("/").map(encodeURIComponent).join("/");
+  const report = `${issues}?title=${encodeURIComponent("Correction: " + doi)}`;
   const content = `
       <a class="return" href="../">← All papers</a>
       <div class="publication">${escape(journal)} · ${year}</div>
       <h1>${escape(title)}</h1>
       <a class="doi" href="https://doi.org/${escape(source)}">DOI ${escape(doi)} ↗</a>
+      <section class="provenance" aria-labelledby="provenance-title">
+        <h2 id="provenance-title">How this review was made</h2>
+        <dl>
+          <dt>Written by</dt><dd>${escape(reviewer)}</dd>
+          <dt>Review date</dt><dd><time datetime="${reviewed}">${reviewed}</time></dd>
+          <dt>Checked by a person</dt><dd>${escape(checked)}</dd>
+        </dl>
+      </section>
       <h2>Findings <span>${findings.length}</span></h2>
       ${findings.map((finding, index) => `<article id="finding-${index + 1}">
         <h3><a href="#finding-${index + 1}">${escape(finding.title)}</a></h3>
         <p>${escape(finding.summary)}</p>
       </article>`).join("\n      ") || '<p class="no-findings">This review recorded no findings.</p>'}
+      <p class="notice">These findings were written by an AI system and have not been through journal peer review. They describe possible discrepancies, not allegations of misconduct, fraud or intent by any author. Read the original paper before relying on them. <a href="../../#methodology">Methodology</a> · <a href="${escape(report)}">Report an error ↗</a></p>
     `;
   return page(`papers/${id}/`, title, `${journal} (${year}) · ${findingCount(paper)}. ${title}`, content);
 }
@@ -109,6 +129,7 @@ function archive(papers) {
   return page("papers/", "Papers audited", "All papers reviewed by Paper Audit, including reviews with no findings.", `
       <a class="return" href="../">← Paper Audit</a>
       <h1>Papers audited <span>${entries.length}</span></h1>
+      <p class="notice">Reviews are written by AI and supplied by the editor. Findings are not allegations of misconduct. <a href="../#methodology">Methodology</a></p>
       ${entries.map(paper => `<article>
         <div class="publication">${escape(paper.journal)} · ${paper.year} · ${findingCount(paper)}</div>
         <h3><a href="./${paper.id}/">${escape(paper.title)} ↗</a></h3>

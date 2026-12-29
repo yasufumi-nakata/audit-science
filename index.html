@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#131217">
   <title>Paper Audit — AI review</title>
-  <meta name="description" content="An independent parody of Audit Science. AI takes the place of peer reviewers.">
+  <meta name="description" content="An independent parody of Audit Science. AI systems write the reviews in place of peer reviewers. Findings are not allegations of misconduct.">
   <link rel="canonical" href="https://www.yasufumi.net/audit-science/">
   <link rel="icon" href="mark.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -36,6 +36,7 @@
           <div class="intro">
             <h1 aria-label="AI review"><span class="strike">Peer<span class="edit">AI</span></span> review</h1>
             <p>A parody of <a href="https://audit.science/">Audit Science<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a></p>
+            <p class="disclosure" id="disclosure">Reviews are written by AI, not by peer reviewers. Findings are not allegations of misconduct. <a href="#methodology">How it works</a></p>
           </div>
           <div class="stats">
             <a href="papers/"><b id="paper-count">0</b><span>Papers audited</span></a>
@@ -89,8 +90,16 @@
       </section>
       <section id="methodology" class="page" hidden>
         <h1>Methodology</h1>
-        <p>Paper Audit is an independent parody of <a href="https://audit.science/">Audit Science ↗</a>.</p>
-        <p>Each audited paper has its own page with a link to the original publication. A paper counts once, even when the review records several findings or none at all.</p>
+        <p>Paper Audit is an independent parody of <a href="https://audit.science/">Audit Science ↗</a>. It is not affiliated with or endorsed by Audit Science. It does not import, copy or republish any Audit Science data or findings.</p>
+        <h2>Who reviews the papers</h2>
+        <p>AI systems write the reviews in place of peer reviewers. Yasufumi Nakata, the editor, chooses the papers, supplies the completed reviews and decides what is published. The site itself runs no checks on papers.</p>
+        <p>Each paper’s page states which AI system wrote the review, when it was written, and what a person checked before publication. Where a page says that no person checked the review, its findings are the AI’s claims as written.</p>
+        <h2>What a finding is and is not</h2>
+        <p>A finding describes a possible discrepancy in a published paper and its possible effect on the results. It is an AI’s reading of the paper, not a verdict. Findings are not allegations of misconduct, fraud or intent by any author, and they have not been through journal peer review. Read the original paper and any published corrections before relying on a finding.</p>
+        <h2>What the numbers mean</h2>
+        <p><strong>Papers audited</strong> counts papers with a published review on this site, including reviews that recorded no findings. The editor chooses which papers to review, so these counts say nothing about error rates in science.</p>
+        <h2>Corrections</h2>
+        <p>If you think a finding is wrong or unfair, <a href="https://github.com/yasufumi-nakata/audit-science/issues/new">open an issue on GitHub ↗</a> with the paper’s DOI and the finding number. Findings shown to be wrong are corrected or removed.</p>
         <p id="method-status">Audits have yet to begin.</p>
         <a href="#findings">Back to findings ↗</a>
       </section>
@@ -101,6 +110,7 @@
         <a href="https://www.yasufumi.net/">Yasufumi Nakata <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
         <a href="https://github.com/yasufumi-nakata/audit-science">GitHub <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
       </div>
+      <p class="note">Not affiliated with Audit Science. AI-written reviews, not allegations of misconduct.</p>
     </footer>
   </div>
 </body>

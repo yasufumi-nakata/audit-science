@@ -7,7 +7,8 @@ import { buildSite, prepareReviews } from "../scripts/build.js";
 
 const paper = {
   title: 'Test <title> & "quotes"', journal: "Test journal", year: 2025,
-  doi: "https://doi.org/10.0000/Test.1", findings: []
+  doi: "https://doi.org/10.0000/Test.1", reviewer: "Example AI <model>", checked: "None.",
+  reviewed: "2026-12-29", findings: []
 };
 
 async function site(t, items) {
@@ -70,4 +71,37 @@ test("fail the build on duplicate, unsafe or incomplete inputs", () => {
   assert.throws(() => prepareReviews([{...paper, id: "../outside"}]), /Invalid page ID/);
   assert.throws(() => prepareReviews([{...paper, doi: "no DOI"}]), /Invalid DOI/);
   assert.throws(() => prepareReviews([{...paper, findings: [{title: "Test"}]}]), /summary/);
+  assert.throws(() => prepareReviews([{...paper, reviewer: " "}]), /reviewer/);
+  assert.throws(() => prepareReviews([{...paper, checked: undefined}]), /checked/);
+  assert.throws(() => prepareReviews([{...paper, reviewed: "2026-02-30"}]), /Invalid review date/);
+  assert.throws(() => prepareReviews([{...paper, reviewed: "29/12/2026"}]), /Invalid review date/);
+});
+
+test("every page says who reviewed, what a person checked and what a finding is not", async t => {
+  const checkedPaper = {...paper, id: "000003", doi: "10.0000/test-3", checked: "The editor compared finding 1 with Figure 2.",
+    findings: [{title: "One", summary: "Text"}]};
+  const dir = await site(t, [paper, checkedPaper]);
+  const read = name => readFile(join(dir, name), "utf8");
+  for (const name of ["papers/10.0000-test.1/index.html", "papers/000003/index.html"]) {
+    const html = await read(name);
+    assert.match(html, /How this review was made/);
+    assert.match(html, /Written by<\/dt><dd>Example AI &lt;model&gt;<\/dd>/);
+    assert.match(html, /<time datetime="2026-12-29">2026-12-29<\/time>/);
+    assert.match(html, /not allegations of misconduct, fraud or intent/);
+    assert.match(html, /Not affiliated with Audit Science/);
+    assert.match(html, /href="\.\.\/\.\.\/#methodology"/);
+  }
+  assert.match(await read("papers/10.0000-test.1/index.html"), /Checked by a person<\/dt><dd>None\.<\/dd>/);
+  const checkedPage = await read("papers/000003/index.html");
+  assert.match(checkedPage, /The editor compared finding 1 with Figure 2\./);
+  assert.match(checkedPage, /issues\/new\?title=Correction%3A%2010\.0000%2Ftest-3/);
+  const archive = await read("papers/index.html");
+  assert.match(archive, /Findings are not allegations of misconduct/);
+  const home = await read("index.html");
+  assert.match(home, /Reviews are written by AI, not by peer reviewers/);
+  assert.match(home, /not affiliated with or endorsed by Audit Science/);
+  assert.match(home, /does not import, copy or republish any Audit Science data/);
+  assert.match(home, /Who reviews the papers/);
+  assert.match(home, /issues\/new/);
+  assert.match(await read("reviews.js"), /"checked":"None\."/);
 });

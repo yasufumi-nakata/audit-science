@@ -2,11 +2,54 @@
 
 [Paper Audit](https://www.yasufumi.net/audit-science/) is an independent, dark-mode parody of [Audit Science](https://audit.science/). It is not affiliated with or endorsed by Audit Science.
 
-## How reviews are made
+## Where the findings come from
 
-AI systems write the reviews in place of peer reviewers. The editor, Yasufumi Nakata, publishes them but does not check every one. Some reviews are published exactly as the AI wrote them. The build does not audit papers, and it does not import, copy or republish data or findings from Audit Science or any other service.
+The findings now on the site were made by Audit Science's AI, not by Paper Audit. They are those it rates critical, on papers with authors in Japan or Japanese funding. An AI system wrote a short summary of each and drew a figure, in English and Japanese, from Audit Science's description and numbers. It did not check them against the paper. The text and pictures of Audit Science are not copied, and every finding links to the original.
 
-Every paper page states which AI system wrote the review, the review date, and whether the editor checked it. The build fails if the AI system or the date is missing. A review without a `checked` note is shown as not checked.
+The editor, Yasufumi Nakata, publishes the summaries and figures but does not check every one. The build does not audit papers. Every paper page states who made the findings, which AI system wrote the text and when, and whether the editor checked it. The build fails if the AI system or the date is missing. A review without a `checked` note is shown as not checked.
+
+`audited` in [reviews.js](reviews.js) is the day the findings were last read on Audit Science. Before publishing, read them again, remove or correct any that Audit Science has changed or withdrawn, and update the date.
+
+## Figures
+
+Every finding from Audit Science has a figure in [figures.js](figures.js), under its Audit Science number. The top of that file describes the types and their fields. [scripts/figure.js](scripts/figure.js) checks the data and draws it as HTML and SVG, in both languages. The build puts the figure on the paper's page and in the list on the home page.
+
+- Take the numbers from the evidence that Audit Science publishes with the finding, and compare each one with it. If anything is worked out or approximate, say so in `note`.
+- Do not copy pictures from the papers or from Audit Science. The `image` type draws made-up shapes that show how two pictures line up, and says that it is a drawing.
+- Leave nothing blank. A missing number, a wrong count or a figure without its finding fails the build, and the tests fail when a finding has no figure.
+
+The build adds a line on the paper's funding to the foot of each figure.
+
+## Funding page
+
+The [Funding page](https://www.yasufumi.net/audit-science/funding/) lists the papers with Japanese public funding. The home page links to it from the menu and the count at the top, and each of these papers shows its funding on its own page.
+
+The data is in [funding.js](funding.js), one row per paper, joined to `reviews.js` by DOI. A row without a review fails the build. `evidence` records where the funding was found: `paper` when the paper or its preprint names the funder, `index` when only OpenAlex does, and `kaken` when only a KAKEN project report lists the paper. Author names belong in `authors.js`. Update the date in `checked` when the funding is read again.
+
+`amount` is the whole project's budget in thousands of yen, direct and indirect costs, as published by KAKEN or AMEDfind. It is not the amount spent on the paper. Leave it out when no budget is published. AMEDfind's terms forbid automated searching, so look its projects up by hand. JST's project database gives none. Set `shared: true` on platforms and hubs that many groups use, so that their budgets stay out of every total.
+
+The same totals appear under every figure, in the paper index and in the Scorecard, which adds them up by effect and by journal. No project may be listed for two papers, or those sums would count it twice. The tests check this.
+
+## Authors
+
+Each paper page lists the paper's authors under its title. Those identified in KAKEN, Japan's grant database, have a [page](https://www.yasufumi.net/audit-science/authors/) with the KAKENHI grants they have led, the total, and links to KAKEN and [research-er.jp](https://research-er.jp/). The data is in [authors.js](authors.js), whose comments describe the fields.
+
+- Identify a person by a grant that the paper names, by co-investigators, or by name and institution, and check the field and the years. The tests fail when a paper has no entry. When in doubt, leave the researcher number out. The page then shows the name without an amount.
+- A total adds up the grants a person led, for whole projects. A finished grant counts what each year brought. One that ended early or was declined counts only the years before that. One that is on hold, that has no amount in KAKEN, or that the person only joined is not counted.
+- Do not suggest that an author is responsible for a finding. Author pages say that the person may not have worked on the part in question, and they ask search engines not to list them.
+- research-er.jp turns automated readers away. Do not fetch its pages or copy its amounts. `page` holds a person's number there when a web search has shown it. For the others the link opens a web search of that site for the name and institution.
+
+`places` lists the Japanese institutions that each paper names, for the filters. The institution next to a person is the latest one in KAKEN and can differ from it.
+
+## Filters
+
+The lists of findings, papers, funding and authors can be filtered by institution and amount, and sorted. The home page does this in [paper.js](paper.js). All other pages use [list.js](list.js), which reads the values from data attributes that the build writes on each row. The choices are kept in the page address there, so a filtered list can be linked. Without JavaScript those pages show the full list.
+
+## Languages
+
+Every page is in English and Japanese, and the button in the header switches between them. English is the default. The choice is saved in the browser, and `?lang=ja` or `?lang=en` in a link selects a language. Paper titles stay in English. A finding without `title_ja` and `summary_ja` also shows in English.
+
+Both versions of the interface text are in the HTML, as `<span lang="en">` and `<span lang="ja">` pairs. [paper.css](paper.css) hides the one that is not in use. Text that cannot hold both, such as options, placeholders and page titles, has its Japanese in `data-ja` attributes, which [lang.js](lang.js) applies. When changing text, change both languages. The labels for types, effects, notices and funders are in [labels.js](labels.js).
 
 ## What a finding means
 
@@ -26,11 +69,20 @@ Add one object per paper to the `reviews` array in [reviews.js](reviews.js) and 
 | `journal` | Publication name |
 | `year` | Four-digit publication year |
 | `doi` | DOI or DOI URL |
-| `reviewer` | The AI system, with its version, that wrote the review |
-| `reviewed` | Review date as `YYYY-MM-DD` |
+| `reviewer` | The AI system, with its version, that wrote the review or the summaries |
+| `reviewed` | The date it was written, as `YYYY-MM-DD` |
 | `findings` | Array of objects with `title` and `summary` as plain text. Use `[]` for an audited paper with no findings. |
 | `checked` | Optional. What the editor checked before publication, as plain text. Leave it out when the editor did not check the review, and the page says "Not checked". |
+| `notice` | Optional. A published correction or expression of concern, as `{ type, doi }`. The types are in `labels.js`. |
 | `id` | Optional permanent URL identifier, such as `"000001"`. Use lowercase letters, digits, periods and hyphens. |
+
+Each finding can also have these fields.
+
+| Field | Value |
+| --- | --- |
+| `title_ja`, `summary_ja` | The Japanese title and summary. Give both or neither. |
+| `issue`, `effect` | The type of the finding and its effect on the paper, from `labels.js` |
+| `audit` | The number of the Audit Science finding that this one summarises. The page then credits Audit Science and links to it, and `figures.js` uses the same number. Never leave it out for a finding that came from there. |
 
 By default the DOI determines the path. For example, DOI `10.0000/Example.1` maps to `/audit-science/papers/10.0000-example.1/`. Supplying `id: "000001"` gives `/audit-science/papers/000001/`. Keep the identifier stable after publication. A title change or reordering does not affect the URL.
 

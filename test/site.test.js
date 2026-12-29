@@ -3,7 +3,13 @@ import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { buildSite, prepareReviews } from "../scripts/build.js";
+import * as people from "../authors.js";
+import { buildSite, prepareAuthors, prepareFunding, prepareReviews } from "../scripts/build.js";
+import { drawFigure } from "../scripts/figure.js";
+import { figures } from "../figures.js";
+import { funding } from "../funding.js";
+import { within, yen } from "../money.js";
+import { reviews } from "../reviews.js";
 
 const paper = {
   title: 'Test <title> & "quotes"', journal: "Test journal", year: 2025,
@@ -11,12 +17,28 @@ const paper = {
   reviewed: "2026-12-29", findings: []
 };
 
-async function site(t, items) {
+const scripts = html => [...html.matchAll(/<script\b[^>]*>/g)].map(([tag]) => tag);
+// The text a reader of one language sees: the other language's elements are hidden by paper.css.
+const inLanguage = (html, lang) => html.replace(new RegExp(`<span lang="${lang === "en" ? "ja" : "en"}">.*?</span>`, "g"), "")
+  .replace(new RegExp(`<span lang="${lang}">(.*?)</span>`, "g"), "$1");
+
+async function site(t, items, options) {
   const dir = await mkdtemp(join(tmpdir(), "paper-audit-"));
   t.after(() => rm(dir, { recursive: true, force: true }));
-  await buildSite(items, dir);
+  await buildSite(items, dir, options);
   return dir;
 }
+// The value that a generated module exports.
+const data = async (dir, name) => JSON.parse((await readFile(join(dir, name), "utf8")).replace(/^export const \w+ = /, "").replace(/;\n$/, ""));
+const budgetOf = row => row.funders.flatMap(funder => funder.items).filter(item => item.amount && !item.shared).reduce((sum, item) => sum + item.amount, 0);
+
+const imported = {
+  ...paper, doi: "10.0000/imported", notice: { type: "Correction published", doi: "10.0000/notice" },
+  findings: [
+    { title: "One <b>", summary: "First & text", title_ja: "一つ目 <b>", summary_ja: "本文 & 説明", issue: "Data duplication", effect: "Changes outcome", audit: 12 },
+    { title: "Two", summary: "Second text", issue: "Image duplication", effect: "Undermines a key figure", audit: 34 }
+  ]
+};
 
 test("empty data yields an empty archive and no paper directories", async t => {
   const dir = await site(t, []);
@@ -49,7 +71,7 @@ test("one static URL per review, including zero findings and multiple findings",
   assert.match(multi, /<article id="finding-2">/);
   assert.match(multi, /A &lt; B/);
   assert.match(multi, /B &amp; C/);
-  assert.doesNotMatch(multi, /<script/);
+  assert.deepEqual(scripts(multi), ['<script src="../../lang.js">']);
 
   await buildSite([{...another, title: "Updated test"}], dir);
   assert.deepEqual((await readdir(join(dir, "papers"))).sort(), ["000002", "index.html"]);
@@ -75,6 +97,15 @@ test("fail the build on duplicate, unsafe or incomplete inputs", () => {
   assert.throws(() => prepareReviews([{...paper, checked: " "}]), /checked/);
   assert.throws(() => prepareReviews([{...paper, reviewed: "2026-02-30"}]), /Invalid review date/);
   assert.throws(() => prepareReviews([{...paper, reviewed: "29/12/2026"}]), /Invalid review date/);
+  const [first, second] = imported.findings;
+  const withFinding = changes => () => prepareReviews([{...imported, findings: [{...first, ...changes}]}]);
+  assert.throws(withFinding({summary_ja: undefined}), /summary_ja/);
+  assert.throws(withFinding({issue: "Fraud"}), /Unknown label in reviews\[0\]\.findings\[0\]\.issue/);
+  assert.throws(withFinding({effect: "toString"}), /Unknown label/);
+  assert.throws(withFinding({audit: "12"}), /Audit Science number/);
+  assert.throws(() => prepareReviews([{...imported, findings: [first, {...second, audit: 12}]}]), /Duplicate Audit Science finding/);
+  assert.throws(() => prepareReviews([{...imported, notice: {type: "Retracted?", doi: "10.0000/notice"}}]), /Unknown label/);
+  assert.throws(() => prepareReviews([{...imported, notice: {type: "Correction published", doi: "notice"}}]), /Invalid DOI/);
 });
 
 test("every page says who reviewed, what a person checked and what a finding is not", async t => {
@@ -83,7 +114,7 @@ test("every page says who reviewed, what a person checked and what a finding is 
   const dir = await site(t, [paper, checkedPaper]);
   const read = name => readFile(join(dir, name), "utf8");
   for (const name of ["papers/10.0000-test.1/index.html", "papers/000003/index.html"]) {
-    const html = await read(name);
+    const html = inLanguage(await read(name), "en");
     assert.match(html, /How this review was made/);
     assert.match(html, /Written by<\/dt><dd>Example AI &lt;model&gt;<\/dd>/);
     assert.match(html, /<time datetime="2026-12-29">2026-12-29<\/time>/);
@@ -91,22 +122,385 @@ test("every page says who reviewed, what a person checked and what a finding is 
     assert.match(html, /Not affiliated with Audit Science/);
     assert.match(html, /href="\.\.\/\.\.\/#methodology"/);
   }
-  const unchecked = await read("papers/10.0000-test.1/index.html");
+  const unchecked = inLanguage(await read("papers/10.0000-test.1/index.html"), "en");
   assert.match(unchecked, /Checked by the editor<\/dt><dd>Not checked\. Published as the AI wrote it\.<\/dd>/);
   assert.match(unchecked, /The editor has not checked them\./);
-  const checkedPage = await read("papers/000003/index.html");
+  const checkedPage = inLanguage(await read("papers/000003/index.html"), "en");
   assert.match(checkedPage, /Checked by the editor<\/dt><dd>The editor compared finding 1 with Figure 2\.<\/dd>/);
   assert.doesNotMatch(checkedPage, /The editor has not checked them/);
   assert.match(checkedPage, /issues\/new\?title=Correction%3A%2010\.0000%2Ftest-3/);
+  const japanese = inLanguage(await read("papers/10.0000-test.1/index.html"), "ja");
+  assert.match(japanese, /編集者の確認<\/dt><dd>未確認。AIが書いたまま公開しています。<\/dd>/);
+  assert.match(japanese, /著者の不正や意図を主張するものではありません/);
+  assert.match(japanese, /編集者も確認していません/);
+  assert.doesNotMatch(inLanguage(await read("papers/000003/index.html"), "ja"), /編集者も確認していません/);
   const archive = await read("papers/index.html");
   assert.match(archive, /Findings are not allegations of misconduct/);
   const home = await read("index.html");
   assert.match(home, /the editor has not checked every one/);
   assert.match(home, /does not check every one/);
   assert.match(home, /not affiliated with or endorsed by Audit Science/);
-  assert.match(home, /does not import, copy or republish any Audit Science data/);
-  assert.match(home, /Who reviews the papers/);
+  assert.match(home, /Audit Science audited them, not Paper Audit/);
+  assert.match(home, /監査したのは Audit Science で、Paper Audit ではありません/);
+  assert.match(home, /as read on \d{4}-\d{2}-\d{2}\./);
+  assert.match(home, /（\d{4}-\d{2}-\d{2} 時点）/);
   assert.match(home, /issues\/new/);
   assert.match(await read("reviews.js"), /"checked":null/);
   assert.deepEqual(prepareReviews([{...paper, checked: false}])[0].checked, null);
+});
+
+test("a finding from Audit Science is credited, tagged and linked in both languages", async t => {
+  const dir = await site(t, [paper, imported]);
+  const source = await readFile(join(dir, "papers/10.0000-imported/index.html"), "utf8");
+  const html = inLanguage(source, "en");
+  const japanese = inLanguage(source, "ja");
+  assert.match(html, /Findings by<\/dt><dd><a href="https:\/\/audit\.science\/">Audit Science’s AI/);
+  assert.match(html, /Summaries by<\/dt><dd>Example AI &lt;model&gt;/);
+  assert.match(html, /Audit Science’s AI made these findings, and another AI wrote the summaries/);
+  assert.match(html, /The editor has not checked them\./);
+  assert.match(japanese, /指摘は Audit Science のAIによるもので、要約はその説明をもとに別のAIが書きました/);
+  assert.match(japanese, /編集者も確認していません/);
+  for (const number of [12, 34]) assert.ok(html.includes(`href="https://audit.science/finding/${number}"`));
+  assert.match(html, /One &lt;b&gt;/);
+  assert.match(html, /<li>Data duplication<\/li><li>Changes outcome<\/li>/);
+  assert.match(html, /<li class="alert"><a href="https:\/\/doi\.org\/10\.0000\/notice">Correction published ↗/);
+  assert.match(japanese, /一つ目 &lt;b&gt;/);
+  assert.match(japanese, /本文 &amp; 説明/);
+  assert.match(japanese, /<li>データの重複<\/li><li>結論に影響<\/li>/);
+  // A finding without Japanese shows in English to both.
+  assert.match(japanese, /Second text/);
+  assert.doesNotMatch(await readFile(join(dir, "papers/10.0000-test.1/index.html"), "utf8"), /Audit Science’s AI/);
+});
+
+test("the published data gives every finding a source, a type, an effect and both languages", async t => {
+  const dir = await site(t, reviews, { funding, figures });
+  const read = name => readFile(join(dir, name), "utf8");
+  const papers = prepareReviews(reviews);
+  const home = await read("index.html");
+  assert.match(home, new RegExp(`id="paper-count">${papers.length}<`));
+  assert.match(home, new RegExp(`id="finding-count">${papers.flatMap(paper => paper.findings).length}<`));
+  assert.match(home, new RegExp(`<a href="funding/"><b id="funding-papers">${funding.length}<`));
+  assert.doesNotMatch(home, /<!-- audited -->/);
+  assert.deepEqual(scripts(home), ['<script src="lang.js">', '<script type="module" src="paper.js">']);
+  for (const paper of papers) {
+    const html = await read(`papers/${paper.id}/index.html`);
+    assert.doesNotMatch(html, /undefined|NaN|\[object/, paper.doi);
+    for (const finding of paper.findings) {
+      for (const key of ["audit", "issue", "effect", "title_ja", "summary_ja"]) assert.ok(finding[key], `${paper.doi} ${key}`);
+      assert.ok(html.includes(`href="https://audit.science/finding/${finding.audit}"`), paper.doi);
+    }
+    // Only papers with funding show it, and the home page knows which.
+    assert.equal(html.includes('<section id="funding">'), funding.some(row => row.doi.toLowerCase() === paper.doi.toLowerCase()), paper.doi);
+  }
+  const published = await data(dir, "reviews.js");
+  assert.equal(published.filter(paper => paper.funders).length, funding.length);
+});
+
+test("every finding has a figure on both pages, with the paper's funding at its foot", async t => {
+  const dir = await site(t, reviews, { funding, figures });
+  const drawn = await data(dir, "figures.js");
+  const papers = prepareReviews(reviews);
+  assert.deepEqual(new Set(Object.keys(drawn)), new Set(papers.flatMap(paper => paper.findings.map(finding => String(finding.audit)))));
+  const grants = new Map(prepareFunding(funding, papers).map(row => [row.paper.id, row]));
+  for (const { id, findings } of papers) {
+    const html = await readFile(join(dir, `papers/${id}/index.html`), "utf8");
+    const row = grants.get(id);
+    assert.equal(html.match(/<figure class="figure (?!scale)/g).length, findings.length, id);
+    for (const { audit } of findings) {
+      const figure = drawn[audit];
+      // The two pages differ only in where the funding links to.
+      assert.ok(html.includes(figure.replace(`href="papers/${id}/#funding"`, 'href="#funding"')), id);
+      assert.match(figure, /<figcaption>(?:<span lang="en">.+<\/span><span lang="ja">.+<\/span>|[^<]+)<\/figcaption>/);
+      assert.doesNotMatch(figure, /undefined|NaN|\[object/, id);
+      // Published pictures are not copied. Their figures say that they are drawings.
+      assert.doesNotMatch(figure, /<img|<image|data:|https?:/);
+      assert.equal(/Drawing, not the actual images/.test(figure), figures[audit].type === "image", id);
+      const total = row && budgetOf(row);
+      const [en, ja] = !row ? ["No Japanese public funding was found for this paper.", "この論文に、日本の公的資金は見つかっていません。"]
+        : total ? [yen(total, "en"), yen(total, "ja")] : ["Budget not known", "予算額は不明"];
+      assert.ok(inLanguage(figure, "en").includes(en), id);
+      assert.ok(inLanguage(figure, "ja").includes(ja), id);
+      assert.equal(figure.includes(`<a class="money" href="papers/${id}/#funding">`), !!row, id);
+    }
+  }
+});
+
+test("the paper index and the scorecard use the same budgets as the funding page", async t => {
+  const dir = await site(t, reviews, { funding, figures });
+  const read = name => readFile(join(dir, name), "utf8");
+  const budgets = funding.map(budgetOf);
+  const known = budgets.filter(Boolean).length;
+  const published = await data(dir, "reviews.js");
+  assert.equal(published.reduce((sum, paper) => sum + (paper.budget ?? 0), 0), budgets.reduce((sum, budget) => sum + budget, 0));
+  assert.equal(published.filter(paper => paper.budget).length, known);
+  const home = await read("index.html");
+  assert.match(home, new RegExp(`They are known for ${known} of the ${funding.length} funded papers`));
+  assert.match(home, new RegExp(`公的資金がある${funding.length}本のうち、予算額が分かったのは${known}本です`));
+  const archive = await read("papers/index.html");
+  assert.equal(archive.match(/<a class="money" /g).length, funding.length);
+  assert.equal(archive.match(/<div class="money">/g).length, reviews.length - funding.length);
+  // Only a paper with a known budget has a place on the scale.
+  const scales = await Promise.all(prepareReviews(reviews).map(({ id }) => read(`papers/${id}/index.html`).then(html => html.includes('class="budget-scale"'))));
+  assert.equal(scales.filter(Boolean).length, known);
+});
+
+test("figures show exact steps and the digits that two values share", () => {
+  const draw = rows => inLanguage(drawFigure(1, { type: "pairs", title: "Test", groups: [{ heads: ["A", "B"], rows }] }), "en");
+  assert.match(draw([["x", "0.75712581", "1.45712581"]]), /0\.7<mark>5712581<\/mark>.*\+0\.7<.*1\.4<mark>5712581<\/mark>/);
+  assert.match(draw([["x", "0.3", "0.1"]]), /<b class="key">−0\.2<\/b>/);
+  assert.match(draw([["x", "3.622", "3.622"]]), /<mark>3\.622<\/mark>.*<b>=<\/b>/);
+  assert.match(draw([["x", "2.09", "2.21", true]]), /sum 4\.3</);
+});
+
+test("fail the build on a broken or unmatched figure", async t => {
+  const rows = [["x", "1.5", "2.5"]];
+  const good = { type: "pairs", title: ["Test", "試験"], groups: [{ heads: ["A", "B"], rows }], count: { n: 1, of: 2, text: "values" } };
+  assert.match(drawFigure(7, good), /<b>1<small> \/ 2<\/small><\/b>/);
+  const picture = { name: "A", size: [100, 100] };
+  const image = { type: "image", title: "Test", a: picture, b: picture, together: "B on A", matrix: [1, 0, 0, 1, 0, 0] };
+  assert.match(drawFigure(7, image), /class="frame a"/);
+  for (const [figure, message] of [
+    [undefined, /Figure 7: unknown type/],
+    [{ ...good, type: "toString" }, /unknown type/],
+    [{ ...good, title: undefined }, /a text must be/],
+    [{ ...good, title: ["Test", "試験", "?"] }, /a text must be/],
+    [{ ...good, groups: [] }, /"groups"/],
+    [{ ...good, groups: [{ heads: ["A", "B"], rows: [["x", "1.5", "about 2"]] }] }, /is not a number/],
+    [{ ...good, count: { n: 3, of: 2, text: "values" } }, /count is wrong/],
+    [{ ...image, matrix: [1, 0, 0, 1, 0] }, /"matrix"/],
+    [{ ...image, scene: "photo" }, /unknown scene/],
+    // A missing value must stop the build, not count as zero.
+    [{ type: "curves", title: "Test", a: "A", b: "B", together: "Both", parts: [{ y: [1, null, 3] }] }, /a number is missing/],
+    [{ type: "bars", title: "Test", names: [["a", "A"]], max: 100, rows: [{ name: "x", parts: [["a", null]], total: "?" }] }, /a number is missing/],
+    [{ ...image, matrix: [1, 0, 0, 1, null, 0] }, /a number is missing/]
+  ]) assert.throws(() => drawFigure(7, figure), message);
+  await assert.rejects(site(t, [imported], { figures: { 99: good } }), /No finding for figure 99/);
+  const dir = await site(t, [imported], { figures: { 12: good } });
+  const html = inLanguage(await readFile(join(dir, "papers/10.0000-imported/index.html"), "utf8"), "en");
+  assert.match(html, /Summaries and figures by<\/dt>/);
+  assert.match(html, /wrote the summaries and drew the figures/);
+});
+
+test("the funding page lists every paper with its funders and limits", async t => {
+  const dir = await site(t, reviews, { funding, figures });
+  const source = await readFile(join(dir, "funding/index.html"), "utf8");
+  const html = inLanguage(source, "en");
+  const japanese = inLanguage(source, "ja");
+  assert.equal(html.match(/<article /g).length, funding.length);
+  for (const { paper } of prepareFunding(funding, prepareReviews(reviews))) {
+    assert.ok(html.includes(`<a href="../papers/${paper.id}/">`), paper.doi);
+  }
+  assert.match(html, /aria-current="page">Funding</);
+  assert.match(html, /href="\.\.\/paper.css"/);
+  assert.match(html, /the editor has not checked every one/);
+  assert.match(html, /not allegations of misconduct by any author, institution or funder/);
+  assert.match(html, /Budgets are for whole projects/);
+  assert.match(japanese, /aria-current="page">資金</);
+  assert.match(japanese, /著者・機関・資金提供者の不正を主張するものではありません/);
+  assert.match(japanese, /予算額は研究課題全体の額です/);
+  assert.doesNotMatch(source, /undefined|NaN|\[object/);
+  assert.deepEqual(scripts(source), ['<script src="../lang.js">', '<script type="module" src="../list.js">']);
+  assert.match(await readFile(join(dir, "papers/index.html"), "utf8"), /<a href="\.\.\/funding\/">/);
+});
+
+test("each paper's budget adds up its grants and leaves shared platforms out", async t => {
+  const dir = await site(t, reviews, { funding, figures });
+  const html = await readFile(join(dir, "funding/index.html"), "utf8");
+  const shown = new Map([...html.matchAll(/<article [^>]* data-amount="(\d+)"[^>]* data-parts="([^"]*)"[^>]*>.*?<a href="\.\.\/papers\/([^"]+)\/">/gs)]
+    .map(([, budget, parts, id]) => [id, { total: Number(budget), parts: parts.split("|").map(part => part.split(":")) }]));
+  assert.equal(shown.size, funding.length);
+  let shared = 0;
+  for (const { paper, funders } of prepareFunding(funding, prepareReviews(reviews))) {
+    const items = funders.flatMap(funder => funder.items);
+    const counted = items.filter(item => item.amount && !item.shared);
+    shared += items.filter(item => item.shared).length;
+    const { total, parts } = shown.get(paper.id);
+    assert.equal(total, counted.reduce((sum, item) => sum + item.amount, 0), paper.doi);
+    // The parts per funder add up to the same total.
+    assert.deepEqual(parts.map(([name]) => name), funders.map(funder => funder.name));
+    assert.deepEqual([1, 2].map(n => parts.reduce((sum, part) => sum + Number(part[n]), 0)), [total, counted.length]);
+  }
+  assert.equal(html.match(/Shared platform, not in totals/g).length, shared);
+  // One project has one amount, so no grant may be listed twice.
+  const urls = funding.flatMap(row => row.funders.flatMap(funder => funder.items.map(item => item.url).filter(Boolean)));
+  assert.equal(new Set(urls).size, urls.length);
+});
+
+test("amounts read correctly in both languages", () => {
+  for (const [thousands, en, ja] of [
+    [4160, "¥4.2 million", "416万円"], [16900, "¥16.9 million", "1,690万円"], [100000, "¥100 million", "1億円"],
+    [169260, "¥169 million", "1億6,926万円"], [7698340, "¥7.70 billion", "76億9,834万円"]
+  ]) {
+    assert.equal(yen(thousands, "en"), en);
+    assert.equal(yen(thousands, "ja"), ja);
+  }
+});
+
+// The filters of a page and the values of its rows.
+const controls = html => new Map([...html.matchAll(/<select name="(\w+)">(.*?)<\/select>/g)].map(([, name, options]) => [name, [...options.matchAll(/<option value="([^"]+)"/g)].map(([, value]) => value)]));
+const rowValues = (html, name) => [...html.matchAll(new RegExp(`<(?:article|tr) (?:[^>]* )?data-${name}="([^"]*)"`, "g"))].map(([, value]) => value);
+
+test("every filter option matches a row, every row has an option, and both languages are complete", async t => {
+  const dir = await site(t, reviews, { funding, figures, people });
+  const read = name => readFile(join(dir, name), "utf8");
+  const papers = prepareReviews(reviews).map(({ id }) => `papers/${id}/index.html`);
+  const authors = Object.keys(people.researchers).map(number => `authors/${number}/index.html`);
+  const all = ["index.html", "funding/index.html", "papers/index.html", "authors/index.html", ...papers, ...authors];
+  let forms = 0;
+  for (const name of all) {
+    const page = await read(name);
+    assert.equal(page.match(/ lang="en"/g).length - 1, page.match(/ lang="ja"/g).length, `${name}: the first lang="en" is <html>`);
+    assert.match(page, /<button id="lang"/);
+    assert.doesNotMatch(page, /undefined|NaN|\[object|<!-- /, name);
+    if (!page.includes('class="filters"')) continue;
+    forms++;
+    assert.ok(scripts(page).at(-1).includes("list.js"), name);
+    for (const [control, options] of controls(page)) {
+      if (control === "sort") {
+        assert.ok(options.every(option => ["page", "new", "old", "most", "least", "place", "name"].includes(option)), name);
+        // Sorting by year or name needs that value on every row.
+        for (const [option, key] of [["new", "year"], ["old", "year"], ["place", "place"], ["name", "name"]]) if (options.includes(option)) assert.ok(rowValues(page, key).length, `${name}: ${key}`);
+      } else if (control === "amount") {
+        const values = rowValues(page, "amount");
+        const matches = (value, option) => value === option || within(Number(value), option);
+        for (const option of options) assert.ok(values.some(value => matches(value, option)), `${name}: ${option}`);
+        for (const value of values) assert.equal(options.filter(option => matches(value, option)).length, 1, `${name}: ${value}`);
+      } else assert.deepEqual(new Set(options), new Set(rowValues(page, control).flatMap(value => value.split("|")).filter(Boolean)), `${name}: ${control}`);
+    }
+  }
+  assert.ok(forms > 4);
+  // The number after an institution is the number of rows it finds.
+  const list = await read("authors/index.html");
+  for (const [, place, label] of list.match(/<select name="place">(.*?)<\/select>/)[1].matchAll(/<option value="([^"]+)" data-ja="[^"]+">([^<]+)</g)) {
+    assert.ok(label.endsWith(`(${rowValues(list, "place").filter(value => value === place).length})`), label);
+  }
+  // The home page filters findings with the same options.
+  const home = await read("index.html");
+  const published = await data(dir, "reviews.js");
+  const found = published.flatMap(paper => paper.findings.map(() => paper));
+  for (const [, place, n] of home.match(/<select [^>]*id="place">(.*?)<\/select>/)[1].matchAll(/<option value="([^"]+)" data-ja="[^"]+">[^<]+ \((\d+)\)</g)) {
+    assert.equal(found.filter(paper => paper.places.includes(place)).length, Number(n), place);
+  }
+  const amounts = [...home.match(/<select [^>]*id="amount">(.*?)<\/select>/)[1].matchAll(/<option value="([^"]+)"/g)].map(([, value]) => value);
+  for (const paper of published) assert.equal(amounts.filter(option => option === "none" ? !paper.funders : within(paper.budget, option)).length, 1, paper.id);
+});
+
+test("ranges include their start and leave out their end", () => {
+  assert.deepEqual([99, 100, 199, 200].map(amount => within(amount, "100..200")), [false, true, true, false]);
+  assert.deepEqual([0, 1].map(amount => within(amount, "0..1")), [true, false]);
+  assert.ok(within(1e9, "100.."));
+  assert.ok(!within(undefined, "0..1") && !within(NaN, "100.."));
+});
+
+test("a paper lists its authors with the KAKENHI each has led, and everyone identified has a page", async t => {
+  const dir = await site(t, reviews, { funding, figures, people });
+  const read = name => readFile(join(dir, name), "utf8");
+  const papers = prepareReviews(reviews);
+  const totalOf = number => people.researchers[number].grants.reduce((sum, { paid = {}, later = 0, total = 0 }) => sum + later + total + Object.values(paid).reduce((all, amount) => all + amount, 0), 0);
+  assert.deepEqual(new Set((await readdir(join(dir, "authors"))).filter(name => name !== "index.html")), new Set(Object.keys(people.researchers)));
+  assert.deepEqual(new Set(Object.keys(people.authors)), new Set(papers.map(paper => paper.doi)));
+  for (const { id, doi, title } of papers) {
+    const html = await read(`papers/${id}/index.html`);
+    const names = people.authors[doi].map(entry => [entry].flat());
+    assert.match(html, new RegExp(`<h2 id="authors-title">.*<span>${names.length}</span></h2>`));
+    // The funding and the authors stand above the findings.
+    const places = ['class="money"', 'id="authors"', 'id="provenance-title"', 'id="finding-1"'].map(part => html.indexOf(part));
+    assert.deepEqual(places, [...places].sort((a, b) => a - b), id);
+    const section = html.slice(places[1], places[2]);
+    names.forEach(([name, number], i) => {
+      if (!number) return assert.ok(section.includes(name.replaceAll("'", "&#39;")), `${id}: ${name}`);
+      const row = section.match(new RegExp(`<tr [^>]*><th scope="row"><a href="../../authors/${number}/">.*</tr>`))[0];
+      const total = totalOf(number);
+      assert.ok(inLanguage(row, "en").includes(`No. ${i + 1} ·`) && inLanguage(row, "ja").includes(`${i + 1}番目 ·`), id);
+      assert.ok(inLanguage(row, "ja").includes(total ? yen(total, "ja") : "代表課題なし"), id);
+      assert.match(row, /href="https:\/\/(research-er\.jp\/researchers\/view\/\d+|www\.google\.com\/search\?q=site%3Aresearch-er\.jp%2Fresearchers%20[^"]+)"/);
+    });
+    assert.equal(section.match(/<tr data-/g)?.length ?? 0, names.filter(([, number]) => number).length, id);
+    assert.ok(title);
+  }
+  for (const [number, { en, ja, grants }] of Object.entries(people.researchers)) {
+    const html = await read(`authors/${number}/index.html`);
+    const total = totalOf(number);
+    assert.ok(inLanguage(html, "en").includes(`<h1>${en}</h1>`) && inLanguage(html, "ja").includes(`<h1>${ja}</h1>`), number);
+    assert.match(html, new RegExp(`<p class="sum">.*${total ? yen(total, "ja") : "代表課題なし"}`));
+    assert.equal(html.match(/<tr data-year/g)?.length ?? 0, grants.length, number);
+    // The bars of the years and the amounts outside them make up the total.
+    assert.equal(html.match(/<article>/g).length, Object.values(people.authors).filter(names => names.some(entry => entry[1] === number)).length, number);
+    assert.match(html, /not included, so the total can differ from the one on research-er\.jp/);
+    assert.match(html, /このページは、本人の不正を主張するものではありません/);
+    assert.match(html, /<meta name="robots" content="noindex">/);
+    assert.ok(html.includes(`https://nrid.nii.ac.jp/ja/nrid/10000${number}/`));
+    assert.match(html, /国立情報学研究所） ↗<\/a>を加工して作成/);
+  }
+  const list = await read("authors/index.html");
+  assert.equal(list.match(/<tr data-/g).length, Object.keys(people.researchers).length);
+  assert.match(list, /being listed here does not mean that they did anything wrong/);
+  assert.doesNotMatch(await read("index.html"), /noindex/);
+  assert.doesNotMatch(await read("funding/index.html"), /noindex/);
+});
+
+test("the total counts what each year brought, and says what it leaves out", async t => {
+  const grant = changes => ({ id: "PROJECT-1", title: "課題", type: "基盤研究(B)", years: [2020, 2022], paid: { 2020: 100, 2021: 200, 2022: 300 }, ...changes });
+  const person = (grants, more) => ({ en: "Taro Test", ja: "試験 太郎", place: "東京大学", post: "教授", year: 2026, joined: 2, grants, ...more });
+  const input = grants => ({ authors: { [imported.doi]: ["Hanako <Other>", ["Taro Test", "12345678"]] }, researchers: { 12345678: person(grants) }, institutions: people.institutions, grantTypes: people.grantTypes, checked: "2026-12-30" });
+  const dir = await site(t, [imported], { people: input([
+    grant(), grant({ id: "PROJECT-2", years: [2025, 2029], paid: { 2025: 1000, 2026: 1000, 2027: 1000 }, later: 2000 }), grant({ id: "PROJECT-3", years: [1990, 1991], paid: undefined, total: 5000 }),
+    grant({ id: "PROJECT-4", paid: { 2020: 100 }, ended: 2020 }), grant({ id: "PROJECT-5", paid: undefined, declined: 2020 }), grant({ id: "PROJECT-6", paid: undefined })
+  ]) });
+  const html = await readFile(join(dir, "authors/12345678/index.html"), "utf8");
+  const [en, ja] = ["en", "ja"].map(lang => inLanguage(html, lang));
+  // 600 + 5,000 + 5,000 + 100 thousand yen
+  assert.match(ja, /<p class="sum">1,070万円<\/p>/);
+  assert.match(ja, /研究代表者としての4課題 · 1990〜2029年度 · うち300万円は2027年度以降の予定額/);
+  assert.match(en, /Not drawn: ¥7 million that KAKEN does not split by year/);
+  assert.match(ja, /2020年度で終了.*2020年度に辞退.*合計に含めず.*KAKEN に記載なし/s);
+  assert.match(en, /Another 2 projects they joined but did not lead are left out/);
+  assert.match(await readFile(join(dir, "papers/10.0000-imported/index.html"), "utf8"), /Hanako &lt;Other&gt;/);
+});
+
+test("fail the build on broken author data", () => {
+  const papers = prepareReviews([paper, imported]);
+  const grant = { id: "PROJECT-1", title: "課題", type: "基盤研究(B)", years: [2020, 2022], paid: { 2020: 100 } };
+  const person = { en: "Taro Test", ja: "試験 太郎", place: "東京大学", year: 2026, joined: 0, grants: [grant] };
+  const names = { institutions: people.institutions, grantTypes: people.grantTypes };
+  const good = { ...names, authors: { "10.0000/Imported": ["A B", ["Taro Test", "12345678"]] }, researchers: { 12345678: person }, places: { "10.0000/imported": ["東京大学"] } };
+  const { lists, placesOf, researchers } = prepareAuthors(good, papers);
+  assert.equal(researchers[0].total, 100);
+  assert.deepEqual(placesOf(papers[1]), ["東京大学"]);
+  assert.deepEqual(placesOf(papers[0]), []);
+  assert.equal(lists.get(papers[1])[1].person, researchers[0]);
+  const withPerson = changes => ({ ...good, researchers: { 12345678: { ...person, ...changes } } });
+  const withGrant = changes => withPerson({ grants: [{ ...grant, ...changes }] });
+  for (const [input, message] of [
+    [{ ...good, authors: { "10.0000/other": ["A B"] } }, /No review for the authors/],
+    [{ ...good, authors: { "10.0000/imported": [["Taro Test", "87654321"]] } }, /Unknown researcher/],
+    [{ ...good, authors: { "10.0000/imported": [["Taro Test", "12345678"], ["T. Test", "12345678"]] } }, /listed twice/],
+    [{ ...good, authors: { "10.0000/imported": ["A B"] } }, /wrote none of the papers/],
+    [{ ...good, places: { "10.0000/imported": ["東京大学", "東京大学"] } }, /Duplicate institution/],
+    [{ ...good, places: { "10.0000/imported": ["どこか大学"] } }, /Unknown label/],
+    [{ ...good, researchers: { 123: person } }, /Invalid researcher number/],
+    [withPerson({ place: "どこか大学" }), /Unknown label/],
+    [withPerson({ grants: [grant, grant] }), /duplicate grant/],
+    [withGrant({ type: "未知" }), /Unknown label/],
+    [withGrant({ paid: { 2020: 0 } }), /Invalid amount/],
+    [withGrant({ paid: { 2020: 1.5 } }), /Invalid amount/],
+    [withGrant({ paid: { 2023: 100 } }), /Year outside the grant/]
+  ]) assert.throws(() => prepareAuthors(input, papers), message);
+});
+
+test("fail the build on incomplete or duplicate funding rows", () => {
+  const papers = prepareReviews([paper, imported]);
+  const row = { doi: "10.0000/Imported", evidence: "paper", funders: [{ name: "KAKENHI", items: [{ text: "1" }] }] };
+  const item = changes => ({...row, funders: [{ name: "KAKENHI", items: [{ text: "1", ...changes }] }]});
+  assert.equal(prepareFunding([row], papers)[0].paper, papers[1]);
+  for (const [rows, message] of [
+    [[row, {...row, doi: "10.0000/IMPORTED"}], /Duplicate DOI/],
+    [[{...row, doi: "10.0000/other"}], /No review/],
+    [[{...row, evidence: "guess"}], /evidence/],
+    [[{...row, funders: []}], /funders/],
+    [[{...row, funders: [{ name: "Unknown", items: [{ text: "1" }] }]}], /funder/],
+    [[item({ url: "https://example.com/" })], /Unexpected link/],
+    [[item({ ja_url: "https://example.com/" })], /Unexpected link/],
+    [[item({ amount: -5 })], /amount/]
+  ]) assert.throws(() => prepareFunding(rows, papers), message);
 });

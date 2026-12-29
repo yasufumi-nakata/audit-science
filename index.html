@@ -6,13 +6,14 @@
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#131217">
   <title>Paper Audit — AI review</title>
-  <meta name="description" content="An independent parody of Audit Science. AI systems write the reviews in place of peer reviewers. Findings are not allegations of misconduct.">
+  <meta name="description" content="An independent parody of Audit Science. AI, not peer reviewers, made the findings, summaries and figures. Findings are not allegations of misconduct.">
   <link rel="canonical" href="https://www.yasufumi.net/audit-science/">
   <link rel="icon" href="mark.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;650;700;750&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=Newsreader:opsz,wght@60,450;60,500&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="paper.css">
+  <script src="lang.js"></script>
   <script type="module" src="paper.js"></script>
 </head>
 <body id="home">
@@ -23,41 +24,52 @@
   <div class="wrap">
     <header>
       <a class="brand" href="#home"><img src="mark.svg" width="35" height="35" alt="">Paper Audit</a>
-      <nav aria-label="Main">
-        <a href="#findings" aria-current="page">Findings</a>
-        <a href="#scorecard">Scorecard</a>
-        <a href="#methodology">Methodology</a>
-        <a href="#search" id="search-link" aria-label="Search"><svg class="icon" aria-hidden="true"><use href="#lens"/></svg><span>Search</span></a>
+      <nav aria-label="Main" data-ja-aria-label="メイン">
+        <a href="#findings" aria-current="page"><span lang="en">Findings</span><span lang="ja">指摘</span></a>
+        <a href="#scorecard"><span lang="en">Scorecard</span><span lang="ja">集計</span></a>
+        <a href="funding/"><span lang="en">Funding</span><span lang="ja">資金</span></a>
+        <a href="authors/"><span lang="en">Authors</span><span lang="ja">著者</span></a>
+        <a href="#methodology"><span lang="en">Methodology</span><span lang="ja">方法</span></a>
+        <a href="#search" id="search-link" aria-label="Search" data-ja-aria-label="検索"><svg class="icon" aria-hidden="true"><use href="#lens"/></svg><span><span lang="en">Search</span><span lang="ja">検索</span></span></a>
       </nav>
+      <button id="lang" type="button" hidden></button>
     </header>
     <main>
       <div id="overview">
         <section class="hero" aria-label="Overview">
           <div class="intro">
             <h1 aria-label="AI review"><span class="strike">Peer<span class="edit">AI</span></span> review</h1>
-            <p>A parody of <a href="https://audit.science/">Audit Science<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a></p>
-            <p class="disclosure" id="disclosure">Reviews are written by AI, not by peer reviewers, and the editor has not checked every one. Findings are not allegations of misconduct. <a href="#methodology">How it works</a></p>
+            <p><span lang="en">A parody of </span><a href="https://audit.science/">Audit Science<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a><span lang="ja"> のパロディ</span></p>
+            <p class="disclosure" id="disclosure"><span lang="en">AI, not peer reviewers, made the findings, summaries and figures, and the editor has not checked every one. Findings are not allegations of misconduct.</span><span lang="ja">指摘も要約も図も、査読者ではなくAIによるものです。編集者がすべてを確認したわけではありません。指摘は不正の告発ではありません。</span> <a href="#methodology"><span lang="en">How it works</span><span lang="ja">詳しい説明</span></a></p>
           </div>
           <div class="stats">
-            <a href="papers/"><b id="paper-count">0</b><span>Papers audited</span></a>
-            <a href="#findings"><b id="finding-count">0</b><span>Findings <svg class="icon down" aria-hidden="true"><use href="#arrow"/></svg></span></a>
+            <a href="papers/"><b id="paper-count">0</b><span><span lang="en">Papers audited</span><span lang="ja">監査した論文</span></span></a>
+            <a href="#findings"><b id="finding-count">0</b><span><span lang="en">Findings</span><span lang="ja">指摘</span> <svg class="icon down" aria-hidden="true"><use href="#arrow"/></svg></span></a>
+            <a href="funding/"><b id="funding-papers">0</b><span><span lang="en">Publicly funded</span><span lang="ja">公的資金あり</span></span></a>
           </div>
         </section>
         <section id="findings" aria-labelledby="findings-title">
           <div class="toolbar">
-            <h2 id="findings-title">Findings</h2>
+            <h2 id="findings-title"><span lang="en">Findings</span><span lang="ja">指摘</span></h2>
             <form role="search" action="#findings">
               <svg class="icon" aria-hidden="true"><use href="#lens"/></svg>
-              <input id="q" aria-label="Search findings" type="search" placeholder="Search papers, journals or DOIs" autocomplete="off">
+              <input id="q" aria-label="Search findings" data-ja-aria-label="指摘を検索" type="search" placeholder="Search papers, journals or DOIs" data-ja-placeholder="論文名、雑誌、DOI で検索" autocomplete="off">
               <kbd aria-hidden="true">/</kbd>
             </form>
           </div>
+          <p class="caption" id="origin"><span lang="en">Audit Science’s AI rated these findings critical. They are on papers with authors in Japan or Japanese funding. Another AI wrote the summaries and drew the figures. Budgets are for whole projects, not the money spent on a paper.</span><span lang="ja">Audit Science のAIが「重大（critical）」とした指摘のうち、著者が日本の所属か、日本の研究費がある論文のものです。要約と図は別のAIが作りました。予算額は研究課題全体の額で、論文に使われた額ではありません。</span></p>
           <div id="filters" hidden>
-            <select aria-label="Journal" id="journal"><option value="">All journals</option></select>
-            <select aria-label="Sort" id="sort"><option value="new">Newest first</option><option value="old">Oldest first</option></select>
-            <button id="random">Random finding ↗</button>
+            <select aria-label="Journal" data-ja-aria-label="雑誌" id="journal"><option value="" data-ja="すべての雑誌">All journals</option></select>
+            <select aria-label="Institution" data-ja-aria-label="所属" id="place"><option value="" data-ja="すべての所属">All institutions</option><!-- places --></select>
+            <select aria-label="Type of finding" data-ja-aria-label="指摘の種類" id="issue"><option value="" data-ja="すべての種類">All types</option></select>
+            <select aria-label="Effect" data-ja-aria-label="影響" id="effect"><option value="" data-ja="すべての影響">All effects</option></select>
+            <select aria-label="Known budget" data-ja-aria-label="予算額" id="amount"><option value="" data-ja="すべての予算額">All budgets</option><!-- amounts --></select>
+            <select aria-label="Sort" data-ja-aria-label="並び順" id="sort"><option value="new" data-ja="新しい順">Newest first</option><option value="old" data-ja="古い順">Oldest first</option><option value="most" data-ja="予算額が多い順">Largest budget first</option><option value="least" data-ja="予算額が少ない順">Smallest budget first</option></select>
+            <button id="random"><span lang="en">Random finding ↗</span><span lang="ja">ランダムに表示 ↗</span></button>
+            <span id="matches" aria-live="polite"></span>
           </div>
-          <div id="results" aria-live="polite"></div>
+          <div id="results"></div>
+          <button id="more" type="button" hidden></button>
           <div class="empty" id="empty">
             <svg class="art" viewBox="0 0 132 100" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
               <g stroke="#8e8898" stroke-width="1.6">
@@ -77,31 +89,66 @@
             </svg>
             <h3>Nothing to report.</h3>
             <p>No papers have been audited yet.</p>
-            <button id="clear" hidden>Clear search</button>
+            <button id="clear" hidden><span lang="en">Clear search</span><span lang="ja">検索を解除</span></button>
           </div>
         </section>
       </div>
       <section id="scorecard" class="page" hidden>
-        <h1>Scorecard</h1>
+        <h1><span lang="en">Scorecard</span><span lang="ja">集計</span></h1>
         <p id="score-summary">No papers have been audited yet.</p>
-        <div id="journals"></div>
-        <a href="papers/">All audited papers ↗</a>
-        <a href="#findings">Back to findings ↗</a>
+        <div id="ranking">
+          <div class="legend"><span><i class="money"></i><span lang="en">Publicly funded papers, and their known budgets</span><span lang="ja">公的資金がある論文と、その予算額（分かった分）</span></span><span><i class="a"></i><span lang="en">No Japanese public funding found</span><span lang="ja">日本の公的資金は見つからず</span></span></div>
+          <h2><span lang="en">By effect on the paper</span><span lang="ja">影響別</span></h2>
+          <div class="score" id="effects"></div>
+          <p class="caption"><span lang="en">A paper with findings of both kinds counts in both rows.</span><span lang="ja">両方の指摘がある論文は、両方の行で数えています。</span></p>
+          <div class="toolbar">
+            <h2><span lang="en">By journal</span><span lang="ja">雑誌別</span></h2>
+            <select aria-label="Sort journals" data-ja-aria-label="雑誌の並び順" id="rank"><option value="papers" data-ja="論文が多い順">Most papers</option><option value="funded" data-ja="公的資金ありが多い順">Most publicly funded</option><option value="found" data-ja="指摘が多い順">Most findings</option><option value="budget" data-ja="予算額が多い順">Largest known budget</option><option value="name" data-ja="雑誌名の順">Journal name</option></select>
+          </div>
+          <div class="score" id="journals"></div>
+          <p class="caption"><span lang="en">Budgets are those of whole projects, not the money spent on these papers. They are known for <!-- budgets --> of the <!-- funded --> funded papers.</span><span lang="ja">予算額は研究課題全体の額で、これらの論文に使われた額ではありません。公的資金がある<!-- funded -->本のうち、予算額が分かったのは<!-- budgets -->本です。</span> <a href="funding/"><span lang="en">All funding ↗</span><span lang="ja">資金の一覧 ↗</span></a></p>
+        </div>
+        <a href="papers/"><span lang="en">All audited papers ↗</span><span lang="ja">監査した論文の一覧 ↗</span></a>
+        <a href="#findings"><span lang="en">Back to findings ↗</span><span lang="ja">指摘に戻る ↗</span></a>
       </section>
       <section id="methodology" class="page" hidden>
-        <h1>Methodology</h1>
-        <p>Paper Audit is an independent parody of <a href="https://audit.science/">Audit Science ↗</a>. It is not affiliated with or endorsed by Audit Science. It does not import, copy or republish any Audit Science data or findings.</p>
-        <h2>Who reviews the papers</h2>
-        <p>AI systems write the reviews in place of peer reviewers. Yasufumi Nakata, the editor, publishes them on this site but does not check every one. Some reviews are published exactly as the AI wrote them. The site itself runs no checks on papers.</p>
-        <p>Each paper’s page states which AI system wrote the review, when it was written, and whether the editor checked it. Unless a page says what the editor checked, treat its findings as the AI’s claims as written.</p>
+        <h1><span lang="en">Methodology</span><span lang="ja">方法</span></h1>
+        <div lang="en">
+        <p>Paper Audit is an independent parody of <a href="https://audit.science/">Audit Science ↗</a>. It is not affiliated with or endorsed by Audit Science.</p>
+        <h2>Where the findings come from</h2>
+        <p>The findings on this site were made by Audit Science, which uses AI to look for errors in published papers. This site lists those it rates critical, on papers with authors in Japan or Japanese funding, as read on <!-- audited -->. Audit Science may have changed or removed a finding since then, so each one links to the original.</p>
+        <p>The AI system named on each paper’s page wrote the summaries in its own words and drew the figures, from Audit Science’s descriptions and numbers. It did not check them against the papers.</p>
+        <p>Where a finding is about pictures, the figure is a drawing of how two pictures line up. It does not show the pictures themselves. Audit Science shows them with the original finding.</p>
+        <h2>Who checks them</h2>
+        <p>Yasufumi Nakata, the editor, publishes the summaries and figures but does not check every one. Unless a paper’s page says what the editor checked, treat its findings as the AI’s claims as written. The site itself runs no checks on papers.</p>
         <h2>What a finding is and is not</h2>
         <p>A finding describes a possible discrepancy in a published paper and its possible effect on the results. It is an AI’s reading of the paper, not a verdict. Findings are not allegations of misconduct, fraud or intent by any author, and they have not been through journal peer review. Read the original paper and any published corrections before relying on a finding.</p>
         <h2>What the numbers mean</h2>
-        <p><strong>Papers audited</strong> counts papers with a published review on this site, including reviews that recorded no findings. The reviewed papers are not a random sample, so these counts say nothing about error rates in science.</p>
+        <p><strong>Papers audited</strong> counts the papers on this site. Audit Science audited them, not Paper Audit. They were chosen because they have critical findings, so these counts say nothing about how common errors are in science, in Japan or in any journal.</p>
+        <p><strong>Publicly funded</strong> counts those for which Japanese public funding was found. The <a href="funding/">Funding page</a> lists the grants. Their budgets are those of whole projects, not the money spent on a paper.</p>
+        <p><strong>Authors</strong> are the people a paper names. The <a href="authors/">Authors page</a> lists those identified in KAKEN, Japan’s grant database, with the total of the KAKENHI grants they have led. The totals are not the money spent on a paper. Being an author does not mean having worked on the part in question.</p>
         <h2>Corrections</h2>
-        <p>If you think a finding is wrong or unfair, <a href="https://github.com/yasufumi-nakata/audit-science/issues/new">open an issue on GitHub ↗</a> with the paper’s DOI and the finding number. Findings shown to be wrong are corrected or removed.</p>
-        <p id="method-status">Audits have yet to begin.</p>
-        <a href="#findings">Back to findings ↗</a>
+        <p>If you think a finding is wrong or unfair, <a href="https://github.com/yasufumi-nakata/audit-science/issues/new">open an issue on GitHub ↗</a> with the paper’s DOI and the finding number. Findings shown to be wrong are corrected or removed here. Please also report them to Audit Science from the original finding’s page.</p>
+        </div>
+        <div lang="ja">
+        <p>Paper Audit は <a href="https://audit.science/">Audit Science ↗</a> の独立したパロディです。Audit Science とは提携しておらず、承認も受けていません。</p>
+        <h2>指摘の出所</h2>
+        <p>このサイトの指摘は、AIで論文の誤りを探している Audit Science によるものです。そのうち「重大（critical）」とされ、著者が日本の所属か、日本の研究費がある論文のものを載せています（<!-- audited --> 時点）。その後 Audit Science が変更または削除した可能性もあるため、それぞれに元の指摘へのリンクを付けています。</p>
+        <p>要約と図は、各論文のページに名前を記したAIが、Audit Science の説明と数値をもとに作りました。要約は自分の言葉で書いています。論文そのものとは照合していません。</p>
+        <p>画像についての指摘の図は、2枚がどう重なるかを描いた模式図です。画像そのものは載せていません。元の指摘のページで見られます。</p>
+        <h2>誰が確認するか</h2>
+        <p>編集者の Yasufumi Nakata が要約と図を公開しますが、すべてを確認しているわけではありません。論文のページに編集者の確認内容が書かれていなければ、指摘はAIの主張として読んでください。サイト自体が論文を検査することはありません。</p>
+        <h2>指摘とは何か</h2>
+        <p>指摘は、公開された論文にある食い違いの可能性と、結果に及びうる影響を述べたものです。AIによる論文の読み取りであり、判定ではありません。著者の不正、捏造、意図を主張するものではなく、雑誌の査読も受けていません。利用する前に、元の論文と公開済みの訂正を読んでください。</p>
+        <h2>数字の意味</h2>
+        <p><strong>監査した論文</strong>は、このサイトに載せた論文の数です。監査したのは Audit Science で、Paper Audit ではありません。重大な指摘がある論文を選んで載せているため、科学全体、日本、各雑誌の誤りの多さは分かりません。</p>
+        <p><strong>公的資金あり</strong>は、そのうち日本の公的資金が見つかった論文の数です。課題は<a href="funding/">資金のページ</a>にあります。予算額は研究課題全体の額で、論文に使われた額ではありません。</p>
+        <p><strong>著者</strong>は、論文に名前がある人です。<a href="authors/">著者のページ</a>には、KAKEN（科研費データベース）で特定できた人と、その人が研究代表者として獲得した科研費の累計を載せています。論文に使われた額ではありません。指摘された部分をその人が担当したとも限りません。</p>
+        <h2>訂正</h2>
+        <p>指摘が誤っている、または不当だと思う場合は、論文の DOI と指摘の番号を添えて <a href="https://github.com/yasufumi-nakata/audit-science/issues/new">GitHub で知らせてください ↗</a>。誤りと分かった指摘は、このサイトでは訂正または削除します。元の指摘のページから Audit Science にも知らせてください。</p>
+        </div>
+        <p id="method-status"><span lang="en">Audits have yet to begin.</span><span lang="ja">監査はまだ始まっていません。</span></p>
+        <a href="#findings"><span lang="en">Back to findings ↗</span><span lang="ja">指摘に戻る ↗</span></a>
       </section>
     </main>
     <footer>
@@ -110,7 +157,7 @@
         <a href="https://www.yasufumi.net/">Yasufumi Nakata <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
         <a href="https://github.com/yasufumi-nakata/audit-science">GitHub <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
       </div>
-      <p class="note">Not affiliated with Audit Science. AI-written reviews, not all checked by the editor, and not allegations of misconduct.</p>
+      <p class="note"><span lang="en">Not affiliated with Audit Science. AI-made findings, summaries and figures, not all checked by the editor, and not allegations of misconduct.</span><span lang="ja">Audit Science とは提携していません。指摘も要約も図もAIによるもので、編集者がすべてを確認したわけではありません。不正の告発でもありません。</span></p>
     </footer>
   </div>
 </body>

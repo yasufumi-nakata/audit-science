@@ -500,7 +500,7 @@ test("the total counts what each year brought, and says what it leaves out", asy
   const input = grants => ({ authors: { [imported.doi]: ["Hanako <Other>", ["Taro Test", "12345678"]] }, researchers: { 12345678: person(grants) }, institutions: people.institutions, grantTypes: people.grantTypes, checked: "2026-12-30" });
   const dir = await site(t, [imported], { people: input([
     grant(), grant({ id: "PROJECT-2", years: [2025, 2029], paid: { 2025: 1000, 2026: 1000, 2027: 1000 }, later: 2000 }), grant({ id: "PROJECT-3", years: [1990, 1991], paid: undefined, total: 5000 }),
-    grant({ id: "PROJECT-4", paid: { 2020: 100 }, ended: 2020 }), grant({ id: "PROJECT-5", paid: undefined, declined: 2020 }), grant({ id: "PROJECT-6", paid: undefined })
+    grant({ id: "PROJECT-4", paid: { 2020: 100 }, ended: 2020 }), grant({ id: "PROJECT-5", paid: undefined, declined: 2020 }), grant({ id: "PROJECT-6", paid: undefined }), grant({ id: "PROJECT-7", paid: undefined, selected: 2020 })
   ]) });
   const html = await readFile(join(dir, "authors/12345678/index.html"), "utf8");
   const [en, ja] = ["en", "ja"].map(lang => inLanguage(html, lang));
@@ -508,7 +508,7 @@ test("the total counts what each year brought, and says what it leaves out", asy
   assert.match(ja, /<p class="sum">1,070万円<\/p>/);
   assert.match(ja, /研究代表者としての4課題 · 1990〜2029年度 · うち300万円は2027年度以降の予定額/);
   assert.match(en, /Not drawn: ¥7 million that KAKEN does not split by year/);
-  assert.match(ja, /2020年度で終了.*2020年度に辞退.*合計に含めず.*KAKEN に記載なし/s);
+  assert.match(ja, /2020年度で終了.*2020年度に辞退.*合計に含めず.*KAKEN に記載なし.*2020年度に採択、交付の記載なし.*合計に含めず/s);
   assert.match(en, /Another 2 projects they joined but did not lead are left out/);
   assert.match(await readFile(join(dir, "papers/10.0000-imported/index.html"), "utf8"), /Hanako &lt;Other&gt;/);
 });

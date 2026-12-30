@@ -1,4 +1,5 @@
-import { copyFile, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { copyFile, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import * as people from "../authors.js";
 import { audited, reviews } from "../reviews.js";
@@ -227,6 +228,10 @@ const newest = ["new", "Newest first", "新しい順"];
 const oldest = ["old", "Oldest first", "古い順"];
 const largestBudget = ["most", "Largest budget first", "予算額が多い順"];
 const smallestBudget = ["least", "Smallest budget first", "予算額が少ない順"];
+const auditFirst = ["audit", "Audit Science first", "Audit Science が先"];
+const ownFirst = ["own", "Paper Audit first", "Paper Audit が先"];
+// Who made the findings on a paper, by the fields that hold a finding's number.
+const sourcesOf = paper => ["audit", "own"].filter(key => paper.findings.some(finding => finding[key]));
 // Thousands of yen, "from..to". The last one is for papers without Japanese public funding.
 const budgetRanges = [["100000..", "¥100 million or more", "1億円以上"], ["30000..100000", "¥30 to 100 million", "3,000万円以上1億円未満"],
   ["1..30000", "Under ¥30 million", "3,000万円未満"], ["0..1", "Not known", "不明"]];
@@ -251,11 +256,11 @@ function archive(papers, grantOf, { placesOf, institutions }) {
         ${search("Title, journal, DOI…", "論文名、雑誌、DOI など")}
         ${select("place", "Institution", "所属", [any, ...placeOptions(entries.map(placesOf), institutions)])}
         ${select("amount", "Known budget", "予算額", [any, ...budgetRanges, unfunded])}
-        ${orders(newest, oldest, largestBudget, smallestBudget)}
+        ${orders(newest, oldest, largestBudget, smallestBudget, auditFirst, ownFirst)}
       </form>
       ${listSummary()}
-      <div class="rows">${entries.map(paper => `<article ${dataset({ year: paper.year, place: placesOf(paper).join("|"), amount: grantOf.has(paper) ? sum(grantItems(grantOf.get(paper))) : "none", search: [paper.title, paper.journal, paper.year, paper.doi].join(" ").toLowerCase() })}>
-        <div class="publication">${escape(paper.journal)} · ${paper.year} · ${findingCountBoth(paper)}</div>
+      <div class="rows">${entries.map(paper => `<article ${dataset({ year: paper.year, place: placesOf(paper).join("|"), by: sourcesOf(paper).join("|"), amount: grantOf.has(paper) ? sum(grantItems(grantOf.get(paper))) : "none", search: [paper.title, paper.journal, paper.year, paper.doi].join(" ").toLowerCase() })}>
+        <div class="publication">${escape(paper.journal)} · ${paper.year} · ${findingCountBoth(paper)}${sourcesOf(paper).includes("own") ? ` · <span class="own">${both("Paper Audit’s own", "Paper Audit 自身の指摘")}</span>` : ""}</div>
         <h3><a href="./${paper.id}/">${escape(paper.title)} ↗</a></h3>
         ${fundingLine(grantOf.get(paper), `./${paper.id}/#funding`)}
       </article>`).join("\n      ")}</div>
@@ -799,6 +804,22 @@ export async function buildSite(input, output, { funding = [], figures = {}, peo
     const target = join(authorFolder, person.number);
     await mkdir(target);
     await writeFile(join(target, "index.html"), authorPage(person, authors, grantOf));
+  }
+  await addVersion(output);
+}
+
+// Browsers keep scripts and styles for hours. With their version in the address, a new page always loads the new ones.
+async function addVersion(output) {
+  const names = await readdir(output, { recursive: true });
+  const assets = names.filter(name => /^[a-z]+\.(?:css|js)$/.test(name)).sort();
+  const hash = createHash("sha256");
+  for (const name of assets) hash.update(await readFile(join(output, name)));
+  const version = `?v=${hash.digest("hex").slice(0, 10)}"`;
+  for (const name of [...assets, ...names.filter(name => name.endsWith(".html"))]) {
+    const before = await readFile(join(output, name), "utf8");
+    const after = name.endsWith(".html") ? before.replace(/( (?:href|src)="(?:\.\.\/)*[a-z]+\.(?:css|js))"/g, "$1" + version)
+      : before.replace(/^(import .* from "\.\/[a-z]+\.js)"/gm, "$1" + version);
+    if (after !== before) await writeFile(join(output, name), after);
   }
 }
 

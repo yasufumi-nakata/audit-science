@@ -18,7 +18,8 @@ const paper = {
   reviewed: "2026-12-29", findings: []
 };
 
-const scripts = html => [...html.matchAll(/<script\b[^>]*>/g)].map(([tag]) => tag);
+// Without the version in their address, which has its own test.
+const scripts = html => [...html.matchAll(/<script\b[^>]*>/g)].map(([tag]) => tag.replace(/\?v=[0-9a-f]{10}(?=")/, ""));
 // The text a reader of one language sees: the other language's elements are hidden by paper.css.
 const inLanguage = (html, lang) => html.replace(new RegExp(`<span lang="${lang === "en" ? "ja" : "en"}">.*?</span>`, "g"), "")
   .replace(new RegExp(`<span lang="${lang}">(.*?)</span>`, "g"), "$1");
@@ -67,7 +68,7 @@ test("one static URL per review, including zero findings and multiple findings",
   assert.match(noFindings, /href="https:\/\/doi.org\/10\.0000\/Test.1"/);
   const multi = await read("papers/000002/index.html");
   assert.match(multi, /href="https:\/\/www.yasufumi.net\/audit-science\/papers\/000002\/"/);
-  assert.match(multi, /href="\.\.\/\.\.\/paper.css"/);
+  assert.match(multi, /href="\.\.\/\.\.\/paper\.css\?v=/);
   assert.equal(multi.match(/<article /g).length, 2);
   assert.match(multi, /<article id="finding-2">/);
   assert.match(multi, /A &lt; B/);
@@ -322,7 +323,7 @@ test("the funding page lists every paper with its funders and limits", async t =
     assert.ok(html.includes(`<a href="../papers/${paper.id}/">`), paper.doi);
   }
   assert.match(html, /aria-current="page">Funding</);
-  assert.match(html, /href="\.\.\/paper.css"/);
+  assert.match(html, /href="\.\.\/paper\.css\?v=/);
   assert.match(html, /the editor has not checked every one/);
   assert.match(html, /not allegations of misconduct by any author, institution or funder/);
   assert.match(html, /Budgets are for whole projects/);
@@ -427,9 +428,9 @@ test("every filter option matches a row, every row has an option, and both langu
     assert.ok(scripts(page).at(-1).includes("list.js"), name);
     for (const [control, options] of controls(page)) {
       if (control === "sort") {
-        assert.ok(options.every(option => ["page", "new", "old", "most", "least", "place", "name"].includes(option)), name);
-        // Sorting by year or name needs that value on every row.
-        for (const [option, key] of [["new", "year"], ["old", "year"], ["place", "place"], ["name", "name"]]) if (options.includes(option)) assert.ok(rowValues(page, key).length, `${name}: ${key}`);
+        assert.ok(options.every(option => ["page", "new", "old", "most", "least", "audit", "own", "place", "name"].includes(option)), name);
+        // Sorting by year, source or name needs that value on every row.
+        for (const [option, key] of [["new", "year"], ["old", "year"], ["audit", "by"], ["own", "by"], ["place", "place"], ["name", "name"]]) if (options.includes(option)) assert.ok(rowValues(page, key).length, `${name}: ${key}`);
       } else if (control === "amount") {
         const values = rowValues(page, "amount");
         const matches = (value, option) => value === option || within(Number(value), option);
@@ -453,6 +454,43 @@ test("every filter option matches a row, every row has an option, and both langu
   }
   const amounts = [...home.match(/<select [^>]*id="amount">(.*?)<\/select>/)[1].matchAll(/<option value="([^"]+)"/g)].map(([, value]) => value);
   for (const paper of published) assert.equal(amounts.filter(option => option === "none" ? !paper.funders : within(paper.budget, option)).length, 1, paper.id);
+});
+
+test("findings and papers can be sorted by who made the finding", async t => {
+  const own = {...paper, doi: "10.0000/own", findings: [{...imported.findings[0], audit: undefined, own: 1}]};
+  const dir = await site(t, [imported, own]);
+  const read = name => readFile(join(dir, name), "utf8");
+  for (const html of [await read("index.html"), await read("papers/index.html")]) {
+    assert.match(html, /<option value="audit" data-ja="Audit Science が先">Audit Science first<\/option>/);
+    assert.match(html, /<option value="own" data-ja="Paper Audit が先">Paper Audit first<\/option>/);
+  }
+  const list = await read("papers/index.html");
+  assert.deepEqual(rowValues(list, "by"), ["audit", "own"]);
+  // Only the paper with a finding of Paper Audit's own says so.
+  assert.equal(list.match(/<span class="own">/g).length, 1);
+  assert.match(list, /data-by="own"[^>]*>\s*<div class="publication">[^\n]*<span class="own">/);
+});
+
+test("the address of a script or style changes with its content, on every page", async t => {
+  const versions = async items => {
+    const dir = await site(t, items);
+    const pages = (await readdir(dir, { recursive: true })).filter(name => /\.(?:html|js)$/.test(name));
+    const found = new Set();
+    for (const name of pages) {
+      const source = await readFile(join(dir, name), "utf8");
+      const local = name.endsWith(".js") ? source.matchAll(/^import .* from "\.\/([^"]+)";$/gm) : source.matchAll(/ (?:href|src)="(?:\.\.\/)*([a-z]+\.(?:css|js)[^"]*)"/g);
+      for (const [, address] of local) {
+        assert.match(address, /^[a-z]+\.(?:css|js)\?v=[0-9a-f]{10}$/, name);
+        found.add(address.split("?v=")[1]);
+      }
+      if (name.endsWith(".html")) assert.match(source, /paper\.css\?v=/, name);
+    }
+    assert.equal(found.size, 1);
+    return [...found][0];
+  };
+  const first = await versions([paper]);
+  assert.equal(await versions([paper]), first);
+  assert.notEqual(await versions([{...paper, title: "Another title"}]), first);
 });
 
 test("ranges include their start and leave out their end", () => {

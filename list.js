@@ -15,6 +15,8 @@ const first = sort.value;
 
 const amount = row => Number(row.dataset.amount) || 0;
 const position = row => [...place.options].findIndex(option => option.value === row.dataset.place);
+// Papers with a finding from this source come first.
+const from = source => (a, b) => b.dataset.by.split("|").includes(source) - a.dataset.by.split("|").includes(source);
 // Array.sort is stable, so rows that tie keep the page's own order.
 const orders = {
   page: () => 0,
@@ -23,6 +25,8 @@ const orders = {
   most: (a, b) => amount(b) - amount(a),
   // Rows without a known amount come last either way.
   least: (a, b) => !amount(a) - !amount(b) || amount(a) - amount(b),
+  audit: from("audit"),
+  own: from("own"),
   place: (a, b) => position(a) - position(b) || amount(b) - amount(a),
   name: (a, b) => a.dataset.name.localeCompare(b.dataset.name, "en")
 };

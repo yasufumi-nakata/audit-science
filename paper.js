@@ -1,6 +1,6 @@
 import { figures } from "./figures.js";
 import { reviews } from "./reviews.js";
-import { effectNames, funderNames, issueNames, noticeNames } from "./labels.js";
+import { effectNames, figureKey, funderNames, issueNames, noticeNames } from "./labels.js";
 import { within, yen } from "./money.js";
 
 const byId = id => document.getElementById(id);
@@ -23,9 +23,7 @@ let all = false;
 const findings = reviews.flatMap(paper => paper.findings.map((finding, i) => ({paper, finding, number: i + 1})));
 const count = n => n.toLocaleString("en-US");
 const tr = (en, ja) => document.documentElement.lang === "ja" ? ja : en;
-// The same names as figureKey in labels.js. That is not imported, because a browser can keep an older labels.js for hours,
-// and a missing import would stop the whole page.
-const figureOf = ({audit, own}) => figures[audit ?? "own-" + own] ?? "";
+const figureOf = finding => figures[figureKey(finding)] ?? "";
 byId("paper-count").textContent = count(reviews.length);
 byId("finding-count").textContent = count(findings.length);
 
@@ -98,7 +96,7 @@ function element(name, content, properties = {}) {
 function findingEntry({paper, finding, number}) {
   const page = "papers/" + paper.id + "/";
   const tags = [[finding.issue, issueNames], [finding.effect, effectNames]].filter(([name]) => name)
-    .map(([name, names]) => element("li", tr(name, names[name] ?? name)));
+    .map(([name, names]) => element("li", tr(name, names[name])));
   if (paper.notice) {
     const {type, doi} = paper.notice;
     const link = element("a", tr(type, noticeNames[type]) + " ↗", {href: "https://doi.org/" + doi});
@@ -144,7 +142,10 @@ function showResults() {
     new: (a,b) => b.paper.year - a.paper.year,
     old: (a,b) => a.paper.year - b.paper.year,
     most: (a,b) => budget(b) - budget(a),
-    least: (a,b) => !budget(a) - !budget(b) || budget(a) - budget(b)
+    least: (a,b) => !budget(a) - !budget(b) || budget(a) - budget(b),
+    // By who made the finding, with the newest first in each group.
+    audit: (a,b) => !a.finding.audit - !b.finding.audit || b.paper.year - a.paper.year,
+    own: (a,b) => !a.finding.own - !b.finding.own || b.paper.year - a.paper.year
   }[sort.value]);
   byId("results").replaceChildren(...(all ? matches : matches.slice(0, first)).map(findingEntry));
   const rest = all ? 0 : matches.length - first;

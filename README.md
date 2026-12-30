@@ -54,7 +54,7 @@ Each paper page lists the paper's authors under its title. Those identified in K
 
 ## Filters
 
-The lists of findings, papers, funding and authors can be filtered by institution and amount, and sorted. The home page does this in [paper.js](paper.js). All other pages use [list.js](list.js), which reads the values from data attributes that the build writes on each row. The choices are kept in the page address there, so a filtered list can be linked. Without JavaScript those pages show the full list.
+The lists of findings, papers, funding and authors can be filtered by institution and amount, and sorted. The findings and the papers can also be sorted by who made the finding, Audit Science or Paper Audit, and the findings filtered by it. The home page does this in [paper.js](paper.js). All other pages use [list.js](list.js), which reads the values from data attributes that the build writes on each row. The choices are kept in the page address there, so a filtered list can be linked. Without JavaScript those pages show the full list.
 
 ## Languages
 

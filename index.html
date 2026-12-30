@@ -57,10 +57,11 @@
               <kbd aria-hidden="true">/</kbd>
             </form>
           </div>
-          <p class="caption" id="origin"><span lang="en">Audit Science’s AI rated these findings critical. They are on papers with authors in Japan or Japanese funding. Another AI wrote the summaries and drew the figures. Budgets are for whole projects, not the money spent on a paper.</span><span lang="ja">Audit Science のAIが「重大（critical）」とした指摘のうち、著者が日本の所属か、日本の研究費がある論文のものです。要約と図は別のAIが作りました。予算額は研究課題全体の額で、論文に使われた額ではありません。</span></p>
+          <p class="caption" id="origin"><span lang="en">Most of these findings are those that Audit Science’s AI rated critical, on papers with authors in Japan or Japanese funding. Those marked “Paper Audit’s own” come from the editor’s own AI audit of papers listed in KAKEN. Another AI wrote the summaries and drew the figures. Budgets are for whole projects, not the money spent on a paper.</span><span lang="ja">多くは、Audit Science のAIが「重大（critical）」とした指摘のうち、著者が日本の所属か、日本の研究費がある論文のものです。「Paper Audit 自身の指摘」とあるものは、編集者が自分のAIで、KAKEN にある論文を監査して見つけました。要約と図は別のAIが作りました。予算額は研究課題全体の額で、論文に使われた額ではありません。</span></p>
           <div id="filters" hidden>
             <select aria-label="Journal" data-ja-aria-label="雑誌" id="journal"><option value="" data-ja="すべての雑誌">All journals</option></select>
             <select aria-label="Institution" data-ja-aria-label="所属" id="place"><option value="" data-ja="すべての所属">All institutions</option><!-- places --></select>
+            <select aria-label="Source of the finding" data-ja-aria-label="指摘の出所" id="source" hidden><option value="" data-ja="すべての出所">All sources</option><option value="audit">Audit Science</option><option value="own" data-ja="Paper Audit 自身">Paper Audit’s own</option></select>
             <select aria-label="Type of finding" data-ja-aria-label="指摘の種類" id="issue"><option value="" data-ja="すべての種類">All types</option></select>
             <select aria-label="Effect" data-ja-aria-label="影響" id="effect"><option value="" data-ja="すべての影響">All effects</option></select>
             <select aria-label="Known budget" data-ja-aria-label="予算額" id="amount"><option value="" data-ja="すべての予算額">All budgets</option><!-- amounts --></select>
@@ -117,36 +118,38 @@
         <div lang="en">
         <p>Paper Audit is an independent parody of <a href="https://audit.science/">Audit Science ↗</a>. It is not affiliated with or endorsed by Audit Science.</p>
         <h2>Where the findings come from</h2>
-        <p>The findings on this site were made by Audit Science, which uses AI to look for errors in published papers. This site lists those it rates critical, on papers with authors in Japan or Japanese funding, as read on <!-- audited -->. Audit Science may have changed or removed a finding since then, so each one links to the original.</p>
+        <p>Most findings on this site were made by Audit Science, which uses AI to look for errors in published papers. This site lists those it rates critical, on papers with authors in Japan or Japanese funding, as read on <!-- audited -->. Audit Science may have changed or removed a finding since then, so each one links to the original.</p>
         <p>The AI system named on each paper’s page wrote the summaries in its own words and drew the figures, from Audit Science’s descriptions and numbers. It did not check them against the papers.</p>
         <p>Where a finding is about pictures, the figure is a drawing of how two pictures line up. It does not show the pictures themselves. Audit Science shows them with the original finding.</p>
+        <p>Audit Science did not make the findings marked “Paper Audit’s own”. They come from the editor’s own AI audit of papers that KAKEN, Japan’s grant database, lists as the output of a project. One is listed only if it meets three conditions. The numbers printed in the paper contradict each other or its conclusion. The contradiction touches a main result in the abstract or the conclusion. The claim changes or can no longer be supported once the numbers agree. The AI system named on the paper’s page compared the numbers with the paper, worked them out again and wrote the summary.</p>
         <h2>Who checks them</h2>
         <p>Yasufumi Nakata, the editor, publishes the summaries and figures but does not check every one. Unless a paper’s page says what the editor checked, treat its findings as the AI’s claims as written. The site itself runs no checks on papers.</p>
         <h2>What a finding is and is not</h2>
         <p>A finding describes a possible discrepancy in a published paper and its possible effect on the results. It is an AI’s reading of the paper, not a verdict. Findings are not allegations of misconduct, fraud or intent by any author, and they have not been through journal peer review. Read the original paper and any published corrections before relying on a finding.</p>
         <h2>What the numbers mean</h2>
-        <p><strong>Papers audited</strong> counts the papers on this site. Audit Science audited them, not Paper Audit. They were chosen because they have critical findings, so these counts say nothing about how common errors are in science, in Japan or in any journal.</p>
+        <p><strong>Papers audited</strong> counts the papers on this site. Audit Science audited them, except those with a finding marked “Paper Audit’s own”. They were chosen because they have critical findings, so these counts say nothing about how common errors are in science, in Japan or in any journal.</p>
         <p><strong>Publicly funded</strong> counts those for which Japanese public funding was found. The <a href="funding/">Funding page</a> lists the grants. Their budgets are those of whole projects, not the money spent on a paper.</p>
         <p><strong>Authors</strong> are the people a paper names. The <a href="authors/">Authors page</a> lists those identified in KAKEN, Japan’s grant database, with the total of the KAKENHI grants they have led. The totals are not the money spent on a paper. Being an author does not mean having worked on the part in question.</p>
         <h2>Corrections</h2>
-        <p>If you think a finding is wrong or unfair, <a href="https://github.com/yasufumi-nakata/audit-science/issues/new">open an issue on GitHub ↗</a> with the paper’s DOI and the finding number. Findings shown to be wrong are corrected or removed here. Please also report them to Audit Science from the original finding’s page.</p>
+        <p>If you think a finding is wrong or unfair, <a href="https://github.com/yasufumi-nakata/audit-science/issues/new">open an issue on GitHub ↗</a> with the paper’s DOI and the finding number. Findings shown to be wrong are corrected or removed here. If the finding came from Audit Science, please also report it there, from the original finding’s page.</p>
         </div>
         <div lang="ja">
         <p>Paper Audit は <a href="https://audit.science/">Audit Science ↗</a> の独立したパロディです。Audit Science とは提携しておらず、承認も受けていません。</p>
         <h2>指摘の出所</h2>
-        <p>このサイトの指摘は、AIで論文の誤りを探している Audit Science によるものです。そのうち「重大（critical）」とされ、著者が日本の所属か、日本の研究費がある論文のものを載せています（<!-- audited --> 時点）。その後 Audit Science が変更または削除した可能性もあるため、それぞれに元の指摘へのリンクを付けています。</p>
+        <p>このサイトの指摘の多くは、AIで論文の誤りを探している Audit Science によるものです。そのうち「重大（critical）」とされ、著者が日本の所属か、日本の研究費がある論文のものを載せています（<!-- audited --> 時点）。その後 Audit Science が変更または削除した可能性もあるため、それぞれに元の指摘へのリンクを付けています。</p>
         <p>要約と図は、各論文のページに名前を記したAIが、Audit Science の説明と数値をもとに作りました。要約は自分の言葉で書いています。論文そのものとは照合していません。</p>
         <p>画像についての指摘の図は、2枚がどう重なるかを描いた模式図です。画像そのものは載せていません。元の指摘のページで見られます。</p>
+        <p>「Paper Audit 自身の指摘」とあるものは、Audit Science の指摘ではありません。編集者が自分のAIで、KAKEN（科研費データベース）に成果として載っている論文を監査して見つけたものです。載せるのは、次の3つをすべて満たす指摘だけです。論文に印刷された値どうし、または値と結論が食い違うこと。要旨か結論にある主要な結果に関わること。値をそろえると、主張が変わるか、支えられなくなること。論文のページに名前を記したAIが、数値を論文と照合して計算し直し、要約を書きました。</p>
         <h2>誰が確認するか</h2>
         <p>編集者の Yasufumi Nakata が要約と図を公開しますが、すべてを確認しているわけではありません。論文のページに編集者の確認内容が書かれていなければ、指摘はAIの主張として読んでください。サイト自体が論文を検査することはありません。</p>
         <h2>指摘とは何か</h2>
         <p>指摘は、公開された論文にある食い違いの可能性と、結果に及びうる影響を述べたものです。AIによる論文の読み取りであり、判定ではありません。著者の不正、捏造、意図を主張するものではなく、雑誌の査読も受けていません。利用する前に、元の論文と公開済みの訂正を読んでください。</p>
         <h2>数字の意味</h2>
-        <p><strong>監査した論文</strong>は、このサイトに載せた論文の数です。監査したのは Audit Science で、Paper Audit ではありません。重大な指摘がある論文を選んで載せているため、科学全体、日本、各雑誌の誤りの多さは分かりません。</p>
+        <p><strong>監査した論文</strong>は、このサイトに載せた論文の数です。監査したのは Audit Science です。ただし「Paper Audit 自身の指摘」がある論文は、Paper Audit が監査しました。重大な指摘がある論文を選んで載せているため、科学全体、日本、各雑誌の誤りの多さは分かりません。</p>
         <p><strong>公的資金あり</strong>は、そのうち日本の公的資金が見つかった論文の数です。課題は<a href="funding/">資金のページ</a>にあります。予算額は研究課題全体の額で、論文に使われた額ではありません。</p>
         <p><strong>著者</strong>は、論文に名前がある人です。<a href="authors/">著者のページ</a>には、KAKEN（科研費データベース）で特定できた人と、その人が研究代表者として獲得した科研費の累計を載せています。論文に使われた額ではありません。指摘された部分をその人が担当したとも限りません。</p>
         <h2>訂正</h2>
-        <p>指摘が誤っている、または不当だと思う場合は、論文の DOI と指摘の番号を添えて <a href="https://github.com/yasufumi-nakata/audit-science/issues/new">GitHub で知らせてください ↗</a>。誤りと分かった指摘は、このサイトでは訂正または削除します。元の指摘のページから Audit Science にも知らせてください。</p>
+        <p>指摘が誤っている、または不当だと思う場合は、論文の DOI と指摘の番号を添えて <a href="https://github.com/yasufumi-nakata/audit-science/issues/new">GitHub で知らせてください ↗</a>。誤りと分かった指摘は、このサイトでは訂正または削除します。Audit Science の指摘の場合は、元の指摘のページから Audit Science にも知らせてください。</p>
         </div>
         <p id="method-status"><span lang="en">Audits have yet to begin.</span><span lang="ja">監査はまだ始まっていません。</span></p>
         <a href="#findings"><span lang="en">Back to findings ↗</span><span lang="ja">指摘に戻る ↗</span></a>

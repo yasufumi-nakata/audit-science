@@ -4,7 +4,15 @@
 
 ## Where the findings come from
 
-The findings now on the site were made by Audit Science's AI, not by Paper Audit. They are those it rates critical, on papers with authors in Japan or Japanese funding. An AI system wrote a short summary of each and drew a figure, in English and Japanese, from Audit Science's description and numbers. It did not check them against the paper. The text and pictures of Audit Science are not copied, and every finding links to the original.
+Most findings on the site were made by Audit Science's AI, not by Paper Audit. They are those it rates critical, on papers with authors in Japan or Japanese funding. An AI system wrote a short summary of each and drew a figure, in English and Japanese, from Audit Science's description and numbers. It did not check them against the paper. The text and pictures of Audit Science are not copied, and every finding links to the original.
+
+The findings marked "Paper Audit's own" come from the editor's own AI audit of papers that KAKEN lists as the output of a project. They have `own` in place of `audit`, and the site never credits them to Audit Science. One is listed only if it meets three conditions:
+
+- The numbers printed in the paper contradict each other or its conclusion.
+- The contradiction touches a main result in the abstract or the conclusion.
+- The claim changes or can no longer be supported once the numbers agree.
+
+The AI system named on the paper's page compares the numbers with the paper and works them out again before it writes the summary. The audit's working sheet is private. Keep its IDs, file paths and notes out of this repository.
 
 The editor, Yasufumi Nakata, publishes the summaries and figures but does not check every one. The build does not audit papers. Every paper page states who made the findings, which AI system wrote the text and when, and whether the editor checked it. The build fails if the AI system or the date is missing. A review without a `checked` note is shown as not checked.
 
@@ -12,9 +20,9 @@ The editor, Yasufumi Nakata, publishes the summaries and figures but does not ch
 
 ## Figures
 
-Every finding from Audit Science has a figure in [figures.js](figures.js), under its Audit Science number. The top of that file describes the types and their fields. [scripts/figure.js](scripts/figure.js) checks the data and draws it as HTML and SVG, in both languages. The build puts the figure on the paper's page and in the list on the home page.
+Every finding has a figure in [figures.js](figures.js), under its Audit Science number, or under `own-` and its number for one of Paper Audit's own. The top of that file describes the types and their fields. [scripts/figure.js](scripts/figure.js) checks the data and draws it as HTML and SVG, in both languages. The build puts the figure on the paper's page and in the list on the home page.
 
-- Take the numbers from the evidence that Audit Science publishes with the finding, and compare each one with it. If anything is worked out or approximate, say so in `note`.
+- Take the numbers from the evidence that Audit Science publishes with the finding, or from the paper for Paper Audit's own, and compare each one with it. If anything is worked out or approximate, say so in `note`.
 - Do not copy pictures from the papers or from Audit Science. The `image` type draws made-up shapes that show how two pictures line up, and says that it is a drawing.
 - Leave nothing blank. A missing number, a wrong count or a figure without its finding fails the build, and the tests fail when a finding has no figure.
 
@@ -86,6 +94,7 @@ Each finding can also have these fields.
 | `title_ja`, `summary_ja` | The Japanese title and summary. Give both or neither. |
 | `issue`, `effect` | The type of the finding and its effect on the paper, from `labels.js` |
 | `audit` | The number of the Audit Science finding that this one summarises. The page then credits Audit Science and links to it, and `figures.js` uses the same number. Never leave it out for a finding that came from there. |
+| `own` | In place of `audit`, the number of a finding from Paper Audit's own AI audit: 1, 2, 3 and so on. Never use a number again. `figures.js` files the figure as `own-1`. |
 
 By default the DOI determines the path. For example, DOI `10.0000/Example.1` maps to `/audit-science/papers/10.0000-example.1/`. Supplying `id: "000001"` gives `/audit-science/papers/000001/`. Keep the identifier stable after publication. A title change or reordering does not affect the URL.
 

@@ -4,7 +4,7 @@ import * as people from "../authors.js";
 import { audited, reviews } from "../reviews.js";
 import { figures } from "../figures.js";
 import { checked as fundingRead, funding } from "../funding.js";
-import { effectNames, funderNames, issueNames, noticeNames } from "../labels.js";
+import { effectNames, figureKey, funderNames, issueNames, noticeNames } from "../labels.js";
 import { within, yen } from "../money.js";
 import { drawFigure } from "./figure.js";
 import { both, escape } from "./html.js";
@@ -36,6 +36,12 @@ function prepareFinding(item, field) {
     if (!Number.isInteger(item.audit) || item.audit < 1) throw new Error(`Invalid Audit Science number in ${field}.audit`);
     finding.audit = item.audit;
   }
+  // A finding that Paper Audit made itself. It must never look like one from Audit Science, so it cannot have both numbers.
+  if (item.own !== undefined) {
+    if (!Number.isInteger(item.own) || item.own < 1) throw new Error(`Invalid Paper Audit number in ${field}.own`);
+    if (finding.audit) throw new Error(`Two sources in ${field}. Give either audit or own`);
+    finding.own = item.own;
+  }
   return finding;
 }
 
@@ -44,6 +50,7 @@ export function prepareReviews(input) {
   const dois = new Set();
   const ids = new Set();
   const audits = new Set();
+  const owns = new Set();
   return input.map((paper, index) => {
     const field = `reviews[${index}]`;
     const doi = text(paper?.doi, field + ".doi").replace(/^(?:https?:\/\/(?:dx\.)?doi\.org\/|doi:\s*)/i, "");
@@ -74,9 +81,11 @@ export function prepareReviews(input) {
     }
     if (!Array.isArray(paper.findings)) throw new Error(`Expected an array in ${field}.findings`);
     const findings = paper.findings.map((item, i) => prepareFinding(item, `${field}.findings[${i}]`));
-    for (const { audit } of findings) {
+    for (const { audit, own } of findings) {
       if (audit && audits.has(audit)) throw new Error(`Duplicate Audit Science finding in ${field}`);
+      if (own && owns.has(own)) throw new Error(`Duplicate Paper Audit number in ${field}`);
       audits.add(audit);
+      owns.add(own);
     }
     const notice = paper.notice && {
       type: label(paper.notice.type, noticeNames, field + ".notice.type"),
@@ -158,8 +167,12 @@ function paperPage(paper, grant, figureOf, budgets, names, read) {
   const report = `${issues}?title=${encodeURIComponent("Correction: " + doi)}`;
   // Findings with an Audit Science number were made there. The reviewer only wrote the summaries.
   const summarised = findings.some(finding => finding.audit);
+  // Paper Audit's own findings come from AI that the editor runs. The reviewer compared them with the paper.
+  const own = findings.some(finding => finding.own);
   const drawn = findings.some(finding => figureOf(finding));
-  const origin = summarised
+  const origin = own
+    ? ["AI that the editor of this site runs made these findings from the published paper. Another AI compared the numbers with the paper, wrote the summaries and drew the figures. They have not been through journal peer review.", "指摘は、このサイトの編集者が動かしているAIが、公開された論文から見つけたものです。別のAIが数値を論文と照合し、要約と図を作りました。雑誌の査読は受けていません。"]
+    : summarised
     ? drawn
       ? ["Audit Science’s AI made these findings, and another AI wrote the summaries and drew the figures from its descriptions. They have not been through journal peer review.", "指摘は Audit Science のAIによるもので、要約と図はその説明をもとに別のAIが作りました。雑誌の査読は受けていません。"]
       : ["Audit Science’s AI made these findings, and another AI wrote the summaries from its descriptions. They have not been through journal peer review.", "指摘は Audit Science のAIによるもので、要約はその説明をもとに別のAIが書きました。雑誌の査読は受けていません。"]
@@ -177,7 +190,8 @@ function paperPage(paper, grant, figureOf, budgets, names, read) {
         <h2 id="provenance-title">${both("How this review was made", "このレビューについて")}</h2>
         <dl>
           ${summarised ? `<dt>${both("Findings by", "指摘")}</dt><dd><a href="${audit}">${both("Audit Science’s AI ↗", "Audit Science のAI ↗")}</a></dd>
-          ` : ""}<dt>${!summarised ? both("Written by", "執筆") : drawn ? both("Summaries and figures by", "要約と図") : both("Summaries by", "要約")}</dt><dd>${escape(reviewer)}</dd>
+          ` : own ? `<dt>${both("Findings by", "指摘")}</dt><dd>${both("Paper Audit’s own AI audit", "Paper Audit 自身のAI監査")}</dd>
+          ` : ""}<dt>${own ? both("Compared with the paper and written by", "論文との照合と執筆") : !summarised ? both("Written by", "執筆") : drawn ? both("Summaries and figures by", "要約と図") : both("Summaries by", "要約")}</dt><dd>${escape(reviewer)}</dd>
           <dt>${both("Date written", "執筆日")}</dt><dd><time datetime="${reviewed}">${reviewed}</time></dd>
           <dt>${both("Checked by the editor", "編集者の確認")}</dt><dd>${checked ? escape(checked) : both("Not checked. Published as the AI wrote it.", "未確認。AIが書いたまま公開しています。")}</dd>
         </dl>
@@ -187,7 +201,8 @@ function paperPage(paper, grant, figureOf, budgets, names, read) {
         <h3><a href="#finding-${index + 1}">${plain(finding)}</a></h3>
         ${tagList([finding])}
         <p>${summary(finding)}</p>${finding.audit ? `
-        <a href="${audit}finding/${finding.audit}">${both(`Audit Science finding ${finding.audit} ↗`, `Audit Science の指摘 ${finding.audit} ↗`)}</a>` : ""}
+        <a href="${audit}finding/${finding.audit}">${both(`Audit Science finding ${finding.audit} ↗`, `Audit Science の指摘 ${finding.audit} ↗`)}</a>` : finding.own ? `
+        <div class="own">${both(`Paper Audit’s own finding ${finding.own}`, `Paper Audit 自身の指摘 ${finding.own}`)}</div>` : ""}
         ${figureOf(finding) ?? ""}
       </article>`).join("\n      ") || `<p class="no-findings">${both("This review recorded no findings.", "このレビューに指摘はありません。")}</p>`}
       <p class="notice">${both(`${origin[0]}${checked ? "" : " The editor has not checked them."} They describe possible discrepancies, not allegations of misconduct, fraud or intent by any author. Read the original paper before relying on them.`, `${origin[1]}${checked ? "" : "編集者も確認していません。"}食い違いの可能性を示すもので、著者の不正や意図を主張するものではありません。利用する前に元の論文を読んでください。`)} <a href="../../#methodology">${both("Methodology", "方法")}</a> · <a href="${escape(report)}">${both("Report an error ↗", "誤りを報告 ↗")}</a></p>${grant ? `
@@ -407,7 +422,7 @@ function fundingPage(rows, dates, { placesOf, institutions }) {
       <div class="rows">${rows.map(row => fundingEntry(row, placesOf(row.paper))).join("\n      ")}</div>
       ${listEmpty("No papers match these filters.", "条件に合う論文はありません。")}
       <h2>${both("How this list was made", "この一覧の作り方")}</h2>
-      <p class="caption">${both(`The papers are those on this site, which have a finding that Audit Science rated critical as of ${dates.findings}. The type and effect of each finding follow Audit Science’s categories. Institutions are the Japanese ones that a paper names.`, `対象は、このサイトに載せた論文です。どれも、Audit Science が「重大（critical）」とした指摘があります（${dates.findings} 時点）。指摘の種類と影響は Audit Science の分類に沿っています。所属は、論文に書かれた日本の機関です。`)}</p>
+      <p class="caption">${both(`The papers are those on this site. Each has a finding that Audit Science rated critical as of ${dates.findings}, or one of Paper Audit’s own. The type and effect of a finding from Audit Science follow its categories. Institutions are the Japanese ones that a paper names.`, `対象は、このサイトに載せた論文です。どれも、Audit Science が「重大（critical）」とした指摘（${dates.findings} 時点）か、Paper Audit 自身の指摘があります。Audit Science の指摘の種類と影響は、その分類に沿っています。所属は、論文に書かれた日本の機関です。`)}</p>
       <p class="caption">${both(`Funding was read on ${dates.funding} from the papers, Crossref, Europe PMC, OpenAlex and KAKEN. A paper is missing if none of these showed Japanese public funding, so the list may be incomplete.`, `資金は、論文、Crossref、Europe PMC、OpenAlex、KAKEN で調べました（${dates.funding} 時点）。どれにも日本の公的資金がなかった論文は載せていないため、漏れがあるかもしれません。`)}</p>
       <p class="caption">${both("“Named only in OpenAlex” means that the paper’s own funding statement has not been read. “Listed only in KAKEN” means that no Japanese public funder was found in the paper, but a project report in KAKEN, Japan’s grant database, lists it as an output.", "「OpenAlex にのみ記載」は、論文の資金欄を読めていないものです。「KAKEN にのみ記載」は、論文には日本の公的資金が見つからず、KAKEN（科研費データベース）の成果報告に載っていたものです。")}</p>
       <p class="caption">${both("KAKENHI budgets come from KAKEN and AMED budgets from AMEDfind. They cover direct and indirect costs over all years, including planned ones in KAKEN. JST’s project database does not give budgets. Those of MEXT’s other programmes and other funders were not looked up. Shared platforms and hubs are left out of the totals.", "予算額は、科研費が KAKEN、AMED が AMEDfind の公表額です。直接経費と間接経費を合わせた全年度の額で、KAKEN の額には今後の予定分も含みます。JST のデータベースには予算額がありません。文科省の他事業やその他の資金の予算額は調べていません。多くの研究者が共用する基盤や拠点は、合計に含めていません。")}</p>
@@ -698,9 +713,9 @@ function authorIndex({ researchers, everyone, institutions, lists, read }) {
 const byAuthor = everyone => several(everyone).length ? `<h2>${both("By author", "著者別")}</h2>
           <p class="caption">${both(`Of the ${everyone.length} authors, ${several(everyone).length} are named on more than one paper.`, `著者${everyone.length}人のうち、2本以上に名前が載っているのは${several(everyone).length}人です。`)} <a href="authors/#listed">${both("Most listed authors ↗", "著者の記載数ランキング ↗")}</a></p>` : "";
 
-// Figures join the findings by Audit Science number.
+// Figures join the findings by number. figureKey in labels.js says how each source is filed.
 export function checkFigures(input, papers) {
-  const numbers = new Set(papers.flatMap(paper => paper.findings.map(finding => String(finding.audit))));
+  const numbers = new Set(papers.flatMap(paper => paper.findings.map(finding => String(figureKey(finding)))));
   for (const number of Object.keys(input)) {
     if (!numbers.has(number)) throw new Error(`No finding for figure ${number}`);
   }
@@ -737,14 +752,14 @@ export async function buildSite(input, output, { funding = [], figures = {}, peo
     .replace('id="empty"', papers.length ? 'id="empty" hidden' : 'id="empty"');
   await writeFile(join(output, "index.html"), home);
   // The funding line in a figure links from where the figure stands.
-  const draw = (paper, finding, link) => Object.hasOwn(figures, finding.audit)
-    ? drawFigure(finding.audit, figures[finding.audit], fundingLine(grantOf.get(paper), link)) : undefined;
+  const draw = (paper, finding, link) => Object.hasOwn(figures, figureKey(finding))
+    ? drawFigure(figureKey(finding), figures[figureKey(finding)], fundingLine(grantOf.get(paper), link)) : undefined;
   await writeFile(join(output, "reviews.js"), "export const reviews = " + JSON.stringify(papers.map(paper => {
     const grant = grantOf.get(paper);
     return { ...paper, funders: grant?.funders.map(funder => funder.name), budget: grant && sum(grantItems(grant)), places: authors.placesOf(paper) };
   })) + ";\n");
   await writeFile(join(output, "figures.js"), "export const figures = " + JSON.stringify(Object.fromEntries(papers.flatMap(paper =>
-    paper.findings.map(finding => [finding.audit, draw(paper, finding, `papers/${paper.id}/#funding`)]).filter(([, figure]) => figure)))) + ";\n");
+    paper.findings.map(finding => [figureKey(finding), draw(paper, finding, `papers/${paper.id}/#funding`)]).filter(([, figure]) => figure)))) + ";\n");
   await mkdir(join(output, "funding"), { recursive: true });
   await writeFile(join(output, "funding", "index.html"), fundingPage(grants, dates, authors));
   await writeFile(join(folder, "index.html"), archive(papers, grantOf, authors));

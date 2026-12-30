@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { prepareReviews } from "../../../../scripts/build.js";
 
 const paperKeys = new Set(["id", "doi", "title", "journal", "year", "reviewer", "reviewed", "checked", "notice", "findings"]);
-const findingKeys = new Set(["title", "summary", "title_ja", "summary_ja", "issue", "effect", "audit"]);
+const findingKeys = new Set(["title", "summary", "title_ja", "summary_ja", "issue", "effect", "audit", "own"]);
 
 function checkFields(value, allowed, path) {
   if (!value || typeof value !== "object" || Array.isArray(value)) {

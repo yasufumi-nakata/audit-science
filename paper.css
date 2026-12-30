@@ -273,7 +273,8 @@ h2 + .filters { margin-top: 18px; }
 .grants { margin: 0; padding: 0; list-style: none; }
 .grants li + li { margin-top: 3px; }
 summary { cursor: pointer; }
-summary + .grants { margin-top: 8px; }
+summary + .grants, .caption + .grants { margin-top: 8px; }
+.caption.grants a { white-space: nowrap; }
 @media (max-width: 720px) {
   #filters { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   #random { text-align: left; }

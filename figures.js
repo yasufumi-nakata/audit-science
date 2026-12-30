@@ -1,5 +1,6 @@
-// The figure of each finding, by its Audit Science number. scripts/figure.js draws them.
-// Numbers come from the evidence that Audit Science published with the finding. Nothing is estimated unless "note" says so.
+// The figure of each finding, by its Audit Science number, or by "own-" and its number for Paper Audit's own. scripts/figure.js draws them.
+// Numbers come from the evidence that Audit Science published with the finding, or from the paper itself for Paper Audit's own.
+// Nothing is estimated unless "note" says so.
 // A text is a string that reads the same in both languages, or [English, Japanese].
 //
 // Every figure has "type" and "title". Optional: "count" ({ n, of, text }) and "note" (limits of the figure).
@@ -577,5 +578,71 @@ export const figures = {
     b: { name: ["Fig. 4B: the tendon itself", "図4B：腱の本体"], size: [344, 258] },
     together: ["B on A, moved left and down", "B を左下にずらして A に重ねる"],
     matrix: [0.9975, 0.0069, -0.0069, 0.9975, -53.62, 19.1]
+  },
+  "own-1": {
+    type: "grid",
+    title: ["Printed accuracy, and the one that sensitivity and specificity give (%)", "掲載の正解率と、感度・特異度から出る正解率（%）"],
+    head: ["Model", "モデル"],
+    columns: [["Sensitivity", "感度"], ["Specificity", "特異度"], ["Printed", "掲載値"], ["Worked out", "計算値"]],
+    rows: [
+      [["LASSO + SVM", "LASSO＋SVM"], "93.3", "90.2", "94.2", { key: "91.7" }],
+      [["LASSO + MLP", "LASSO＋MLP"], "91.7", "90.2", "93.4", { key: "90.9" }],
+      [["LASSO + k-NN", "LASSO＋k-NN"], "66.7", "85.2", "77.7", { key: "76.0" }],
+      [["LASSO + LR", "LASSO＋LR"], "80.0", "83.6", "81.8", "81.8"],
+      [["t-test + SVM", "t検定＋SVM"], "86.7", "72.1", "82.6", { key: "79.3" }],
+      [["t-test + MLP", "t検定＋MLP"], "83.3", "83.6", "85.9", { key: "83.5" }],
+      [["t-test + k-NN", "t検定＋k-NN"], "75.0", "85.2", "79.4", { key: "80.2" }],
+      [["t-test + LR", "t検定＋LR"], "56.7", "50.5", "80.2", { key: "53.6" }]
+    ],
+    count: { n: 7, of: 8, text: ["models whose accuracy does not fit", "正解率が合わないモデル"] },
+    note: ["Worked out for 60 children in the group behind sensitivity and 61 in the other, the only way round that fits the printed rates.", "感度の側を60人、特異度の側を61人として計算しました。掲載の割合に合うのは、この割り当てだけです。"]
+  },
+  "own-2": {
+    type: "grid",
+    title: ["The same differences, tested on generated points and on people", "同じ大きさの差を、生成した点と人数で検定した場合"],
+    head: ["Brain wave", "脳波"],
+    columns: [["Paper: 2,000 generated points", "論文：生成した2,000点"], ["Worked out: 52 people", "計算：52人"]],
+    rows: [
+      [["F3 alpha: t", "F3 のα波：t"], "−3.54", "−0.57"],
+      [["F3 alpha: p", "F3 のα波：p"], "< .001", { key: "≈ .57" }],
+      [["P4 beta: t", "P4 のβ波：t"], "13.88", "2.23"],
+      [["P4 beta: p", "P4 のβ波：p"], "< .001", { key: "≈ .03" }]
+    ],
+    note: ["Worked out from the effect sizes behind the printed t values (Cohen’s d of 0.16 and 0.62), for 28 people with IBS and 24 without.", "掲載の t 値から求めた効果の大きさ（Cohen の d で0.16と0.62）を、IBS の28人と、そうでない24人に当てはめた計算です。"]
+  },
+  "own-3": {
+    type: "bars",
+    title: ["Shown size that looked the same as the remembered real one", "覚えている実物と同じに見えたときの、見せた大きさ"],
+    names: [["a", ["Size shown, as a multiple of true size", "見せた大きさ（実寸の何倍か）"]]],
+    rows: [
+      { name: ["Virtual hand", "仮想の手"], parts: [["a", 0.94]], total: "0.94" },
+      { name: ["Virtual object", "仮想の物"], parts: [["a", 0.95]], total: "0.95" }
+    ],
+    max: 1.17, line: 1,
+    note: ["The line is true size. An item shown there looks larger than the one that matched. Sizes from 0.75 to 1.17 were tested.", "線が実寸です。実寸で見せた物は、同じに見えた物より大きく見えます。実験では0.75〜1.17倍を見せています。"]
+  },
+  "own-4": {
+    type: "bars",
+    title: ["Bangkok: eigenvalues worked out from Table 4", "バンコク：表4から計算した固有値"],
+    names: [["a", ["Passes the cut-off", "基準を超える"]], ["b", ["Does not pass", "超えない"]]],
+    rows: [
+      { name: ["Factor 1", "第1因子"], parts: [["a", 4.97]], total: "4.97" },
+      { name: ["Factor 2", "第2因子"], parts: [["b", 0.67]], total: "0.67" }
+    ],
+    max: 5.2, line: 1,
+    note: ["The line is the paper’s cut-off of 1. Rounding of the printed loadings can lift factor 2 to 0.670 at most. Both add up to 80.56% of the variance, as in the paper.", "線は、論文の基準の1です。負荷量の四捨五入を見込んでも、第2因子は0.670までです。2つの合計は分散の80.56%で、論文と合います。"]
+  },
+  "own-5": {
+    type: "grid",
+    title: ["Table 4: printed accuracy, and the one that its parts give (%)", "表4：掲載の正解率と、感度・特異度から出る正解率（%）"],
+    head: ["Method", "方法"],
+    columns: [["Sensitivity", "感度"], ["Specificity", "特異度"], ["Printed", "掲載値"], ["Worked out", "計算値"]],
+    rows: [
+      ["Set 1", "91.55", "75.00", "88.40", { key: "80.00" }],
+      ["Set 2", "90.63", "73.33", "87.20", { key: "78.55" }],
+      ["Set 3", "93.93", "81.81", "90.10", { key: "85.47" }],
+      ["Set 4", "94.28", "84.62", "93.50", { key: "87.54" }]
+    ],
+    note: ["Worked out with the 16 brain-dead patients as positive and the 37 comatose ones as negative. The other way round gives 86.55, 85.41, 90.27 and 91.36, which do not match either.", "脳死16人を陽性、昏睡37人を陰性として計算しました。逆にしても86.55、85.41、90.27、91.36で、合いません。"]
   }
 };

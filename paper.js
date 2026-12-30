@@ -6,12 +6,13 @@ import { within, yen } from "./money.js";
 const byId = id => document.getElementById(id);
 const query = byId("q");
 const journal = byId("journal");
+const source = byId("source");
 const issue = byId("issue");
 const effect = byId("effect");
 const place = byId("place");
 const amount = byId("amount");
 const sort = byId("sort");
-const filters = [journal, place, issue, effect, amount];
+const filters = [journal, place, source, issue, effect, amount];
 const rank = byId("rank");
 const clear = byId("clear");
 const empty = byId("empty");
@@ -22,6 +23,9 @@ let all = false;
 const findings = reviews.flatMap(paper => paper.findings.map((finding, i) => ({paper, finding, number: i + 1})));
 const count = n => n.toLocaleString("en-US");
 const tr = (en, ja) => document.documentElement.lang === "ja" ? ja : en;
+// The same names as figureKey in labels.js. That is not imported, because a browser can keep an older labels.js for hours,
+// and a missing import would stop the whole page.
+const figureOf = ({audit, own}) => figures[audit ?? "own-" + own] ?? "";
 byId("paper-count").textContent = count(reviews.length);
 byId("finding-count").textContent = count(findings.length);
 
@@ -80,6 +84,8 @@ for (const [select, names, key] of [[issue, issueNames, "issue"], [effect, effec
   }
   select.hidden = select.length === 1;
 }
+// Without findings of its own, the site has one source and nothing to choose.
+source.hidden = !findings.some(({finding}) => finding.own);
 byId("filters").hidden = !findings.length;
 byId("random").hidden = findings.length < 2;
 
@@ -92,7 +98,7 @@ function element(name, content, properties = {}) {
 function findingEntry({paper, finding, number}) {
   const page = "papers/" + paper.id + "/";
   const tags = [[finding.issue, issueNames], [finding.effect, effectNames]].filter(([name]) => name)
-    .map(([name, names]) => element("li", tr(name, names[name])));
+    .map(([name, names]) => element("li", tr(name, names[name] ?? name)));
   if (paper.notice) {
     const {type, doi} = paper.notice;
     const link = element("a", tr(type, noticeNames[type]) + " ↗", {href: "https://doi.org/" + doi});
@@ -100,8 +106,9 @@ function findingEntry({paper, finding, number}) {
   }
   const links = [
     finding.audit && element("a", tr(`Audit Science finding ${finding.audit} ↗`, `Audit Science の指摘 ${finding.audit} ↗`), {href: "https://audit.science/finding/" + finding.audit}),
+    finding.own && element("span", tr(`Paper Audit’s own finding ${finding.own}`, `Paper Audit 自身の指摘 ${finding.own}`)),
     // A figure names the funding itself.
-    paper.funders && !figures[finding.audit] && element("a", tr("Funding: " + paper.funders.join(", "), "資金：" + paper.funders.map(name => funderNames[name]).join("、")) + " ↗", {href: page + "#funding"})
+    paper.funders && !figureOf(finding) && element("a", tr("Funding: " + paper.funders.join(", "), "資金：" + paper.funders.map(name => funderNames[name]).join("、")) + " ↗", {href: page + "#funding"})
   ].filter(Boolean);
   const text = [
     element("h3", element("a", tr(finding.title, finding.title_ja ?? finding.title), {href: page + "#finding-" + number})),
@@ -112,7 +119,7 @@ function findingEntry({paper, finding, number}) {
   ];
   // The build drew the figure as HTML with both languages in it.
   const figure = document.createElement("template");
-  figure.innerHTML = figures[finding.audit] ?? "";
+  figure.innerHTML = figureOf(finding);
   return figure.innerHTML ? element("article", [element("div", text), figure.content], {className: "drawn"}) : element("article", text);
 }
 
@@ -120,13 +127,15 @@ function showResults() {
   const words = query.value.toLowerCase().trim().split(/\s+/);
   const matches = findings.filter(({paper, finding}) => {
     if (journal.value && journal.value !== paper.journal) return false;
+    // The values are the fields that hold a finding's number: "audit" or "own".
+    if (source.value && !finding[source.value]) return false;
     if (issue.value && issue.value !== finding.issue) return false;
     if (effect.value && effect.value !== finding.effect) return false;
     if (place.value && !paper.places.includes(place.value)) return false;
     // "none" is for papers without public funding. A budget of 0 is not known.
     if (amount.value && (amount.value === "none" ? paper.funders : !within(paper.budget, amount.value))) return false;
     const text = [paper.title, paper.journal, paper.doi, paper.year, finding.title, finding.summary, finding.title_ja, finding.summary_ja,
-      finding.audit, ...(paper.funders ?? []).flatMap(name => [name, funderNames[name]])].join(" ").toLowerCase();
+      finding.audit, finding.own && "paper audit own", ...(paper.funders ?? []).flatMap(name => [name, funderNames[name]])].join(" ").toLowerCase();
     return words.every(word => text.includes(word));
   });
   // Papers without a known budget come last either way.
@@ -173,6 +182,7 @@ function route() {
     const chosen = new URLSearchParams(options);
     journal.value = chosen.get("journal") || "";
     effect.value = chosen.get("effect") || "";
+    source.value = chosen.get("source") || "";
     all = false;
     showResults();
   }

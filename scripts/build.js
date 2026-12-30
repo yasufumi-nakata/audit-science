@@ -177,7 +177,8 @@ function paperPage(paper, grant, figureOf, budgets, names, read) {
       ? ["Audit Science’s AI made these findings, and another AI wrote the summaries and drew the figures from its descriptions. They have not been through journal peer review.", "指摘は Audit Science のAIによるもので、要約と図はその説明をもとに別のAIが作りました。雑誌の査読は受けていません。"]
       : ["Audit Science’s AI made these findings, and another AI wrote the summaries from its descriptions. They have not been through journal peer review.", "指摘は Audit Science のAIによるもので、要約はその説明をもとに別のAIが書きました。雑誌の査読は受けていません。"]
     : ["These findings were written by an AI system and have not been through journal peer review.", "指摘はAIが書いたもので、雑誌の査読は受けていません。"];
-  const sources = grant && [["KAKENHI", "KAKEN"], ["AMED", "AMEDfind"]].filter(([funder]) => grant.funders.some(({ name, items }) => name === funder && counted(items).length)).map(([, database]) => database).join(" and ");
+  const priced = grant ? grant.funders.filter(({ items }) => items.some(item => item.amount)).map(({ name }) => name) : [];
+  const credits = [["KAKENHI", "KAKEN", "KAKEN"], ["AMED", "AMEDfind", "AMEDfind"], ["MEXT", "MEXT’s programme reviews", "文科省の行政事業レビュー"]].filter(([funder]) => priced.includes(funder));
   const content = `
       <a class="return" href="../">${both("← All papers", "← 論文一覧")}</a>
       <div class="publication">${escape(journal)} · ${year}</div>
@@ -210,7 +211,7 @@ function paperPage(paper, grant, figureOf, budgets, names, read) {
         <h2>${both("Funding", "資金")}</h2>
         ${fundingDetails(grant, true)}
         ${budgetScale(grant, budgets)}
-        <p class="caption">${grant.evidence === "paper" ? "" : `${both(...evidence[grant.evidence].map((name, i) => name + (i ? "。" : ".")))} `}${both("Budgets are for whole projects. How much of a budget went to this paper is not known.", "予算額は研究課題全体の額で、この論文に使われた額ではありません。")}${sources ? ` ${both(`Source: ${sources}, added up for this site.`, `出典：${sources.replace(" and ", "、")} をもとに集計。`)}` : ""} <a href="../../funding/">${both("All funding ↗", "資金の一覧 ↗")}</a></p>
+        <p class="caption">${grant.evidence === "paper" ? "" : `${both(...evidence[grant.evidence].map((name, i) => name + (i ? "。" : ".")))} `}${both("Budgets are for whole projects. How much of a budget went to this paper is not known.", "予算額は研究課題全体の額で、この論文に使われた額ではありません。")}${priced.includes("MEXT") ? ` ${both("MEXT’s amounts are only what its reviews list as paid to the lead institution in the years shown.", "文科省の他事業の額は、行政事業レビューに載っている代表機関への支出額で、表示の年度の分だけです。")}` : ""}${credits.length ? ` ${both(`Source: ${new Intl.ListFormat("en-GB").format(credits.map(([, en]) => en))}, added up for this site.`, `出典：${credits.map(([, , ja]) => ja).join("、")}${credits.at(-1)[0] === "MEXT" ? "" : " "}をもとに集計。`)}` : ""} <a href="../../funding/">${both("All funding ↗", "資金の一覧 ↗")}</a></p>
       </section>` : ""}
     `;
   return page(`papers/${id}/`, title, null, `${journal} (${year}) · ${findingCount(paper)}. ${title}`, content, content.includes('class="filters"') ? "list.js" : "");
@@ -268,7 +269,9 @@ const evidence = {
   index: ["Named only in OpenAlex", "OpenAlex にのみ記載"],
   kaken: ["Listed only in KAKEN", "KAKEN にのみ記載"]
 };
-const sources = ["https://kaken.nii.ac.jp/", "https://amedfind.amed.go.jp/", "https://projectdb.jst.go.jp/"];
+const sources = ["https://kaken.nii.ac.jp/", "https://amedfind.amed.go.jp/", "https://projectdb.jst.go.jp/", "https://www.mext.go.jp/", "https://rssystem.go.jp/"];
+
+const reviewLink = ["programme reviews ↗", "行政事業レビュー ↗"].map(name => `<a href="https://www.mext.go.jp/a_menu/kouritsu/detail/1334066.htm">${name}</a>`);
 
 // Titles, journals and findings come from the reviews, so a row holds only the DOI and the funding.
 export function prepareFunding(input, papers) {
@@ -287,10 +290,21 @@ export function prepareFunding(input, papers) {
       if (!items?.length) throw new Error(`Empty funder in ${field}`);
       for (const item of items) {
         text(item.text, field + ".funders.text");
-        for (const url of [item.url, item.ja_url]) {
+        const paid = Object.values(item.paid ?? {});
+        for (const { url } of paid) text(url, field + ".funders.paid.url");
+        for (const url of [item.url, item.ja_url, ...paid.map(({ url }) => url)]) {
           if (url && !sources.some(source => url.startsWith(source))) throw new Error(`Unexpected link in ${field}`);
         }
         if (item.amount !== undefined && !(Number.isInteger(item.amount) && item.amount > 0)) throw new Error(`Invalid amount in ${field}`);
+        if (item.paid) {
+          for (const i of [0, 1]) text(item.payee?.[i], field + ".funders.payee");
+          // A missing year would make the sum too low without anyone noticing.
+          const [first, last] = item.years;
+          const expected = Array.from({ length: last - first + 1 }, (_, i) => String(first + i));
+          if (Object.keys(item.paid).join() !== expected.join() || sum(paid) !== item.amount) {
+            throw new Error(`The years do not add up to the amount in ${field}`);
+          }
+        }
       }
     }
     return { paper: byDoi.get(doi), evidence: row.evidence, funders: row.funders };
@@ -395,9 +409,11 @@ function fundingPage(rows, dates, { placesOf, institutions }) {
   const has = name => rows.filter(row => row.funders.some(funder => funder.name === name));
   const tally = ["KAKENHI", "AMED", "JST", "MEXT"].map(name => {
     const known = has(name).flatMap(row => counted(row.funders.find(funder => funder.name === name).items));
-    return `<div><dt>${both(name, funderNames[name])}</dt><dd>${has(name).length}</dd><dd class="amount">${known.length ? yenBoth(sum(known)) : name === "JST" ? both("Budgets not published", "予算額は非公表") : both("Budgets not looked up", "予算額は未調査")}</dd></div>`;
+    const [en, ja] = ["en", "ja"].map(lang => yen(sum(known), lang));
+    return `<div><dt>${both(name, funderNames[name])}</dt><dd>${has(name).length}</dd><dd class="amount">${known.length ? both(`${en} for ${known.length} ${known.length === 1 ? "project" : "projects"}`, `${known.length}課題で${ja}`) : name === "JST" ? both("Budgets not published", "予算額は非公表") : both("Budgets not looked up", "予算額は未調査")}</dd></div>`;
   });
   const outside = rows.filter(row => row.evidence !== "paper").length;
+  const reviewed = rows.flatMap(row => row.funders.flatMap(({ items }) => items.filter(item => item.paid)));
   // The page names and explains only the sources that a row uses.
   const from = key => rows.some(row => row.evidence === key);
   const databases = [
@@ -431,9 +447,13 @@ function fundingPage(rows, dates, { placesOf, institutions }) {
       <p class="caption">${both(`The papers are those on this site. Each has a finding that Audit Science rated critical as of ${dates.findings}, or one of Paper Audit’s own. The type and effect of a finding from Audit Science follow its categories. Institutions are the Japanese ones that a paper names.`, `対象は、このサイトに載せた論文です。どれも、Audit Science が「重大（critical）」とした指摘（${dates.findings} 時点）か、Paper Audit 自身の指摘があります。Audit Science の指摘の種類と影響は、その分類に沿っています。所属は、論文に書かれた日本の機関です。`)}</p>
       <p class="caption">${both(`Funding was read on ${dates.funding} from the papers, Crossref, Europe PMC, OpenAlex and KAKEN. A paper is missing if none of these showed Japanese public funding, so the list may be incomplete.`, `資金は、論文、Crossref、Europe PMC、OpenAlex、KAKEN で調べました（${dates.funding} 時点）。どれにも日本の公的資金がなかった論文は載せていないため、漏れがあるかもしれません。`)}</p>
       ${databases.length ? `<p class="caption">${both(databases.map(({ en }) => en).join(" "), databases.map(({ ja }) => ja).join(""))}</p>` : ""}
-      <p class="caption">${both("KAKENHI budgets come from KAKEN and AMED budgets from AMEDfind. They cover direct and indirect costs over all years, including planned ones in KAKEN. JST’s project database does not give budgets. Those of MEXT’s other programmes and other funders were not looked up. Shared platforms and hubs are left out of the totals.", "予算額は、科研費が KAKEN、AMED が AMEDfind の公表額です。直接経費と間接経費を合わせた全年度の額で、KAKEN の額には今後の予定分も含みます。JST のデータベースには予算額がありません。文科省の他事業やその他の資金の予算額は調べていません。多くの研究者が共用する基盤や拠点は、合計に含めていません。")}</p>
+      <p class="caption">${both("KAKENHI budgets come from KAKEN and AMED budgets from AMEDfind. They cover direct and indirect costs over all years, including planned ones in KAKEN. JST’s project database does not give budgets. Those of other funders were not looked up, except for the MEXT projects below. Shared platforms and hubs are left out of the totals.", "予算額は、科研費が KAKEN、AMED が AMEDfind の公表額です。直接経費と間接経費を合わせた全年度の額で、KAKEN の額には今後の予定分も含みます。JST のデータベースには予算額がありません。その他の資金の予算額は、下の文科省の課題を除いて調べていません。多くの研究者が共用する基盤や拠点は、合計に含めていません。")}</p>${reviewed.length ? `
+      <p class="caption">${both(`For MEXT’s other programmes, only the projects with a grant number were looked up. Their amounts are what the ministry’s yearly ${reviewLink[0]} list as paid to the lead institution, including money carried over to the next year. Later years, and partners that the reviews leave out, are not included, so a whole budget can be larger. Each amount links to the review that lists it.`, `文科省の他事業は、課題番号が分かるものだけを調べました。金額は、文科省が毎年公表する${reviewLink[1]}に載っている、代表機関への支出額の合計で、翌年度に繰り越した分も含みます。今後の年度の分と、レビューに載っていない分担機関の分は含まないため、実際の予算額はこれより多い可能性があります。年度ごとの額は、その額が載っているレビューにリンクしています。`)}</p>
+      <ul class="caption grants">
+        ${reviewed.map(({ text, ja, payee, paid }) => `<li>${both(`${escape(text)}, ${escape(payee[0])}: ${Object.entries(paid).map(([year, { amount, url }]) => `<a href="${escape(url)}">${yen(amount, "en")} in FY${year} ↗</a>`).join(", ")}`, `${escape(ja ?? text)}（${escape(payee[1])}）：${Object.entries(paid).map(([year, { amount, url }]) => `<a href="${escape(url)}">${year}年度 ${yen(amount, "ja")} ↗</a>`).join("、")}`)}</li>`).join("\n        ")}
+      </ul>` : ""}
       <p class="caption">${both("KAKENHI are Japan’s Grants-in-Aid for Scientific Research, run by JSPS and MEXT. MEXT here means its other programmes. AMED and JST are national funding agencies.", "科研費は JSPS と文科省の補助金です。「文科省の他事業」は科研費以外を指します。")}</p>
-      <p class="caption">${both(`Sources: ${kakenName[0]} and <a href="https://amedfind.amed.go.jp/amed/">AMEDfind (Japan Agency for Medical Research and Development) ↗</a>. Their data was selected, translated and added up for this site.`, `出典：${kakenName[1]}、<a href="https://amedfind.amed.go.jp/amed/">AMEDfind（日本医療研究開発機構） ↗</a>。データは、このサイトで選んで訳し、集計したものです。`)}</p>
+      <p class="caption">${both(`Sources: ${kakenName[0]}, <a href="https://amedfind.amed.go.jp/amed/">AMEDfind (Japan Agency for Medical Research and Development) ↗</a>, MEXT’s ${reviewLink[0]} and the government’s <a href="https://rssystem.go.jp/">programme review site ↗</a>. Their data was selected, translated and added up for this site.`, `出典：${kakenName[1]}、<a href="https://amedfind.amed.go.jp/amed/">AMEDfind（日本医療研究開発機構） ↗</a>、文科省の${reviewLink[1]}、<a href="https://rssystem.go.jp/">行政事業レビュー見える化サイト ↗</a>。データは、このサイトで選んで訳し、集計したものです。`)}</p>
     `, "list.js");
 }
 

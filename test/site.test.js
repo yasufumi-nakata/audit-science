@@ -376,6 +376,26 @@ test("each paper's budget adds up its grants and leaves shared platforms out", a
   assert.equal(new Set(urls).size, urls.length);
 });
 
+test("MEXT amounts say whom each year paid and link to the review that says so", async t => {
+  const items = [
+    { text: "Own 1", url: "https://www.mext.go.jp/own", amount: 3000, years: [2020, 2021], payee: ["A University", "A大学"], paid: { 2020: { amount: 1000, url: "https://www.mext.go.jp/2021.xlsx" }, 2021: { amount: 2000, url: "https://rssystem.go.jp/project/2022" } } },
+    { text: "Hub 2", ja: "ハブ 2", amount: 5000, years: [2021, 2021], payee: ["B University", "B大学"], paid: { 2021: { amount: 5000, url: "https://rssystem.go.jp/project/hub" } }, shared: true },
+    { text: "Not looked up" }
+  ];
+  const dir = await site(t, [imported], { funding: [{ doi: imported.doi, evidence: "paper", funders: [{ name: "MEXT", items }] }] });
+  const [list, own] = await Promise.all(["funding/index.html", "papers/10.0000-imported/index.html"].map(name => readFile(join(dir, name), "utf8")));
+  // The total covers one of the three, so it says how many.
+  assert.match(inLanguage(list, "en"), /<dd class="amount">¥3 million for 1 project</);
+  assert.match(inLanguage(list, "ja"), /<dd class="amount">1課題で300万円</);
+  const [mext, rs, hub] = ["https://www.mext.go.jp/2021.xlsx", "https://rssystem.go.jp/project/2022", "https://rssystem.go.jp/project/hub"];
+  for (const [lang, first, second] of [
+    ["en", `Own 1, A University: <a href="${mext}">¥1 million in FY2020 ↗</a>, <a href="${rs}">¥2 million in FY2021 ↗</a>`, `Hub 2, B University: <a href="${hub}">¥5 million in FY2021 ↗</a>`],
+    ["ja", `Own 1（A大学）：<a href="${mext}">2020年度 100万円 ↗</a>、<a href="${rs}">2021年度 200万円 ↗</a>`, `ハブ 2（B大学）：<a href="${hub}">2021年度 500万円 ↗</a>`]
+  ]) for (const item of [first, second]) assert.ok(inLanguage(list, lang).includes(`<li>${item}</li>`), item);
+  assert.match(inLanguage(own, "en"), /MEXT’s amounts are only what its reviews list as paid to the lead institution in the years shown\. Source: MEXT’s programme reviews, added up/);
+  assert.match(inLanguage(own, "ja"), /出典：文科省の行政事業レビューをもとに集計。/);
+});
+
 test("amounts read correctly in both languages", () => {
   for (const [thousands, en, ja] of [
     [4160, "¥4.2 million", "416万円"], [16900, "¥16.9 million", "1,690万円"], [100000, "¥100 million", "1億円"],
@@ -577,6 +597,7 @@ test("fail the build on incomplete or duplicate funding rows", () => {
   const papers = prepareReviews([paper, imported]);
   const row = { doi: "10.0000/Imported", evidence: "paper", funders: [{ name: "KAKENHI", items: [{ text: "1" }] }] };
   const item = changes => ({...row, funders: [{ name: "KAKENHI", items: [{ text: "1", ...changes }] }]});
+  const year = amount => ({ amount, url: "https://rssystem.go.jp/project/1" });
   assert.equal(prepareFunding([row], papers)[0].paper, papers[1]);
   for (const [rows, message] of [
     [[row, {...row, doi: "10.0000/IMPORTED"}], /Duplicate DOI/],
@@ -586,6 +607,11 @@ test("fail the build on incomplete or duplicate funding rows", () => {
     [[{...row, funders: [{ name: "Unknown", items: [{ text: "1" }] }]}], /funder/],
     [[item({ url: "https://example.com/" })], /Unexpected link/],
     [[item({ ja_url: "https://example.com/" })], /Unexpected link/],
-    [[item({ amount: -5 })], /amount/]
+    [[item({ amount: -5 })], /amount/],
+    [[item({ amount: 3, years: [2020, 2021], payee: ["A", "A"], paid: { 2020: year(1), 2021: year(1) } })], /do not add up/],
+    [[item({ amount: 3, years: [2020, 2021], payee: ["A", "A"], paid: { 2021: year(3) } })], /do not add up/],
+    [[item({ amount: 3, years: [2020, 2020], payee: ["A"], paid: { 2020: year(3) } })], /payee/],
+    [[item({ amount: 3, years: [2020, 2020], payee: ["A", "A"], paid: { 2020: { amount: 3 } } })], /paid\.url/],
+    [[item({ amount: 3, years: [2020, 2020], payee: ["A", "A"], paid: { 2020: { amount: 3, url: "https://example.com/" } } })], /Unexpected link/]
   ]) assert.throws(() => prepareFunding(rows, papers), message);
 });

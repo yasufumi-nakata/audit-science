@@ -414,6 +414,12 @@ function fundingPage(rows, dates, { placesOf, institutions }) {
   });
   const outside = rows.filter(row => row.evidence !== "paper").length;
   const reviewed = rows.flatMap(row => row.funders.flatMap(({ items }) => items.filter(item => item.paid)));
+  // The page names and explains only the sources that a row uses.
+  const from = key => rows.some(row => row.evidence === key);
+  const databases = [
+    ["index", "OpenAlex", "“Named only in OpenAlex” means that the paper’s own funding statement has not been read.", "「OpenAlex にのみ記載」は、論文の資金欄を読めていないものです。"],
+    ["kaken", "KAKEN", "“Listed only in KAKEN” means that no Japanese public funder was found in the paper, but a project report in KAKEN, Japan’s grant database, lists it as an output.", "「KAKEN にのみ記載」は、論文には日本の公的資金が見つからず、KAKEN（科研費データベース）の成果報告に載っていたものです。"]
+  ].filter(([key]) => from(key)).map(([, name, en, ja]) => ({ name, en, ja }));
   return page("funding/", "Funding", "資金", "Japanese public funding of the papers on Paper Audit, with grant numbers and project budgets.", `
       <a class="return" href="../">← Paper Audit</a>
       <h1>${both("Funding", "資金")} <span>${rows.length}</span></h1>
@@ -422,7 +428,7 @@ function fundingPage(rows, dates, { placesOf, institutions }) {
       <dl class="tally">
         ${tally.join("\n        ")}
       </dl>
-      <p class="caption">${both(`Papers with each funder, and the budgets of the projects they name. A paper can count more than once. For ${outside} of the ${rows.length}, the funding was found only in OpenAlex or KAKEN.`, `資金ごとの論文数と、その研究課題の予算額です。1本を複数の資金で数えることがあります。${rows.length}本のうち${outside}本は、OpenAlex か KAKEN でだけ資金が見つかりました。`)}</p>
+      <p class="caption">${both(`Papers with each funder, and the budgets of the projects they name. A paper can count more than once.${outside ? ` For ${outside} of the ${rows.length}, the funding was found only in ${databases.map(({ name }) => name).join(" or ")}.` : ""}`, `資金ごとの論文数と、その研究課題の予算額です。1本を複数の資金で数えることがあります。${outside ? `${rows.length}本のうち${outside}本は、${databases.map(({ name }) => name).join(" か ")} でだけ資金が見つかりました。` : ""}`)}</p>
       <form class="filters" role="search" data-of="papers" hidden>
         ${search("Title, grant number…", "論文名、課題番号など")}
         ${select("funder", "Funder", "資金", [any, ...Object.entries(funderNames).filter(([name]) => has(name).length).map(([name, ja]) => [name, name, ja])])}
@@ -431,7 +437,7 @@ function fundingPage(rows, dates, { placesOf, institutions }) {
         ${select("effect", "Effect", "影響", [any, ...used(effectNames, "effect")])}
         ${select("issue", "Type of finding", "指摘の種類", [any, ...used(issueNames, "issue")])}
         ${select("year", "Year", "発行年", [any, ...[...new Set(rows.map(row => row.paper.year))].sort((a, b) => b - a).map(year => [String(year), String(year), String(year)])])}
-        ${select("source", "Funding source", "資金の出典", [any, ...Object.entries(evidence).map(([key, [en, ja]]) => [key, en, ja])])}
+        ${select("source", "Funding source", "資金の出典", [any, ...Object.entries(evidence).filter(([key]) => from(key)).map(([key, [en, ja]]) => [key, en, ja])])}
         ${orders(newest, oldest, largestBudget, smallestBudget)}
       </form>
       ${listSummary(` <span id="funding-total"></span>`)}
@@ -440,7 +446,7 @@ function fundingPage(rows, dates, { placesOf, institutions }) {
       <h2>${both("How this list was made", "この一覧の作り方")}</h2>
       <p class="caption">${both(`The papers are those on this site. Each has a finding that Audit Science rated critical as of ${dates.findings}, or one of Paper Audit’s own. The type and effect of a finding from Audit Science follow its categories. Institutions are the Japanese ones that a paper names.`, `対象は、このサイトに載せた論文です。どれも、Audit Science が「重大（critical）」とした指摘（${dates.findings} 時点）か、Paper Audit 自身の指摘があります。Audit Science の指摘の種類と影響は、その分類に沿っています。所属は、論文に書かれた日本の機関です。`)}</p>
       <p class="caption">${both(`Funding was read on ${dates.funding} from the papers, Crossref, Europe PMC, OpenAlex and KAKEN. A paper is missing if none of these showed Japanese public funding, so the list may be incomplete.`, `資金は、論文、Crossref、Europe PMC、OpenAlex、KAKEN で調べました（${dates.funding} 時点）。どれにも日本の公的資金がなかった論文は載せていないため、漏れがあるかもしれません。`)}</p>
-      <p class="caption">${both("“Named only in OpenAlex” means that the paper’s own funding statement has not been read. “Listed only in KAKEN” means that no Japanese public funder was found in the paper, but a project report in KAKEN, Japan’s grant database, lists it as an output.", "「OpenAlex にのみ記載」は、論文の資金欄を読めていないものです。「KAKEN にのみ記載」は、論文には日本の公的資金が見つからず、KAKEN（科研費データベース）の成果報告に載っていたものです。")}</p>
+      ${databases.length ? `<p class="caption">${both(databases.map(({ en }) => en).join(" "), databases.map(({ ja }) => ja).join(""))}</p>` : ""}
       <p class="caption">${both("KAKENHI budgets come from KAKEN and AMED budgets from AMEDfind. They cover direct and indirect costs over all years, including planned ones in KAKEN. JST’s project database does not give budgets. Those of other funders were not looked up, except for the MEXT projects below. Shared platforms and hubs are left out of the totals.", "予算額は、科研費が KAKEN、AMED が AMEDfind の公表額です。直接経費と間接経費を合わせた全年度の額で、KAKEN の額には今後の予定分も含みます。JST のデータベースには予算額がありません。その他の資金の予算額は、下の文科省の課題を除いて調べていません。多くの研究者が共用する基盤や拠点は、合計に含めていません。")}</p>${reviewed.length ? `
       <p class="caption">${both(`For MEXT’s other programmes, only the projects with a grant number were looked up. Their amounts are what the ministry’s yearly ${reviewLink[0]} list as paid to the lead institution, including money carried over to the next year. Later years, and partners that the reviews leave out, are not included, so a whole budget can be larger. Each amount links to the review that lists it.`, `文科省の他事業は、課題番号が分かるものだけを調べました。金額は、文科省が毎年公表する${reviewLink[1]}に載っている、代表機関への支出額の合計で、翌年度に繰り越した分も含みます。今後の年度の分と、レビューに載っていない分担機関の分は含まないため、実際の予算額はこれより多い可能性があります。年度ごとの額は、その額が載っているレビューにリンクしています。`)}</p>
       <ul class="caption grants">

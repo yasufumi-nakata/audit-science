@@ -32,7 +32,7 @@ The build adds a line on the paper's funding to the foot of each figure.
 
 The [Funding page](https://www.yasufumi.net/audit-science/funding/) lists the papers with Japanese public funding. The home page links to it from the menu and the count at the top, and each of these papers shows its funding on its own page.
 
-The data is in [funding.js](funding.js), one row per paper, joined to `reviews.js` by DOI. A row without a review fails the build. `evidence` records where the funding was found: `paper` when the paper or its preprint names the funder, `index` when only OpenAlex does, and `kaken` when only a KAKEN project report lists the paper. Author names belong in `authors.js`. Update the date in `checked` when the funding is read again.
+The data is in [funding.js](funding.js), one row per paper, joined to `reviews.js` by DOI. A row without a review fails the build. `evidence` records where the funding was found: `paper` when the paper or its preprint names the funder, `index` when only OpenAlex does, and `kaken` when only a KAKEN project report lists the paper. A `paper` row lists only the projects that the paper names, and leaves out others whose KAKEN reports list the paper. Author names belong in `authors.js`. Update the date in `checked` when the funding is read again.
 
 `amount` is the whole project's budget in thousands of yen, direct and indirect costs, as published by KAKEN or AMEDfind. It is not the amount spent on the paper. Leave it out when no budget is published. AMEDfind's terms forbid automated searching, so look its projects up by hand. JST's project database gives none. Set `shared: true` on platforms and hubs that many groups use, so that their budgets stay out of every total.
 

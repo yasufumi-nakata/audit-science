@@ -1,5 +1,6 @@
-// The figure of each finding, by its Audit Science number. scripts/figure.js draws them.
-// Numbers come from the evidence that Audit Science published with the finding. Nothing is estimated unless "note" says so.
+// The figure of each finding, by its Audit Science number, or by "own-" and its number for Paper Audit's own. scripts/figure.js draws them.
+// Numbers come from the evidence that Audit Science published with the finding, or from the paper itself for Paper Audit's own.
+// Nothing is estimated unless "note" says so.
 // A text is a string that reads the same in both languages, or [English, Japanese].
 //
 // Every figure has "type" and "title". Optional: "count" ({ n, of, text }) and "note" (limits of the figure).
@@ -253,6 +254,15 @@ export const figures = {
     count: { n: 1270, of: 1350, text: ["points have the same value in both spectra", "2本のスペクトルで同じ値の点"] },
     note: ["Of the other 80, 22 differ by a whole number and 30 by a factor of 4, 10 or 20.", "残り80点のうち、22点は整数の差、30点は4倍・10倍・20倍です。"]
   },
+  10106: {
+    type: "image",
+    title: ["Cell nuclei in Fig. 8C and Fig. 8E", "図8C と図8E の細胞核"],
+    a: { name: ["Fig. 8C: transplanted mouse", "図8C：移植を受けたマウス"], size: [588, 534] },
+    b: { name: ["Fig. 8E: female control", "図8E：メスの対照"], size: [594, 549] },
+    together: ["B on A, turned by about 92° and stretched", "B を約92度回し、縦に伸ばして A に重ねる"],
+    matrix: [-0.0252, -1.2236, 0.8696, -0.0395, 7.73, 595.29],
+    note: ["The match is clear only in blue, the colour that marks the nuclei.", "一致がはっきり分かるのは、細胞核を示す青の成分だけです。"]
+  },
   10122: {
     type: "image",
     title: ["Nerve-injury panels in Fig. 4A", "図4A の、神経損傷の画像"],
@@ -303,6 +313,14 @@ export const figures = {
     b: { name: ["Area 8Bm", "8Bm 野"], size: [919, 1735] },
     together: ["B on A, slightly tilted and shortened", "B を少し傾け、縦に縮めて A に重ねる"],
     matrix: [0.999, 0.037, -0.04, 0.9243, 145.65, -22.12]
+  },
+  10251: {
+    type: "image",
+    title: ["Close-ups of microglia in Fig. 7C", "図7C の、ミクログリアの拡大画像"],
+    a: { name: ["No S100B, saline", "S100B 欠損、生理食塩水"], size: [70, 64] },
+    b: { name: ["Normal mice, MPTP", "通常のマウス、MPTP"], size: [64, 59] },
+    together: ["B on A, enlarged about 1.4 times", "B を約1.4倍にして A に重ねる"],
+    matrix: [1.4073, -0.0041, -0.0047, 1.4617, -24.29, -8.31]
   },
   10419: {
     type: "curves",
@@ -545,5 +563,86 @@ export const figures = {
     together: ["B on A, moved by 12 rows", "B を12行ずらして A に重ねる"],
     parts: [{ x: [0, 47], y: [56.2, 43.8, 31.2, 12.5, 68.8, 93.8, 43.8, 43.8, 18.8, 75, 43.8, 0, 37.5, 31.2, 25, 25, 37.5, 43.8, 12.5, 50, 18.8, 0, 81.2, 43.8, 31.2, 31.2, 56.2, 25, 12.5, 25, 31.2, 43.8, 18.8, 62.5, 37.5, 43.8, 81.2, 62.5, 100] }, { x: [53, 100], y: [53.8, 92.3, 84.6, 53.8, 76.9, 69.2, 69.2, 100, 30.8, 7.7, 53.8, 23.1, 38.5, 76.9, 61.5, 38.5, 46.2, 61.5, 53.8, 76.9, 38.5, 0, 23.1, 69.2, 38.5, 7.7, 53.8, 38.5, 61.5, 53.8, 61.5, 61.5, 38.5, 61.5, 7.7, 7.7, 7.7, 53.8, 7.7] }],
     count: { n: 1324, of: 1328, text: ["readings match after moving one list by 12 rows", "一方を12行ずらすと同じ値になる点"] }
+  },
+  13158: {
+    type: "pairs",
+    title: ["Two of the matching pairs of soldiers, by colony (mm)", "値が一致した兵隊の組のうち2組、コロニー別（mm）"],
+    groups: [{ heads: [["July: A16", "7月：A16"], ["September: A42", "9月：A42"]], rows: [[["Horn", "角"], "0.1670", "0.1670"], [["Foreleg", "前脚"], "0.9255", "0.9255"]] }, { heads: [["July: B18", "7月：B18"], ["September: A50", "9月：A50"]], rows: [[["Horn", "角"], "0.1715", "0.1715"], [["Foreleg", "前脚"], "0.8525", "0.8525"]] }],
+    count: { n: 97, of: 97, text: ["July soldiers have both lengths of a September soldier, in the same order", "2つの長さが9月の兵隊と同じ、7月の兵隊（順番も同じ）"] },
+    note: ["The colony number and body length differ for all 97. For 32, the population also changes from B to A.", "97匹とも、コロニーの番号と体長は違います。32匹では、集団も B から A に変わっています。"]
+  },
+  13364: {
+    type: "image",
+    title: ["Untreated cells in Fig. 4A and Fig. 4B", "図4A と図4B の、未処理の細胞"],
+    a: { name: ["Fig. 4A: around the tendon", "図4A：腱の周りの組織"], size: [344, 258] },
+    b: { name: ["Fig. 4B: the tendon itself", "図4B：腱の本体"], size: [344, 258] },
+    together: ["B on A, moved left and down", "B を左下にずらして A に重ねる"],
+    matrix: [0.9975, 0.0069, -0.0069, 0.9975, -53.62, 19.1]
+  },
+  "own-1": {
+    type: "grid",
+    title: ["Printed accuracy, and the one that sensitivity and specificity give (%)", "掲載の正解率と、感度・特異度から出る正解率（%）"],
+    head: ["Model", "モデル"],
+    columns: [["Sensitivity", "感度"], ["Specificity", "特異度"], ["Printed", "掲載値"], ["Worked out", "計算値"]],
+    rows: [
+      [["LASSO + SVM", "LASSO＋SVM"], "93.3", "90.2", "94.2", { key: "91.7" }],
+      [["LASSO + MLP", "LASSO＋MLP"], "91.7", "90.2", "93.4", { key: "90.9" }],
+      [["LASSO + k-NN", "LASSO＋k-NN"], "66.7", "85.2", "77.7", { key: "76.0" }],
+      [["LASSO + LR", "LASSO＋LR"], "80.0", "83.6", "81.8", "81.8"],
+      [["t-test + SVM", "t検定＋SVM"], "86.7", "72.1", "82.6", { key: "79.3" }],
+      [["t-test + MLP", "t検定＋MLP"], "83.3", "83.6", "85.9", { key: "83.5" }],
+      [["t-test + k-NN", "t検定＋k-NN"], "75.0", "85.2", "79.4", { key: "80.2" }],
+      [["t-test + LR", "t検定＋LR"], "56.7", "50.5", "80.2", { key: "53.6" }]
+    ],
+    count: { n: 7, of: 8, text: ["models whose accuracy does not fit", "正解率が合わないモデル"] },
+    note: ["Worked out for 60 children in the group behind sensitivity and 61 in the other, the only way round that fits the printed rates.", "感度の側を60人、特異度の側を61人として計算しました。掲載の割合に合うのは、この割り当てだけです。"]
+  },
+  "own-2": {
+    type: "grid",
+    title: ["The same differences, tested on generated points and on people", "同じ大きさの差を、生成した点と人数で検定した場合"],
+    head: ["Brain wave", "脳波"],
+    columns: [["Paper: 2,000 generated points", "論文：生成した2,000点"], ["Worked out: 52 people", "計算：52人"]],
+    rows: [
+      [["F3 alpha: t", "F3 のα波：t"], "−3.54", "−0.57"],
+      [["F3 alpha: p", "F3 のα波：p"], "< .001", { key: "≈ .57" }],
+      [["P4 beta: t", "P4 のβ波：t"], "13.88", "2.23"],
+      [["P4 beta: p", "P4 のβ波：p"], "< .001", { key: "≈ .03" }]
+    ],
+    note: ["Worked out from the effect sizes behind the printed t values (Cohen’s d of 0.16 and 0.62), for 28 people with IBS and 24 without.", "掲載の t 値から求めた効果の大きさ（Cohen の d で0.16と0.62）を、IBS の28人と、そうでない24人に当てはめた計算です。"]
+  },
+  "own-3": {
+    type: "bars",
+    title: ["Shown size that looked the same as the remembered real one", "覚えている実物と同じに見えたときの、見せた大きさ"],
+    names: [["a", ["Size shown, as a multiple of true size", "見せた大きさ（実寸の何倍か）"]]],
+    rows: [
+      { name: ["Virtual hand", "仮想の手"], parts: [["a", 0.94]], total: "0.94" },
+      { name: ["Virtual object", "仮想の物"], parts: [["a", 0.95]], total: "0.95" }
+    ],
+    max: 1.17, line: 1,
+    note: ["The line is true size. An item shown there looks larger than the one that matched. Sizes from 0.75 to 1.17 were tested.", "線が実寸です。実寸で見せた物は、同じに見えた物より大きく見えます。実験では0.75〜1.17倍を見せています。"]
+  },
+  "own-4": {
+    type: "bars",
+    title: ["Bangkok: eigenvalues worked out from Table 4", "バンコク：表4から計算した固有値"],
+    names: [["a", ["Passes the cut-off", "基準を超える"]], ["b", ["Does not pass", "超えない"]]],
+    rows: [
+      { name: ["Factor 1", "第1因子"], parts: [["a", 4.97]], total: "4.97" },
+      { name: ["Factor 2", "第2因子"], parts: [["b", 0.67]], total: "0.67" }
+    ],
+    max: 5.2, line: 1,
+    note: ["The line is the paper’s cut-off of 1. Rounding of the printed loadings can lift factor 2 to 0.670 at most. Both add up to 80.56% of the variance, as in the paper.", "線は、論文の基準の1です。負荷量の四捨五入を見込んでも、第2因子は0.670までです。2つの合計は分散の80.56%で、論文と合います。"]
+  },
+  "own-5": {
+    type: "grid",
+    title: ["Table 4: printed accuracy, and the one that its parts give (%)", "表4：掲載の正解率と、感度・特異度から出る正解率（%）"],
+    head: ["Method", "方法"],
+    columns: [["Sensitivity", "感度"], ["Specificity", "特異度"], ["Printed", "掲載値"], ["Worked out", "計算値"]],
+    rows: [
+      ["Set 1", "91.55", "75.00", "88.40", { key: "80.00" }],
+      ["Set 2", "90.63", "73.33", "87.20", { key: "78.55" }],
+      ["Set 3", "93.93", "81.81", "90.10", { key: "85.47" }],
+      ["Set 4", "94.28", "84.62", "93.50", { key: "87.54" }]
+    ],
+    note: ["Worked out with the 16 brain-dead patients as positive and the 37 comatose ones as negative. The other way round gives 86.55, 85.41, 90.27 and 91.36, which do not match either.", "脳死16人を陽性、昏睡37人を陰性として計算しました。逆にしても86.55、85.41、90.27、91.36で、合いません。"]
   }
 };

@@ -303,6 +303,25 @@ test("the funding page lists every paper with its funders and limits", async t =
   assert.match(await readFile(join(dir, "papers/index.html"), "utf8"), /<a href="\.\.\/funding\/">/);
 });
 
+test("the funding page names and explains only the sources that its rows use", async t => {
+  const row = (doi, evidence) => ({ doi, evidence, funders: [{ name: "KAKENHI", items: [{ text: "1" }] }] });
+  for (const [first, second, sentence, japanese] of [
+    ["paper", "paper"],
+    ["paper", "index", "For 1 of the 2, the funding was found only in OpenAlex.", "2本のうち1本は、OpenAlex でだけ資金が見つかりました。"],
+    ["paper", "kaken", "For 1 of the 2, the funding was found only in KAKEN.", "2本のうち1本は、KAKEN でだけ資金が見つかりました。"],
+    ["index", "kaken", "For 2 of the 2, the funding was found only in OpenAlex or KAKEN.", "2本のうち2本は、OpenAlex か KAKEN でだけ資金が見つかりました。"]
+  ]) {
+    const dir = await site(t, [paper, imported], { funding: [row("10.0000/test.1", first), row("10.0000/imported", second)] });
+    const html = await readFile(join(dir, "funding/index.html"), "utf8");
+    if (sentence) for (const text of [sentence, japanese]) assert.ok(html.includes(text), text);
+    else assert.doesNotMatch(html, /was found only in|でだけ資金が見つかりました/);
+    for (const [key, label] of [["index", "“Named only in OpenAlex” means"], ["kaken", "“Listed only in KAKEN” means"]]) {
+      assert.equal(html.includes(label), [first, second].includes(key), `${first}, ${second}: ${key}`);
+      assert.equal(html.includes(`<option value="${key}"`), [first, second].includes(key), `${first}, ${second}: ${key}`);
+    }
+  }
+});
+
 test("each paper's budget adds up its grants and leaves shared platforms out", async t => {
   const dir = await site(t, reviews, { funding, figures });
   const html = await readFile(join(dir, "funding/index.html"), "utf8");

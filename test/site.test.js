@@ -326,6 +326,23 @@ test("each paper's budget adds up its grants and leaves shared platforms out", a
   assert.equal(new Set(urls).size, urls.length);
 });
 
+test("MEXT amounts say whom each year paid and where that was read", async t => {
+  const items = [
+    { text: "Own 1", url: "https://www.mext.go.jp/own", amount: 3000, years: [2020, 2021], payee: ["A University", "A大学"], paid: { 2020: 1000, 2021: 2000 } },
+    { text: "Hub 2", ja: "ハブ 2", amount: 5000, years: [2021, 2021], payee: ["B University", "B大学"], paid: { 2021: 5000 }, shared: true },
+    { text: "Not looked up" }
+  ];
+  const dir = await site(t, [imported], { funding: [{ doi: imported.doi, evidence: "paper", funders: [{ name: "MEXT", items }] }] });
+  const [list, own] = await Promise.all(["funding/index.html", "papers/10.0000-imported/index.html"].map(name => readFile(join(dir, name), "utf8")));
+  // The total covers one of the three, so it says how many.
+  assert.match(inLanguage(list, "en"), /<dd class="amount">¥3 million for 1 project</);
+  assert.match(inLanguage(list, "ja"), /<dd class="amount">1課題で300万円</);
+  assert.match(inLanguage(list, "en"), /<li>Own 1, A University: ¥1 million in FY2020, ¥2 million in FY2021<\/li>\s*<li>Hub 2, B University: ¥5 million in FY2021<\/li>/);
+  assert.match(inLanguage(list, "ja"), /<li>Own 1（A大学）：2020年度 100万円、2021年度 200万円<\/li>\s*<li>ハブ 2（B大学）：2021年度 500万円<\/li>/);
+  assert.match(inLanguage(own, "en"), /MEXT’s amounts are only what the lead institution was paid in the years shown\. Source: MEXT’s programme reviews, added up/);
+  assert.match(inLanguage(own, "ja"), /出典：文科省の行政事業レビューをもとに集計。/);
+});
+
 test("amounts read correctly in both languages", () => {
   for (const [thousands, en, ja] of [
     [4160, "¥4.2 million", "416万円"], [16900, "¥16.9 million", "1,690万円"], [100000, "¥100 million", "1億円"],
@@ -536,6 +553,9 @@ test("fail the build on incomplete or duplicate funding rows", () => {
     [[{...row, funders: [{ name: "Unknown", items: [{ text: "1" }] }]}], /funder/],
     [[item({ url: "https://example.com/" })], /Unexpected link/],
     [[item({ ja_url: "https://example.com/" })], /Unexpected link/],
-    [[item({ amount: -5 })], /amount/]
+    [[item({ amount: -5 })], /amount/],
+    [[item({ amount: 3, years: [2020, 2021], payee: ["A", "A"], paid: { 2020: 1, 2021: 1 } })], /do not add up/],
+    [[item({ amount: 3, years: [2020, 2021], payee: ["A", "A"], paid: { 2021: 3 } })], /do not add up/],
+    [[item({ amount: 3, years: [2020, 2020], payee: ["A"], paid: { 2020: 3 } })], /payee/]
   ]) assert.throws(() => prepareFunding(rows, papers), message);
 });

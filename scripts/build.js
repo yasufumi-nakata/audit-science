@@ -583,12 +583,13 @@ function authorPage(person, { institutions, grantTypes, lists, read }, grantOf) 
   const note = grant => [
     grant.declined && both(`declined in FY${grant.declined}`, `${grant.declined}年度に辞退`),
     grant.ended && both(`ended early in FY${grant.ended}`, `${grant.ended}年度で終了`),
-    grant.held && both("on hold", "留保中")
+    grant.held && both("on hold", "留保中"),
+    grant.selected && both(`selected in FY${grant.selected}, no award shown`, `${grant.selected}年度に採択、交付の記載なし`)
   ].filter(Boolean).map(text => ` · ${text}`).join("");
   const row = grant => `
             <tr ${dataset({ year: grant.years[0], amount: grant.amount })}><th scope="row"><a href="https://kaken.nii.ac.jp/en/grant/KAKENHI-${grant.id}/" data-ja-href="https://kaken.nii.ac.jp/ja/grant/KAKENHI-${grant.id}/" lang="ja-JP">${escape(grant.title)}</a> <small>${both(grantTypes[grant.type], grant.type)} · ${grant.id.replace(/^\w+-/, "")} · ${years(grant.years)}${note(grant)}</small></th><td>${grant.amount
     ? `<b>${yenBoth(grant.amount)}</b>${share(grant.amount, largest)}`
-    : `<small>${grant.declined || grant.held ? both("Not counted", "合計に含めず") : both("Not given in KAKEN", "KAKEN に記載なし")}</small>`}</td></tr>`;
+    : `<small>${grant.declined || grant.held || grant.selected ? both("Not counted", "合計に含めず") : both("Not given in KAKEN", "KAKEN に記載なし")}</small>`}</td></tr>`;
   const counts = [
     known.length && both(`${known.length} ${known.length === 1 ? "project" : "projects"} led`, `研究代表者としての${known.length}課題`), span && years(span),
     planned && both(`${yen(planned, "en")} of it planned for FY${now + 1} or later`, `うち${yen(planned, "ja")}は${now + 1}年度以降の予定額`)

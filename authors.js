@@ -46,8 +46,10 @@ export const authors = {
   "10.1007/s11248-023-00352-y": ["Hua-chuan Zheng", "Hang Xue", "Hong-zhi Sun", "Wen-jing Yun", ["Zheng-guo Cui", "90572115"]],
   "10.1038/s41467-023-44043-y": ["Joana R. C. Faria", "Michele Tinti", "Catarina A. Marques", "Martin Zoltner", ["Harunori Yoshikawa", "60709567"], "Mark C. Field", "David Horn"],
   "10.1038/s41565-023-01325-2": ["I. Charaev", "D. A. Bandurin", "A. T. Bollinger", "I. Y. Phinney", "I. Drozdov", "M. Colangelo", "B. A. Butters", ["T. Taniguchi", "80354413"], ["K. Watanabe", "20343840"], "X. He", "O. Medeiros", "I. Božović", "P. Jarillo-Herrero", "K. K. Berggren"],
+  "10.1371/journal.pone.0293463": [["Yohei Kusaba", "91013027"], ["Ken Kumagai", "10468176"], "Kimi Ishikawa", ["Hyonmin Choe", "20760888"], ["Hiroyuki Ike", "70722495"], ["Naomi Kobayashi", "20453045"], ["Yutaka Inaba", "40336574"]],
   "10.1038/s41598-023-35831-z": ["Masayuki Hojo", ["Shuntaro Tani", "80711572"], ["Yohei Kobayashi", "20357023"], ["Koichiro Tanaka", "90212034"]],
   "10.3389/fonc.2022.744886": ["Hua-Chuan Zheng", "Hang Xue", "Yu-Zi Jin", "Hua-Mao Jiang", ["Zheng-Guo Cui", "90572115"]],
+  "10.1038/s41598-022-20389-z": [["Mitsuru Hattori", "80710095"], ["Masato Ono", "70204253"], ["Takao Itino", "20176291"]],
   "10.7554/elife.64742": ["Shreya H Dhume", "Steven A Connor", "Fergil Mills", "Parisa Karimi Tari", "Sarah HM Au-Yeung", "Benjamin Karimi", "Shinichiro Oku", ["Reiko T Roppongi", "80719857"], ["Hiroshi Kawabe", "00582454"], "Shernaz X Bamji", "Yu Tian Wang", "Nils Brose", "Michael F Jackson", "Ann Marie Craig", "Tabrez J Siddiqui"],
   "10.15252/emmm.202114499": ["Shunyi Zhu", "Bin Gao", "Yoshitaka Umetsu", "Steve Peigneur", "Ping Li", ["Shinya Ohki", "70250420"], "Jan Tytgat"],
   "10.1038/s41467-022-28097-y": [["Quan Wu", "60812766"], ["Yuichi Shichino", "40748365"], "Takaya Abe", "Taeko Suetsugu", "Ayaka Omori", ["Hiroshi Kiyonari", "40721048"], ["Shintaro Iwasaki", "80611441"], ["Fumio Matsuzaki", "10173824"]],
@@ -71,6 +73,8 @@ export const authors = {
   "10.3389/fnana.2015.00030": ["Manoj K. Eradath", "Hiroshi Abe", "Madoka Matsumoto", ["Kenji Matsumoto", "50300900"], ["Keiji Tanaka", "00221391"], ["Noritaka Ichinohe", "00250598"]],
   "10.1371/journal.pone.0104479": [["Keiichi Yamanaka", "70314135"], "Takehisa Nakanishi", "Hiromitsu Saito", ["Junko Maruyama", "50263017"], ["Kenichi Isoda", "50262994"], "Ayumu Yokochi", ["Kyoko Imanaka-Yoshida", "00242967"], "Kenshiro Tsuda", ["Masato Kakeda", "00422866"], ["Ryuji Okamoto", "60378346"], "Satoshi Fujita", ["Yoichiro Iwakura", "10089120"], ["Noboru Suzuki", "00202135"], ["Masaaki Ito", "00223181"], ["Kazuo Maruyama", "20181828"], ["Esteban C. Gabazza", "00293770"], ["Toshimichi Yoshida", "80166959"], ["Motomu Shimaoka", "40281133"], ["Hitoshi Mizutani", "30115737"]],
   "10.1371/journal.pone.0062785": [["Yoko Tabe", "70306968"], "Yue Xi Shi", "Zhihong Zeng", "Linhua Jin", "Masato Shikami", "Yasuhito Hatanaka", ["Takashi Miida", "80260545"], "Frank J. Hsu", "Michael Andreeff", "Marina Konopleva"],
+  "10.1093/brain/aws250": ["Kinnari Sathe", "Walter Maetzler", "Johannes D. Lang", "Ross B. Mounsey", "Corina Fleckenstein", "Heather L. Martin", "Claudia Schulte", "Sarah Mustafa", "Matthis Synofzik", "Zvonimir Vukovic", ["Shigeyoshi Itohara", "60252524"], "Daniela Berg", "Peter Teismann"],
+  "10.1371/journal.pone.0038615": ["Saeed Khalili", "Younan Liu", "Mara Kornete", "Nienke Roescher", ["Shohta Kodama", "90549338"], "Alan Peterson", "Ciriaco A. Piccirillo", "Simon D. Tran"],
   "10.1084/jem.20020170": ["Ryutaro Hirasawa", ["Ritsuko Shimizu", "40226262"], ["Satoru Takahashi", "50271896"], "Mitsujiro Osawa", "Shu Takayanagi", "Yuko Kato", ["Masafumi Onodera", "10334062"], ["Naoko Minegishi", "40271895"], ["Masayuki Yamamoto", "50166823"], ["Katashi Fukao", "50091921"], ["Hideki Taniguchi", "70292555"], ["Hiromitsu Nakauchi", "40175485"], ["Atsushi Iwama", "70244126"]]
 };
 
@@ -111,8 +115,10 @@ export const places = {
   "10.1007/s11248-023-00352-y": ["福井大学"],
   "10.1038/s41467-023-44043-y": ["徳島大学"],
   "10.1038/s41565-023-01325-2": ["物質・材料研究機構"],
+  "10.1371/journal.pone.0293463": ["横浜市立大学"],
   "10.1038/s41598-023-35831-z": ["京都大学", "東京大学"],
   "10.3389/fonc.2022.744886": ["福井大学"],
+  "10.1038/s41598-022-20389-z": ["長崎大学", "玉川大学", "信州大学"],
   "10.7554/elife.64742": ["神戸医療産業都市推進機構", "神戸大学", "群馬大学"],
   "10.15252/emmm.202114499": ["北陸先端科学技術大学院大学"],
   "10.1038/s41467-022-28097-y": ["理化学研究所", "東京大学", "京都大学"],
@@ -136,6 +142,8 @@ export const places = {
   "10.3389/fnana.2015.00030": ["埼玉大学", "理化学研究所", "東京大学", "玉川大学", "国立精神・神経医療研究センター"],
   "10.1371/journal.pone.0104479": ["三重大学", "鈴鹿医療科学大学", "東京理科大学"],
   "10.1371/journal.pone.0062785": ["順天堂大学", "愛知医科大学"],
+  "10.1093/brain/aws250": ["理化学研究所"],
+  "10.1371/journal.pone.0038615": ["福岡大学"],
   "10.1084/jem.20020170": ["筑波大学", "東京大学"]
 };
 
@@ -143,7 +151,8 @@ export const places = {
 // not led, and the projects led. "page" is the researcher's number on research-er.jp, where it is known.
 // Amounts are in thousands of yen, for whole projects. "paid" is by fiscal year. "later" is planned, for years KAKEN does not
 // list. "total" is used when KAKEN gives no years. A grant that "ended" early or was "declined" has only the years before that,
-// and one without any amount has none in KAKEN, was declined or is "held".
+// and one without any amount has none in KAKEN, was declined, is "held", or was only "selected": KAKEN shows the year of that
+// decision (採択) and no award (交付).
 export const researchers = {
   "00182460": { en: "Masamitsu Yamaguchi", ja: "山口 政光", place: "京都工芸繊維大学", post: "応用生物学系 教授", year: 2021, joined: 41, grants: [
     { id: "PROJECT-19K06659", title: "複数のシャルコー・マリー・トゥース病原因遺伝子に共通に関与するキー遺伝子の同定", type: "基盤研究(C)", years: [2019, 2019], ended: 2019, paid: {"2019": 2210} },
@@ -585,6 +594,14 @@ export const researchers = {
     { id: "PROJECT-21710223", title: "動物における乾燥耐性・極限環境耐性機構のプロテオーム解析", type: "若手研究(B)", years: [2009, 2010], paid: {"2009": 3120, "2010": 1560} },
     { id: "PROJECT-20017010", title: "極限環境耐性動物のゲノム基盤の解析", type: "特定領域研究", years: [2008, 2009], paid: {"2008": 4000, "2009": 4000} }
   ] },
+  "10468176": { en: "Ken Kumagai", ja: "熊谷 研", place: "横浜市立大学", post: "附属市民総合医療センター 准教授", year: 2026, joined: 4, grants: [
+    { id: "PROJECT-24K12357", title: "Wntシグナルを標的とした変形性膝関節症の半月板石灰化メカニズムの解明とその予防", type: "基盤研究(C)", years: [2024, 2026], paid: {"2024": 1690, "2025": 1950, "2026": 650} },
+    { id: "PROJECT-21K09305", title: "変形性関節症における力学的負荷に対しスクレロスチンが関節軟骨に果たす役割の解明", type: "基盤研究(C)", years: [2021, 2023], paid: {"2021": 2600, "2022": 1040, "2023": 520} },
+    { id: "PROJECT-17K11019", title: "スクレロスチンによる内軟骨性骨化の制御と骨・軟骨修復への応用", type: "基盤研究(C)", years: [2017, 2019], paid: {"2017": 1950, "2018": 1430, "2019": 1300} },
+    { id: "PROJECT-25462347", title: "PTH間欠投与が関節軟骨修復過程における間葉系幹細胞の動員と軟骨分化に及ぼす影響", type: "基盤研究(C)", years: [2013, 2015], paid: {"2013": 2080, "2014": 1950, "2015": 1040} },
+    { id: "PROJECT-23791652", title: "PTH による骨折治癒促進効果と末梢血由来骨前駆細胞関与のメカニズムに関する研究", type: "若手研究(B)", years: [2011, 2012], paid: {"2011": 1950, "2012": 1690} },
+    { id: "PROJECT-21791406", title: "人工骨における骨前駆細胞ホーミングのメカニズムと骨再生促進の研究", type: "若手研究(B)", years: [2009, 2010], paid: {"2009": 1820, "2010": 1690} }
+  ] },
   "10585988": { en: "Kazuki Nagashima", ja: "長島 一樹", place: "北海道大学", post: "電子科学研究所 教授", year: 2026, joined: 5, grants: [
     { id: "PROJECT-26KF0005", title: "理論・実験・情報科学の高度融合による高エントロピー酸化物ナノシートセンサの創製", type: "特別研究員奨励費", years: [2026, 2027], paid: {"2026": 900, "2027": 1300} },
     { id: "PROJECT-23K23171", title: "生体の匂い情報処理システムを模倣した新しい原理の人工嗅覚センサ", type: "基盤研究(B)", years: [2022, 2024], paid: {"2022": 8190, "2023": 4680, "2024": 4680} },
@@ -703,6 +720,19 @@ export const researchers = {
     { id: "PROJECT-03640531", title: "二重環多核銅錯体の分子建築とそれによる分子認識機能制御", type: "一般研究(C)", years: [1991, 1991], paid: {"1991": 1800} },
     { id: "PROJECT-02640488", title: "3次元ネットワ-ク構造を持つヘテロ縮合環配位子架橋銅錯体の合成と物性", type: "一般研究(C)", years: [1990, 1990], paid: {"1990": 1800} }
   ] },
+  "20176291": { en: "Takao Itino", ja: "市野 隆雄", place: "信州大学", post: "理学部 特任教授", year: 2024, joined: 7, grants: [
+    { id: "PROJECT-21K19294", title: "アリの捕食がもたらすアブラムシ口吻長の進化：自然界における「育種」", type: "挑戦的研究(萌芽)", years: [2021, 2024], paid: {"2021": 3120, "2022": 3250} },
+    { id: "PROJECT-19H03300", title: "標高上下間での植物の遺伝的分化と、送粉昆虫が分化の維持に果たす役割", type: "基盤研究(B)", years: [2019, 2023], paid: {"2019": 4810, "2020": 4420, "2021": 4160, "2022": 2860, "2023": 910} },
+    { id: "PROJECT-26291090", title: "アブラムシ－アリ相利共生系、およびアブラムシ－捕食者系における共進化の地理的解析", type: "基盤研究(B)", years: [2014, 2018], paid: {"2014": 4290, "2015": 4160, "2016": 4030, "2017": 3250} },
+    { id: "PROJECT-22570015", title: "アリによるアブラムシの育種をもたらす選択的捕食の機構", type: "基盤研究(C)", years: [2010, 2012], paid: {"2010": 1430, "2011": 1040, "2012": 1040} },
+    { id: "PROJECT-22255001", title: "東南アジア熱帯におけるアリが介在した動植物６者共生系の多様性の進化", type: "基盤研究(A)", years: [2010, 2014], paid: {"2010": 9360, "2011": 8970, "2012": 10530, "2013": 8580, "2014": 4940} },
+    { id: "PROJECT-18657008", title: "アリの育種がもたらすアブラムシの進化の実証およびその機構の解明", type: "萌芽研究", years: [2006, 2007], paid: {"2006": 2100, "2007": 1300} },
+    { id: "PROJECT-18370010", title: "アリをめぐる三者絶対相利共生系における地理的共進化過程の解明", type: "基盤研究(B)", years: [2006, 2008], paid: {"2006": 7700, "2007": 3640, "2008": 2080} },
+    { id: "PROJECT-16570013", title: "共進化する群集-熱帯雨林のアリ植物-昆虫共生系の共進化に関する分子系統学的解析", type: "基盤研究(C)", years: [2004, 2005], paid: {"2004": 2200, "2005": 1400} },
+    { id: "PROJECT-14540577", title: "熱帯雨林のアリ植物-アリ-カイガラムシ系の共進化に関する分子系統地理学的解析", type: "基盤研究(C)", years: [2002, 2003], paid: {"2002": 2200, "2003": 1400} },
+    { id: "PROJECT-12640614", title: "熱帯雨林における生物間相互作用系の共進化に関する分子系統学的研究", type: "基盤研究(C)", years: [2000, 2001], paid: {"2000": 2200, "2001": 1400} },
+    { id: "PROJECT-08454251", title: "東南アジア熱帯におけるアリが介在した共生系の共進化に関する分子系統学的研究", type: "基盤研究(B)", years: [1996, 1997], paid: {"1996": 2400, "1997": 700} }
+  ] },
   "20181828": { en: "Kazuo Maruyama", ja: "丸山 一男", place: "鈴鹿医療科学大学", post: "保健衛生学部 教授", year: 2026, joined: 24, grants: [
     { id: "PROJECT-21K09043", title: "肺高血圧発症における内皮選択的ずり応力反応転写因子ATOH8の役割", type: "基盤研究(C)", years: [2021, 2024], paid: {"2021": 780, "2022": 1690, "2023": 1690} },
     { id: "PROJECT-17K11075", title: "実験的肺高血圧に対するTRPVチャネルを標的とした解析と治療", type: "基盤研究(C)", years: [2017, 2019], paid: {"2017": 1040, "2018": 1820, "2019": 1820} },
@@ -819,6 +849,11 @@ export const researchers = {
     { id: "PROJECT-22K05412", title: "非タンパク性アミノ酸を創出する微生物酵素の巧みな触媒機構の探究", type: "基盤研究(C)", years: [2022, 2024], paid: {"2022": 1300, "2023": 1560, "2024": 1300} },
     { id: "PROJECT-19K05776", title: "非タンパク性アミノ酸を独創する微生物酵素研究とその応用利用", type: "基盤研究(C)", years: [2019, 2022], paid: {"2019": 1560, "2020": 1560, "2021": 1170} }
   ] },
+  "20453045": { en: "Naomi Kobayashi", ja: "小林 直実", place: "横浜市立大学", post: "附属市民総合医療センター 准教授", year: 2026, joined: 1, grants: [
+    { id: "PROJECT-23K08701", title: "股関節内病変に対する超音波画像診断の精度評価と術中支援技術の開発", type: "基盤研究(C)", years: [2023, 2026], paid: {"2023": 1170, "2024": 1040, "2025": 1040, "2026": 1170} },
+    { id: "PROJECT-18K09073", title: "股関節鏡視下手術におけるコンピューター支援手術の開発と臨床応用", type: "基盤研究(C)", years: [2018, 2020], paid: {"2018": 1690, "2019": 1170, "2020": 1300} },
+    { id: "PROJECT-25462346", title: "インプラント感染における新しい術中迅速メチシリン耐性ブドウ球菌感染診断法の開発", type: "基盤研究(C)", years: [2013, 2015], paid: {"2013": 3120, "2014": 910, "2015": 910} }
+  ] },
   "20533110": { en: "Chiho Kudo", ja: "工藤 千穂", place: "大阪大学", post: "大学院歯学研究科 教授", year: 2026, joined: 1, grants: [
     { id: "PROJECT-24K13087", title: "炎症をターゲットとした、肥満による片頭痛発症増悪機序の解明", type: "基盤研究(C)", years: [2024, 2026], paid: {"2024": 2210, "2025": 910, "2026": 1560} },
     { id: "PROJECT-21K10069", title: "大脳皮質拡延性抑制動物モデルを用いた、女性ホルモンによる片頭痛発症増悪機序の解明", type: "基盤研究(C)", years: [2021, 2024], paid: {"2021": 2470, "2022": 780, "2023": 910} },
@@ -850,6 +885,10 @@ export const researchers = {
     { id: "PROJECT-23K26838", title: "生理活性天然物の生合成に関わる三員環構築酵素の精密解析", type: "基盤研究(B)", years: [2023, 2025], paid: {"2023": 9230, "2024": 4940, "2025": 4940} },
     { id: "PROJECT-18K05449", title: "ペプチドを基質とする新規立体反転酵素の解析", type: "基盤研究(C)", years: [2018, 2021], paid: {"2018": 2080, "2019": 1170, "2020": 1170} },
     { id: "PROJECT-16K18692", title: "ペプチドライゲースオルソログの機能解析", type: "若手研究(B)", years: [2016, 2017], paid: {"2016": 2860, "2017": 1430} }
+  ] },
+  "20760888": { en: "Hyonmin Choe", ja: "崔 賢民", place: "横浜市立大学", post: "医学部 准教授", year: 2026, joined: 2, grants: [
+    { id: "PROJECT-22K09311", title: "骨軟部感染症に対するナノポアシークエンサーを用いた薬剤耐性菌と感染経路の同定", type: "基盤研究(C)", years: [2022, 2024], paid: {"2022": 1820, "2023": 1040, "2024": 1300} },
+    { id: "PROJECT-18K16669", title: "全自動リアルタイムPCRによるインプラント周囲感染の迅速診断への有用性の評価", type: "若手研究", years: [2018, 2021], paid: {"2018": 1430, "2019": 1300, "2020": 1300, "2021": 130} }
   ] },
   "20788658": { en: "Kazuhide Sato", ja: "佐藤 和秀", place: "名古屋大学", post: "医学系研究科 特任講師", year: 2026, joined: 6, grants: [
     { id: "PROJECT-25K03451", title: "近赤外光標的ナノヒーターセラノティクスの実現によるがんの光アブレーション", type: "基盤研究(B)", years: [2025, 2027], paid: {"2025": 5590, "2026": 6630, "2027": 6630} },
@@ -1182,6 +1221,13 @@ export const researchers = {
     { id: "PROJECT-18038042", title: "タンパク質立体構造情報に基づく生物発光プローブの開発", type: "特定領域研究", years: [2006, 2006], paid: {"2006": 1900} },
     { id: "PROJECT-15685010", title: "プロテインスプライシング反応を利用した機能性プローブ分子の開発と応用", type: "若手研究(A)", years: [2003, 2005], paid: {"2003": 14170, "2004": 7930, "2005": 7800} },
     { id: "PROJECT-11740408", title: "インシュリン情報伝達系に基づく生理活性物質の化学選択性評価法の創製", type: "奨励研究(A)", years: [1999, 2000], paid: {"1999": 1900, "2000": 500} }
+  ] },
+  "40336574": { en: "Yutaka Inaba", ja: "稲葉 裕", place: "横浜市立大学", post: "医学研究科 教授", year: 2026, joined: 10, grants: [
+    { id: "PROJECT-23K08635", title: "人工知能による人工股関節置換術後インプラント周囲骨吸収の個別予測アルゴリズム構築", type: "基盤研究(C)", years: [2023, 2025], paid: {"2023": 780, "2024": 2210, "2025": 1560} },
+    { id: "PROJECT-19K09558", title: "人工知能を用いた人工股関節全置換術における最適なインプラント設置に関する研究", type: "基盤研究(C)", years: [2019, 2021], paid: {"2019": 650, "2020": 1950, "2021": 1690} },
+    { id: "PROJECT-16K10912", title: "リアルタイム個別筋活動評価による変形性股関節症の病態把握と治療評価", type: "基盤研究(C)", years: [2016, 2018], paid: {"2016": 1820, "2017": 1560, "2018": 1300} },
+    { id: "PROJECT-25462378", title: "骨密度と筋力を考慮した有限要素法解析による変形性股関節症の進行予測と術後評価", type: "基盤研究(C)", years: [2013, 2015], paid: {"2013": 2080, "2014": 1560, "2015": 1300} },
+    { id: "PROJECT-22591666", title: "凝固線溶マーカーと抗 Xa 活性モニタリングによる術後静脈血栓症の選択的予防の確立", type: "基盤研究(C)", years: [2010, 2012], paid: {"2010": 1300, "2011": 1170, "2012": 260} }
   ] },
   "40510219": { en: "Daisuke Onoshima", ja: "小野島 大介", place: "愛知県がんセンター", post: "腫瘍制御学分野 ユニット長", year: 2026, joined: 2, grants: [
     { id: "PROJECT-23K11457", title: "PM2.5の発がん影響に対するエクソソーム解析系の構築", type: "基盤研究(C)", years: [2023, 2025], paid: {"2023": 2080, "2024": 1300, "2025": 1300} },
@@ -1597,6 +1643,14 @@ export const researchers = {
     { id: "PROJECT-06740498", title: "金属アミド反応剤を用いるカルバペネム系抗生物質の新規合成ルートの開発", type: "奨励研究(A)", years: [1994, 1994], paid: {"1994": 900} },
     { id: "PROJECT-05740438", title: "金属アミド活性種の創製とbeta-ラクタム骨格合成への応用", type: "奨励研究(A)", years: [1993, 1993], paid: {"1993": 1000} }
   ] },
+  "60252524": { en: "Shigeyoshi Itohara", ja: "糸原 重美", place: "理化学研究所", post: "脳神経科学研究センター チームリーダー", year: 2018, joined: 13, grants: [
+    { id: "PROJECT-15H04290", title: "視床皮質回路依存的ADHDモデルマウスの樹立", type: "基盤研究(B)", years: [2015, 2018], paid: {"2015": 4420, "2016": 3770, "2017": 4290, "2018": 4290} },
+    { id: "PROJECT-20300116", title: "Netrin-G/NGL相互作用による情報の統合機構の解析", type: "基盤研究(B)", years: [2008, 2010], paid: {"2008": 9880, "2009": 6240, "2010": 3640} },
+    { id: "PROJECT-20022047", title: "遅延型瞬目条件反射学習の二段階学習機構の解析", type: "特定領域研究", years: [2008, 2009], paid: {"2008": 2300, "2009": 2300} },
+    { id: "PROJECT-18022049", title: "瞬目条件反射学習における小脳深部核の2峰性遺伝子転写制御の解析", type: "特定領域研究", years: [2006, 2007], paid: {"2006": 2300, "2007": 2100} },
+    { id: "PROJECT-13480272", title: "脊椎動物に特異なネトリンGサブファミリーの機能解析", type: "基盤研究(B)", years: [2001, 2003], paid: {"2001": 6300, "2002": 3900, "2003": 3900} },
+    { id: "PROJECT-06454693", title: "アミロイド前躯体蛋白質分泌酵素仮説の遺伝子変異マウスによる検証", type: "基盤研究(B)", years: [1994, 1996], paid: {"1994": 3100, "1995": 2000, "1996": 1900} }
+  ] },
   "60312609": { en: "Yang Ju", ja: "巨 陽", place: "名古屋大学", post: "工学研究科 教授", year: 2023, joined: 10, grants: [
     { id: "PROJECT-23K17316", title: "自己変形型ナノワイヤ面ファスナーによる次世代エレクトロニクス実装技術の実現", type: "挑戦的研究(開拓)", years: [2023, 2025], declined: 2023 },
     { id: "PROJECT-20K20531", title: "電子風力による金属材料のナノスケール組織制御と機構解明", type: "挑戦的研究(開拓)", years: [2020, 2022], paid: {"2020": 12480, "2021": 7150, "2022": 6110} },
@@ -1804,6 +1858,10 @@ export const researchers = {
     { id: "PROJECT-09772051", title: "生体調節系のアニマルスケールアップに基づく酵素阻害薬の生理学的薬効動態解析", type: "奨励研究(A)", years: [1997, 1998], paid: {"1997": 1100, "1998": 800} },
     { id: "PROJECT-06772185", title: "ヒスタミンH_2遮断薬による中枢性副作用発現機構とその危険因子の薬物動態論的解明", type: "奨励研究(A)", years: [1994, 1994], paid: {"1994": 1000} }
   ] },
+  "70204253": { en: "Masato Ono", ja: "小野 正人", place: "玉川大学", post: "農学部 教授", year: 2026, joined: 6, grants: [
+    { id: "PROJECT-17380038", title: "社会性ハチ類の行動を統御する情報化学物質群の解明とその応用に関する研究", type: "基盤研究(B)", years: [2005, 2008], paid: {"2005": 7200, "2006": 1300, "2007": 1300, "2008": 1300} },
+    { id: "PROJECT-07556018", title: "日本産マルハナバチ類の周年飼育法の確立とその花粉媒介への利用に関する研究", type: "基盤研究(A)", years: [1995, 1997], paid: {"1996": 900, "1997": 500} }
+  ] },
   "70244126": { en: "Atsushi Iwama", ja: "岩間 厚志", place: "東京大学", post: "医科学研究所 教授", year: 2026, joined: 24, grants: [
     { id: "PROJECT-25K24669", title: "加齢造血幹細胞腫瘍における造血幹細胞エイジングの病因論的意義の解明", type: "基盤研究(S)", years: [2024, 2028], paid: {"2024": 43680, "2025": 40040, "2026": 40040, "2027": 40040, "2028": 40040} },
     { id: "PROJECT-21K19497", title: "新規マウスモデルを用いた多発性骨髄腫のエピジェネティック治療法の開発", type: "挑戦的研究(萌芽)", years: [2021, 2022], paid: {"2021": 3900, "2022": 2600} },
@@ -1993,6 +2051,9 @@ export const researchers = {
     { id: "PUBLICLY-15H01395", title: "酸素を基軸とする生物リズムの分子基盤に迫る", type: "新学術領域研究(研究領域提案型)", years: [2015, 2016], paid: {"2015": 2600, "2016": 2600} },
     { id: "PROJECT-25440041", title: "概日時計の基本特性「入力・発振・出力」を分子レベルで解き明かす", type: "基盤研究(C)", years: [2013, 2015], paid: {"2013": 2080, "2014": 1560, "2015": 1560} },
     { id: "PROJECT-22770122", title: "時計タンパク質の多彩なリン酸化リズムに支えられた概日時計の振動原理に迫る", type: "若手研究(B)", years: [2010, 2012], paid: {"2010": 1560, "2011": 1300, "2012": 1300} }
+  ] },
+  "70722495": { en: "Hiroyuki Ike", ja: "池 裕之", place: "横浜市立大学", post: "医学部 講師", year: 2026, joined: 1, grants: [
+    { id: "PROJECT-21K16711", title: "人工股関節全置換術における3次元歩行・動作解析を用いた脊椎－骨盤アライメント評価", type: "若手研究", years: [2021, 2025], paid: {"2021": 1690, "2022": 260, "2023": 910, "2024": 650} }
   ] },
   "70778274": { en: "Emi Ogasawara", ja: "小笠原 絵美", place: "久留米大学", post: "助教", year: 2026, joined: 4, grants: [
     { id: "PROJECT-24K09378", title: "哺乳動物でのミトコンドリアDNAヘテロプラスミーの変異率制御の分子基盤", type: "基盤研究(C)", years: [2024, 2026], paid: {"2024": 1560, "2025": 1430, "2026": 1690} },
@@ -2205,6 +2266,11 @@ export const researchers = {
     { id: "PROJECT-15K14534", title: "立体イメージベースモデリングによる眼杯組織の動力学場推定", type: "挑戦的萌芽研究", years: [2015, 2016], paid: {"2015": 2600, "2016": 1300} },
     { id: "PROJECT-25889070", title: "器官形成における三次元多細胞力学場の解析", type: "研究活動スタート支援", years: [2013, 2014], paid: {"2013": 1430, "2014": 910} }
   ] },
+  "80710095": { en: "Mitsuru Hattori", ja: "服部 充", place: "長崎大学", post: "総合生産科学研究科(環境科学系) 准教授", year: 2026, joined: 3, grants: [
+    { id: "PROJECT-18K14765", title: "比較進化学的手法を用いた警報フェロモンの機能分化が社会性進化に与える影響の検証", type: "若手研究", years: [2018, 2020], paid: {"2018": 1170, "2019": 2080, "2020": 910} },
+    { id: "PROJECT-15K18605", title: "社会性進化メカニズムに対する警報フェロモンに着目した比較生態学的アプローチ", type: "若手研究(B)", years: [2015, 2017], selected: 2015 },
+    { id: "PROJECT-15J09576", title: "警報フェロモンが社会性進化に与える影響：社会性アブラムシを用いた比較進化学的研究", type: "特別研究員奨励費", years: [2015, 2017], declined: 2016, paid: {"2015": 1560} }
+  ] },
   "80711572": { en: "Shuntaro Tani", ja: "谷 峻太郎", place: "理化学研究所", post: "光量子工学研究センター 理研ECL研究チームリーダー", year: 2026, joined: 6, grants: [
     { id: "PROJECT-23K25801", title: "深層学習を用いた事後観測データからの発展方程式抽出手法の開発", type: "基盤研究(B)", years: [2023, 2027], paid: {"2023": 6370, "2024": 5200, "2025": 2080, "2026": 2340, "2027": 1820} },
     { id: "PROJECT-20K15188", title: "不可逆過程計測のための高感度シングルショットテラヘルツ時間波形計測", type: "若手研究", years: [2020, 2022], paid: {"2020": 2990, "2021": 1040, "2022": 260} },
@@ -2352,6 +2418,13 @@ export const researchers = {
     { id: "PROJECT-20790374", title: "Nepmucinによる白血球動員および免疫反応制御機構の解明", type: "若手研究(B)", years: [2008, 2009], paid: {"2008": 2210, "2009": 2080} },
     { id: "PROJECT-19890120", title: "Nepmucinによる白血球動態制御機構の解明", type: "若手研究(スタートアップ)", years: [2007, 2008], paid: {"2007": 880, "2008": 1170} }
   ] },
+  "90549338": { en: "Shohta Kodama", ja: "小玉 正太", place: "福岡大学", post: "医学部 教授", year: 2026, joined: 9, grants: [
+    { id: "PROJECT-24K02514", title: "遺伝子改変医療用ブタ膵島と間葉系幹細胞共移植による異種移植免疫寛容を目指して", type: "基盤研究(B)", years: [2024, 2026], paid: {"2024": 6500, "2025": 5850, "2026": 6240} },
+    { id: "PROJECT-20K08972", title: "グルコセンサーを介した血糖高感受性移植膵島の創出 -組織工学的手法を用いて-", type: "基盤研究(C)", years: [2020, 2022], paid: {"2020": 1040, "2021": 2080, "2022": 1170} },
+    { id: "PROJECT-26293294", title: "脾臓が誘導する移植膵島の再生機構", type: "基盤研究(B)", years: [2014, 2016], paid: {"2014": 6500, "2015": 4810, "2016": 4680} },
+    { id: "PROJECT-23618012", title: "組織工学的膵島再生 －膵島単離移植後の遺残膵外分泌細胞を用いた膵島誘導法－", type: "基盤研究(C)", years: [2011, 2013], paid: {"2011": 2470, "2012": 1950, "2013": 1040} },
+    { id: "PROJECT-21890293", title: "移植膵島再生をめざして-幹細胞誘導および組織工学的手法を用いて-", type: "研究活動スタート支援", years: [2009, 2010], paid: {"2009": 1391, "2010": 1261} }
+  ] },
   "90572115": { en: "Zheng-Guo Cui", ja: "崔 正国", place: "福井大学", post: "学術研究院医学系部門 講師", year: 2026, joined: 6, grants: [
     { id: "PROJECT-26K13173", title: "膵がんは本当に予防できないのか？クマリン誘導体で挑む“最後の難関”", type: "基盤研究(C)", years: [2026, 2028], paid: {"2026": 1690, "2027": 1690, "2028": 1300} },
     { id: "PROJECT-23K09645", title: "ピレスロイド系殺虫剤は肺動脈性肺高血圧症の危険因子なのか？", type: "基盤研究(C)", years: [2023, 2025], paid: {"2023": 1560, "2024": 1560, "2025": 1560} },
@@ -2401,6 +2474,9 @@ export const researchers = {
   "90975608": { en: "Takeshi Tsunoda", ja: "角田 毅", place: "静岡大学", post: "農学部 助教", year: 2026, joined: 0, grants: [
     { id: "PROJECT-26K17978", title: "鍵酵素を指標とする核酸系天然物の体系的探索と生合成機構の解明", type: "若手研究", years: [2026, 2027], paid: {"2026": 2210, "2027": 2340} },
     { id: "PROJECT-23K19276", title: "新奇型ポリケタイド合成酵素の機能解明と未知の1.5 次代謝産物の機能同定", type: "研究活動スタート支援", years: [2023, 2024], paid: {"2023": 1430, "2024": 1430} }
+  ] },
+  "91013027": { en: "Yohei Kusaba", ja: "草場 洋平", place: "横浜市立大学", post: "医学部 助教", year: 2026, joined: 0, grants: [
+    { id: "PROJECT-25K20017", title: "PRPの変形性関節症に対する効果とWntシグナルを介した軟骨変性抑制機構の解明", type: "若手研究", years: [2025, 2027], paid: {"2025": 2080, "2026": 2210, "2027": 260} }
   ] }
 };
 

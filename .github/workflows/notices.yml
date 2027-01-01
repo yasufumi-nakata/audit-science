@@ -1,0 +1,57 @@
+name: 撤回・訂正の確認
+
+on:
+  schedule:
+    - cron: "17 9 * * 1"
+      timezone: "Asia/Tokyo"
+  push:
+    branches: [main]
+    paths: [reviews.js, scripts/check-notices.js, .github/workflows/notices.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: notices
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: 雑誌の告知とサイトの照合
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Retraction Watch の一覧を取得
+        run: git clone --quiet --depth 1 https://gitlab.com/crossref/retraction-watch-data "$RUNNER_TEMP/retraction-watch"
+      - name: サイトにない告知を書き出す
+        run: |
+          node scripts/check-notices.js "$RUNNER_TEMP/retraction-watch/retraction_watch.csv" > "$RUNNER_TEMP/notices.md"
+          cat "$RUNNER_TEMP/notices.md"
+      - name: 新しい告知を Issue で知らせる
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TITLE: 撤回・訂正の新しい告知
+        # 内容が前回と同じなら何もしません。確認して閉じた Issue を、もう一度作らないためです。
+        run: |
+          notices="$RUNNER_TEMP/notices.md"
+          last=$(gh issue list --state all --limit 100 --json number,title,state,body --jq 'map(select(.title == env.TITLE))[0] // {}')
+          number=$(jq -r 'select(.state == "OPEN").number' <<< "$last")
+          if [ ! -s "$notices" ]; then
+            if [ -n "$number" ]; then gh issue close "$number" --comment "告知は、すべてサイトに反映されました。"; fi
+          elif [ "$(jq -r .body <<< "$last")" != "$(cat "$notices")" ]; then
+            if [ -n "$number" ]; then
+              gh issue edit "$number" --body-file "$notices"
+              gh issue comment "$number" --body "告知の一覧が変わったため、本文を更新しました。"
+            else
+              gh issue create --title "$TITLE" --body-file "$notices" --assignee "$GITHUB_REPOSITORY_OWNER"
+            fi
+          fi

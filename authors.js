@@ -1,6 +1,7 @@
 // The authors of the papers in printed order, and the KAKENHI that those identified in KAKEN have led.
 // Names come from Crossref and Europe PMC. Researchers, titles and amounts come from KAKEN (National Institute of Informatics)
 // and were processed for this site. An author without a number was not identified there, so the site gives no amount for them.
+// Amounts were read in KAKEN on this day, except for the people who have a day of their own under "read".
 export const checked = "2026-12-30";
 
 // Authors without a number whose name is in several of the papers. The name alone does not show that it is one person,
@@ -81,17 +82,10 @@ export const authors = {
   "10.1093/brain/aws250": ["Kinnari Sathe", "Walter Maetzler", "Johannes D. Lang", "Ross B. Mounsey", "Corina Fleckenstein", "Heather L. Martin", "Claudia Schulte", "Sarah Mustafa", "Matthis Synofzik", "Zvonimir Vukovic", ["Shigeyoshi Itohara", "60252524"], "Daniela Berg", "Peter Teismann"],
   "10.1371/journal.pone.0038615": ["Saeed Khalili", "Younan Liu", "Mara Kornete", "Nienke Roescher", ["Shohta Kodama", "90549338"], "Alan Peterson", "Ciriaco A. Piccirillo", "Simon D. Tran"],
   "10.1084/jem.20020170": ["Ryutaro Hirasawa", ["Ritsuko Shimizu", "40226262"], ["Satoru Takahashi", "50271896"], "Mitsujiro Osawa", "Shu Takayanagi", "Yuko Kato", ["Masafumi Onodera", "10334062"], ["Naoko Minegishi", "40271895"], ["Masayuki Yamamoto", "50166823"], ["Katashi Fukao", "50091921"], ["Hideki Taniguchi", "70292555"], ["Hiromitsu Nakauchi", "40175485"], ["Atsushi Iwama", "70244126"]],
-  "10.1159/000543645": ["Masaaki Kodama", "Manami Oda", "Kazuhiro Mizukami", "Ryo Ogawa", "Yuka Hirashita", "Masahide Fukuda", "Kazuhisa Okamoto", "Kensuke Fukuda", "Takafumi Fuchino", "Sotaro Ozaka", "Tadayoshi Okimoto", "Hisanori Abe", "Kazumi Inaba", "Masanori Tokoro", "Keiko Arita", "Hidefumi Nishikiori", "Takashi Abe", "Takayuki Nagai", "Satoshi Yamashita", "Kazunari Murakami"],
-  "10.1158/2767-9764.CRC-23-0179": ["Koki Takeda", "Minoru Koi", "Yoshiki Okita", "Sija Sajibu", "Temitope O. Keku", "John M. Carethers"],
-  "10.1111/j.1349-7006.2010.01729.x": ["Tomoya Shimokata", "Yuichi Ando", "Yoshinari Yasuda", "Akinobu Hamada", "Kenji Kawada", "Hideyuki Saito", "Seiichi Matsuo", "Masashi Kondo", "Kazuyoshi Imaizumi", "Yoshinori Hasegawa"]
+  "10.1159/000543645": [["Masaaki Kodama", "20332893"], "Manami Oda", ["Kazuhiro Mizukami", "60548139"], "Ryo Ogawa", ["Yuka Hirashita", "70771955"], "Masahide Fukuda", ["Kazuhisa Okamoto", "80817693"], "Kensuke Fukuda", ["Takafumi Fuchino", "10991078"], ["Sotaro Ozaka", "60835700"], ["Tadayoshi Okimoto", "90381037"], "Hisanori Abe", "Kazumi Inaba", "Masanori Tokoro", "Keiko Arita", "Hidefumi Nishikiori", "Takashi Abe", "Takayuki Nagai", ["Satoshi Yamashita", "80321876"], ["Kazunari Murakami", "00239485"]],
+  "10.1158/2767-9764.CRC-23-0179": ["Koki Takeda", "Minoru Koi", ["Yoshiki Okita", "20378342"], "Sija Sajibu", "Temitope O. Keku", "John M. Carethers"],
+  "10.1111/j.1349-7006.2010.01729.x": [["Tomoya Shimokata", "70612745"], ["Yuichi Ando", "10360083"], ["Yoshinari Yasuda", "60432259"], ["Akinobu Hamada", "00322313"], ["Kenji Kawada", "30418743"], ["Hideyuki Saito", "40225727"], ["Seiichi Matsuo", "70190410"], ["Masashi Kondo", "00378077"], ["Kazuyoshi Imaizumi", "50362257"], ["Yoshinori Hasegawa", "20270986"]]
 };
-
-// Papers whose authors have not been looked up in KAKEN yet. Their pages say so. Take a paper off once its authors have numbers.
-export const pending = [
-  "10.1159/000543645",
-  "10.1158/2767-9764.CRC-23-0179",
-  "10.1111/j.1349-7006.2010.01729.x"
-];
 
 // The Japanese institutions that each paper names, for the filters.
 export const places = {
@@ -175,7 +169,7 @@ export const places = {
 // Amounts are in thousands of yen, for whole projects. "paid" is by fiscal year. "later" is planned, for years KAKEN does not
 // list. "total" is used when KAKEN gives no years. A grant that "ended" early or was "declined" has only the years before that,
 // and one without any amount has none in KAKEN, was declined, is "held", or was only "selected": KAKEN shows the year of that
-// decision (採択) and no award (交付).
+// decision (採択) and no award (交付). If a project that was only selected has yearly reports in KAKEN, it "ended" with the last one.
 export const researchers = {
   "00182460": { en: "Masamitsu Yamaguchi", ja: "山口 政光", place: "京都工芸繊維大学", post: "応用生物学系 教授", year: 2021, joined: 41, grants: [
     { id: "PROJECT-19K06659", title: "複数のシャルコー・マリー・トゥース病原因遺伝子に共通に関与するキー遺伝子の同定", type: "基盤研究(C)", years: [2019, 2019], ended: 2019, paid: {"2019": 2210} },
@@ -225,6 +219,13 @@ export const researchers = {
     { id: "PROJECT-06670710", title: "ヒト心血管系臓器における環状ヌクレオチド分解酵素に関する研究", type: "一般研究(C)", years: [1994, 1995], paid: {"1994": 1800, "1995": 600} },
     { id: "PROJECT-05670605", title: "血管トーヌス調節における新しい分子機構の解析", type: "一般研究(C)", years: [1993, 1993], paid: {"1993": 2000} }
   ] },
+  "00239485": { en: "Kazunari Murakami", ja: "村上 和成", place: "大分大学", post: "医学部 特別教授", year: 2026, joined: 17, read: "2027-01-02", grants: [
+    { id: "PROJECT-26K10255", title: "食道癌の治療抵抗性に寄与する細胞群を標的とした新規診断・治療法の開発", type: "基盤研究(C)", years: [2026, 2028], paid: {"2026": 2080, "2027": 1040, "2028": 1430} },
+    { id: "PROJECT-23K06443", title: "膵癌の浸潤に関与する新規がん抑制遺伝子PLEKHA2の機能解明と治療応用", type: "基盤研究(C)", years: [2023, 2025], paid: {"2023": 1430, "2024": 1430, "2025": 1820} },
+    { id: "PROJECT-20K07394", title: "胆管癌の抗癌剤治療抵抗性に関わる候補分子Clusterinの機能解析と治療応用", type: "基盤研究(C)", years: [2020, 2022], paid: {"2020": 1300, "2021": 1690, "2022": 1300} },
+    { id: "PROJECT-17K08695", title: "膵癌の進展に関わる新規がん抑制遺伝子ZNF395の機能解明と臨床応用", type: "基盤研究(C)", years: [2017, 2019], paid: {"2017": 1820, "2018": 1560, "2019": 1300} },
+    { id: "PROJECT-26460420", title: "低分化型胃癌における遺伝子異常の網羅的解析", type: "基盤研究(C)", years: [2014, 2016], paid: {"2014": 2600, "2015": 1300, "2016": 1040} }
+  ] },
   "00242967": { en: "Kyoko Imanaka-Yoshida", ja: "吉田 恭子", place: "三重大学", post: "医学系研究科 特任教授(研究担当)", year: 2026, joined: 41, grants: [
     { id: "PROJECT-24K02250", title: "心筋炎の精密医療実現のための病態制御機構の解明", type: "基盤研究(B)", years: [2024, 2026], paid: {"2024": 6500, "2025": 8320, "2026": 3770} },
     { id: "PROJECT-19H03442", title: "拡張型心筋症における慢性炎症の病態メカニズムの解明と層別化", type: "基盤研究(B)", years: [2019, 2021], paid: {"2019": 6500, "2020": 5460, "2021": 5460} },
@@ -268,6 +269,11 @@ export const researchers = {
     { id: "PROJECT-15710171", title: "生体膜上で起こる相互作用解明のための脂質二重膜配向法の開発", type: "若手研究(B)", years: [2003, 2004], paid: {"2003": 900, "2004": 800} },
     { id: "PROJECT-12780503", title: "膜貫通型タンパク質のNMR構造解析法の開発 -異方的構造情報の抽出-", type: "奨励研究(A)", years: [2000, 2001], paid: {"2000": 900, "2001": 500} }
   ] },
+  "00322313": { en: "Akinobu Hamada", ja: "濱田 哲暢", place: "星薬科大学", post: "薬学部 教授", year: 2026, joined: 5, read: "2027-01-02", grants: [
+    { id: "PROJECT-25460202", title: "薬物動態・薬理遺伝学に基づくがん化学療法の個別化医療の実現と安全性確保", type: "基盤研究(C)", years: [2013, 2015], paid: {"2013": 1170, "2014": 1820, "2015": 2080} },
+    { id: "PROJECT-21590167", title: "抗癌剤感受性および薬物動態プロファイルの個人差に応じた個別投与設計法の開発", type: "基盤研究(C)", years: [2009, 2011], paid: {"2009": 2470, "2010": 1430, "2011": 780} },
+    { id: "PROJECT-19590149", title: "薬物動態制御因子群の遺伝子解析に基づく抗癌薬個別投与設計法の基盤開発", type: "基盤研究(C)", years: [2007, 2008], paid: {"2007": 2600, "2008": 1950} }
+  ] },
   "00342840": { en: "Kouji Hirota", ja: "廣田 耕志", place: "東京都立大学", post: "理学研究科 教授", year: 2026, joined: 9, grants: [
     { id: "PROJECT-25K02256", title: "複製ポリメラーゼδとεの校正活性によるゲノム維持における分業・連携機構の解明", type: "基盤研究(B)", years: [2025, 2027], paid: {"2025": 5590, "2026": 6630, "2027": 6630} },
     { id: "PROJECT-24KK0152", title: "ゲノム編集細胞を用いた遺伝子シナジーの解明に向けた国際共同研究ネットワーク", type: "国際共同研究加速基金(海外連携研究)", years: [2024, 2028], paid: {"2024": 4160, "2025": 4160, "2026": 4160, "2027": 4160, "2028": 4160} },
@@ -293,6 +299,12 @@ export const researchers = {
     { id: "PROJECT-16H06333", title: "単原子スペクトロスコピーの高度化研究", type: "基盤研究(S)", years: [2016, 2020], paid: {"2016": 21320, "2017": 51350, "2018": 52910, "2019": 32370, "2020": 12220} },
     { id: "PROJECT-16F16382", title: "新規二次元物質複合体の微細構造と物性を関連付けるその場測定の研究", type: "特別研究員奨励費", years: [2016, 2018], paid: {"2016": 1200, "2017": 900} },
     { id: "PLANNED-19054017", title: "機能性カーボンナノチューブの原子レベル構造解析", type: "特定領域研究", years: [2007, 2011], paid: {"2007": 30800, "2008": 17100, "2009": 16100, "2010": 16500, "2011": 7300} }
+  ] },
+  "00378077": { en: "Masashi Kondo", ja: "近藤 征史", place: "藤田医科大学", post: "医学部 教授", year: 2026, joined: 11, read: "2027-01-02", grants: [
+    { id: "PROJECT-19K08667", title: "トリプトファン代謝を標的とした肺癌免疫療法の検討", type: "基盤研究(C)", years: [2019, 2021], paid: {"2019": 2210, "2020": 1300, "2021": 910} },
+    { id: "PROJECT-15K09216", title: "治療標的検索のための肺がん細胞におけるメカニカルストレスの解析", type: "基盤研究(C)", years: [2015, 2017], paid: {"2015": 2080, "2016": 1560, "2017": 1170} },
+    { id: "PROJECT-23591144", title: "肺癌における診断及び治療標的としてのマイクロリボ核酸の解析", type: "基盤研究(C)", years: [2011, 2013], paid: {"2011": 2990, "2012": 1300, "2013": 910} },
+    { id: "PROJECT-20590918", title: "肺非小細胞癌におけるサイド・ポピュレーションの解析による肺癌幹細胞特性の研究", type: "基盤研究(C)", years: [2008, 2010], paid: {"2008": 3770, "2009": 650, "2010": 390} }
   ] },
   "00405359": { en: "Kyoko Yamane", ja: "山根 京子", place: "岐阜大学", post: "応用生物科学部 准教授", year: 2026, joined: 7, grants: [
     { id: "PROJECT-25K09105", title: "ワサビ辛味発生酵素の独自性と進化的意義", type: "基盤研究(C)", years: [2025, 2027], paid: {"2025": 2340, "2026": 1820, "2027": 520} },
@@ -576,6 +588,14 @@ export const researchers = {
     { id: "PROJECT-18591657", title: "滑膜由来幹細胞の大量関節内注入による関節内組織修復促進", type: "基盤研究(C)", years: [2006, 2007], paid: {"2006": 1800, "2007": 2210} },
     { id: "PROJECT-16591478", title: "供給源が異なる間葉幹細胞の特性解析とその軟骨再生への応用", type: "基盤研究(C)", years: [2004, 2005], paid: {"2004": 1800, "2005": 1700} }
   ] },
+  "10360083": { en: "Yuichi Ando", ja: "安藤 雄一", place: "名古屋大学", post: "医学部附属病院 教授", year: 2026, joined: 16, read: "2027-01-02", grants: [
+    { id: "PROJECT-20H03528", title: "がん関連線維芽細胞の多様性による免疫チェックポイント阻害薬の効果予測の機序解明", type: "基盤研究(B)", years: [2020, 2022], paid: {"2020": 6110, "2021": 5590, "2022": 5590} },
+    { id: "PROJECT-17K08950", title: "抗がん薬による下痢・腸炎の病態解明と新治療法の開発", type: "基盤研究(C)", years: [2017, 2019], paid: {"2017": 1170, "2018": 1170, "2019": 1170} },
+    { id: "PROJECT-26460626", title: "がん薬物療法におけるサルコペニアの臨床的意義", type: "基盤研究(C)", years: [2014, 2017], paid: {"2014": 1170, "2015": 1170, "2016": 1170} },
+    { id: "PROJECT-23590638", title: "がん薬物療法における血管新生阻害薬の薬物効果予測因子としての眼底所見の探索的研究", type: "基盤研究(C)", years: [2011, 2013], paid: {"2011": 4550, "2012": 520, "2013": 520} },
+    { id: "PROJECT-20590537", title: "がん薬物療法における薬剤誘発性QT延長の遺伝的要因を含めた患者要因", type: "基盤研究(C)", years: [2008, 2010], paid: {"2008": 1040, "2009": 1300, "2010": 1300} },
+    { id: "PROJECT-15790271", title: "抗癌剤化学療法の個別化における薬物代謝酵素遺伝子多型診断の臨床応用", type: "若手研究(B)", years: [2003, 2004], paid: {"2003": 700, "2004": 700} }
+  ] },
   "10367154": { en: "Atsushi Arakaki", ja: "新垣 篤史", place: "東京農工大学", post: "工学(系)研究科(研究院) 教授", year: 2026, joined: 9, grants: [
     { id: "PROJECT-25K22177", title: "光合成細菌から有価物を効率的に回収する革新的磁気分離プロセスの構築", type: "挑戦的研究(萌芽)", years: [2025, 2026], paid: {"2025": 3120, "2026": 3250} },
     { id: "PROJECT-23K23145", title: "甲虫キチン繊維制御タンパク質を利用した軽量高強度材料作製プロセスの開発", type: "基盤研究(B)", years: [2022, 2024], paid: {"2022": 6890, "2023": 5330, "2024": 5330} },
@@ -704,6 +724,9 @@ export const researchers = {
     { id: "PROJECT-23K14176", title: "光操作による細胞形態の時空間的制御原理の解明", type: "若手研究", years: [2023, 2025], paid: {"2023": 2210, "2024": 2470} },
     { id: "PROJECT-22K20624", title: "細胞分裂における細胞膜特性変化の分子機構とその意義の解明", type: "研究活動スタート支援", years: [2022, 2024], paid: {"2022": 1430, "2023": 1430} }
   ] },
+  "10991078": { en: "Takafumi Fuchino", ja: "渕野 貴文", place: "大分大学", post: "医学部 客員研究員", year: 2026, joined: 1, read: "2027-01-02", grants: [
+    { id: "PROJECT-24K18425", title: "化学療法耐性食道癌に対する新規治療法の開発", type: "若手研究", years: [2024, 2026], paid: {"2024": 1560, "2025": 1430, "2026": 1560} }
+  ] },
   "20140303": { en: "Susumu Kitagawa", ja: "北川 進", place: "京都大学", post: "高等研究院 特別教授", year: 2026, joined: 12, grants: [
     { id: "PROJECT-26KF0063", title: "階層構造MOFスポンジによる穏和酸性環境下プロトン蓄積型電池カソードの創製", type: "特別研究員奨励費", years: [2026, 2027], paid: {"2026": 1600, "2027": 1200} },
     { id: "PROJECT-26KF0065", title: "人工酵素機能を有する高活性多孔性配位高分子の設計と創製", type: "特別研究員奨励費", years: [2026, 2027], paid: {"2026": 1100, "2027": 900} },
@@ -788,6 +811,18 @@ export const researchers = {
     { id: "PROJECT-16700469", title: "循環要因が筋疲労時の筋硬度変化に及ぼす影響", type: "若手研究(B)", years: [2004, 2005], paid: {"2004": 2400, "2005": 500} },
     { id: "PROJECT-12780036", title: "筋の硬さ測定における押し込み反力と筋張力との関係", type: "奨励研究(A)", years: [2000, 2001], paid: {"2000": 1200, "2001": 500} }
   ] },
+  "20270986": { en: "Yoshinori Hasegawa", ja: "長谷川 好規", place: "名古屋学芸大学", post: "看護学部 教授", year: 2026, joined: 11, read: "2027-01-02", grants: [
+    { id: "PROJECT-23659431", title: "慢性閉塞性肺疾患に対する肺再生治療の基盤構築", type: "挑戦的萌芽研究", years: [2011, 2012], paid: {"2011": 1950, "2012": 1690} },
+    { id: "PROJECT-21390257", title: "マイクロフルイディクスによる循環血液癌細胞検出法の開発と癌転移機構の解析", type: "基盤研究(B)", years: [2009, 2011], paid: {"2009": 7150, "2010": 6240, "2011": 4550} },
+    { id: "PROJECT-19659211", title: "上皮間葉系細胞転換(EMT)分子(NOTCH)を標的にした固形癌制御の研究", type: "萌芽研究", years: [2007, 2008], paid: {"2007": 2000, "2008": 1300} },
+    { id: "PROJECT-17590786", title: "肺癌治療における薬物トランスポーター遺伝子多型の研究", type: "基盤研究(C)", years: [2005, 2006], paid: {"2005": 1800, "2006": 1700} },
+    { id: "PROJECT-15590804", title: "遺伝子欠損マウスを用いた閉塞性細気管支炎の病態研究", type: "基盤研究(C)", years: [2003, 2004], paid: {"2003": 1800, "2004": 1700} },
+    { id: "PROJECT-13204036", title: "SMXAリコンビナント近交系マウスを用いたアレルギー遺伝子の同定と解析", type: "特定領域研究(C)", years: [2001, 2001], paid: {"2001": 5000} },
+    { id: "PROJECT-13670596", title: "遺伝子欠損マウスを用いた閉塞性細気管支炎の病態研究", type: "基盤研究(C)", years: [2001, 2002], paid: {"2001": 1400, "2002": 2000} },
+    { id: "PROJECT-12204053", title: "SMXAリコンビナント近交系マウスを用いたアレルギー遺伝子の同定と解析", type: "特定領域研究(C)", years: [2000, 2000] },
+    { id: "PROJECT-10670538", title: "遺伝子欠損マウスを用いたGoodpasture症候群の発症制御の研究", type: "基盤研究(C)", years: [1998, 1999], paid: {"1998": 1200, "1999": 1600} },
+    { id: "PROJECT-07670664", title: "肺気腫におけるマクロファージα1-アンチトリプシン発現プロモーター領域の解析", type: "基盤研究(C)", years: [1995, 1996], paid: {"1995": 700, "1996": 1700} }
+  ] },
   "20287486": { en: "Katsuhiko Hayashi", ja: "林 克彦", place: "大阪大学", post: "大学院医学系研究科 教授", year: 2026, joined: 17, page: 114914, grants: [
     { id: "PROJECT-25K24662", title: "異形配偶子の性差を規定するゲノムネットワークの解明", type: "基盤研究(S)", years: [2024, 2028], paid: {"2024": 48750, "2025": 36790, "2026": 41080, "2027": 39130, "2028": 38350} },
     { id: "PROJECT-23K20043", title: "次世代ART：哺乳類生殖工学の新展開を支えるグローバルネットワークの構築", type: "国際共同研究加速基金(国際先導研究)", years: [2023, 2029], paid: {"2023": 143000, "2024": 91000, "2025": 91000, "2026": 91000, "2027": 91000, "2028": 91000, "2029": 91000} },
@@ -842,6 +877,11 @@ export const researchers = {
     { id: "PROJECT-22570135", title: "骨形成因子BMPシグナルによる造血微小環境のホメオスタシスの制御", type: "基盤研究(C)", years: [2010, 2012], paid: {"2010": 1950, "2011": 1690, "2012": 1040} },
     { id: "PROJECT-15791055", title: "骨芽細胞から骨細胞への終末分化における転写因子Runx2の分子機能の解析", type: "若手研究(B)", years: [2003, 2004], paid: {"2003": 1800, "2004": 1600} }
   ] },
+  "20332893": { en: "Masaaki Kodama", ja: "兒玉 雅明", place: "大分大学", post: "医学部 教授", year: 2026, joined: 5, read: "2027-01-02", grants: [
+    { id: "PROJECT-24K11114", title: "ゲノム解析によるピロリ菌除菌後未分化型胃癌の発生機序と高リスク因子の解明", type: "基盤研究(C)", years: [2024, 2027], paid: {"2024": 1820, "2025": 910, "2026": 910, "2027": 780} },
+    { id: "PROJECT-18K07946", title: "網羅的遺伝子解析と組織学的解析によるH. pylori除菌後胃癌高危険群の特定", type: "基盤研究(C)", years: [2018, 2020], paid: {"2018": 2210, "2019": 910, "2020": 910} },
+    { id: "PROJECT-26460942", title: "H. pylori除菌後胃癌の網羅的遺伝子解析による胃癌危険因子の特定", type: "基盤研究(C)", years: [2014, 2017], paid: {"2014": 1560, "2015": 1430, "2016": 650} }
+  ] },
   "20343840": { en: "Kenji Watanabe", ja: "渡邊 賢司", place: "物質・材料研究機構", post: "電子・光機能材料研究センター 特命研究員", year: 2026, joined: 9, grants: [
     { id: "PROJECT-23K23243", title: "非線形分光法による2次元原子層材料六方晶窒化ホウ素の高効率発光へのアプローチ", type: "基盤研究(B)", years: [2022, 2026], paid: {"2022": 7280, "2023": 4030, "2024": 2990, "2025": 1820, "2026": 1300} },
     { id: "PROJECT-17H02748", title: "高圧法による高品位基板を用いた六方晶窒化ホウ素のホモエピタキシャル成長", type: "基盤研究(B)", years: [2017, 2019], paid: {"2017": 7800, "2018": 6240, "2019": 4420} },
@@ -858,6 +898,11 @@ export const researchers = {
     { id: "PROJECT-18029009", title: "バルク金属ガラスの構造とナノメカニクス", type: "特定領域研究", years: [2006, 2007], paid: {"2006": 3100, "2007": 3200} },
     { id: "PROJECT-18651050", title: "ナノ多孔質遷移金属の開発と3次元構造解析", type: "萌芽研究", years: [2006, 2007], paid: {"2006": 2000, "2007": 1500} },
     { id: "PROJECT-16206064", title: "ボロンカーバイドの特異的機械物性-衝撃破壊-の微視的研究", type: "基盤研究(A)", years: [2004, 2005], paid: {"2004": 40560, "2005": 10790} }
+  ] },
+  "20378342": { en: "Yoshiki Okita", ja: "大北 喜基", place: "三重大学", post: "医学系研究科 准教授", year: 2026, joined: 16, read: "2027-01-02", grants: [
+    { id: "PROJECT-23K08191", title: "癌合併クローン病の早期診断を可能とする体液を用いたバイオマーカーの開発", type: "基盤研究(C)", years: [2023, 2025], paid: {"2023": 1690, "2024": 1820, "2025": 1040} },
+    { id: "PROJECT-15K10135", title: "エピゲノムから考案したクローン病癌化ハイリスク症例の診断方法の確立", type: "基盤研究(C)", years: [2015, 2016], ended: 2016, paid: {"2015": 1300, "2016": 1430} },
+    { id: "PROJECT-25861181", title: "回腸粘膜上皮細胞の遺伝子発現情報を用いた潰瘍性大腸炎術後回腸嚢炎予測法の開発", type: "若手研究(B)", years: [2013, 2014], paid: {"2013": 2340, "2014": 1430} }
   ] },
   "20407951": { en: "Hiroshi Kobayashi", ja: "小林 寛", place: "東京大学", post: "東京大学病院 講師", year: 2026, joined: 14, grants: [
     { id: "PROJECT-24K10375", title: "空間的トランスクリプトミクスによる粘液線維肉腫の浸潤メカニズムの解明", type: "基盤研究(C)", years: [2024, 2026], paid: {"2024": 1690, "2025": 2340, "2026": 520} },
@@ -1028,6 +1073,7 @@ export const researchers = {
     { id: "PROJECT-16659400", title: "生理的骨形成に関与するBMPの同定とその臨床応用に関する研究", type: "萌芽研究", years: [2004, 2005], paid: {"2004": 1500, "2005": 1400} },
     { id: "PROJECT-15390452", title: "胚性幹(ES)細胞からの骨・軟骨分化誘導に関する戦略的研究", type: "基盤研究(B)", years: [2003, 2005], paid: {"2003": 7700, "2004": 3500, "2005": 3500} }
   ] },
+  "30418743": { en: "Kenji Kawada", ja: "河田 健司", place: "藤田医科大学", post: "医学部 教授", year: 2026, joined: 5, read: "2027-01-02", grants: [] },
   "30456107": { en: "Taku Saito", ja: "齋藤 琢", place: "東京大学", post: "東京大学病院 病院診療医(出向)", year: 2026, joined: 49, grants: [
     { id: "PROJECT-26K02519", title: "力学環境に応じた滑膜・軟骨連関から紐解く関節の恒常性維持機構", type: "基盤研究(B)", years: [2026, 2028], paid: {"2026": 5460, "2027": 7280, "2028": 5460} },
     { id: "PROJECT-26K23555", title: "オルガネラ機能に着目した、変形性関節症治療に特化した間葉系幹細胞製剤の開発", type: "挑戦的研究(萌芽)", years: [2026, 2027], paid: {"2026": 3900, "2027": 2600} },
@@ -1157,6 +1203,19 @@ export const researchers = {
     { id: "PROJECT-03252213", title: "造血幹細胞に発現されている細胞表面機能分子の分子生物学的解析", type: "重点領域研究", years: [1991, 1991], paid: {"1991": 2100} },
     { id: "PROJECT-02256213", title: "造血幹細胞に発現されている細胞表面機能分子の分子生物学的解析", type: "重点領域研究", years: [1990, 1990], paid: {"1990": 2300} },
     { id: "PROJECT-62570218", title: "Lyt-2ならびにLyt-3遺伝子の構造解析と機能発現", type: "一般研究(C)", years: [1987, 1988], paid: {"1987": 1600, "1988": 500} }
+  ] },
+  "40225727": { en: "Hideyuki Saito", ja: "齋藤 秀之", place: "熊本大学", post: "病院 教授", year: 2024, joined: 20, read: "2027-01-02", grants: [
+    { id: "PROJECT-23K24047", title: "心腎連関におけるインドキシル硫酸及び産生責任酵素Sult1a1の毒性学的役割究明", type: "基盤研究(B)", years: [2022, 2024], paid: {"2022": 5460, "2023": 5200, "2024": 3900} },
+    { id: "PROJECT-17H04104", title: "腎障害形成・進展における硫酸抱合型尿毒素の役割究明を機軸とする尿毒症抑制薬の探索", type: "基盤研究(B)", years: [2017, 2020], paid: {"2017": 4680, "2018": 4550, "2019": 4290, "2020": 4030} },
+    { id: "PROJECT-25293040", title: "硫酸抱合型尿毒症物質の肝合成阻害を機軸とする腎保護・尿毒症治療薬のシーズ創出", type: "基盤研究(B)", years: [2013, 2016], paid: {"2013": 4810, "2014": 4940, "2015": 4680, "2016": 4290} },
+    { id: "PROJECT-25670080", title: "尿毒症物質産生阻害薬探索のためのヒト人工多能性幹（iPS）細胞由来肝細胞の構築", type: "挑戦的萌芽研究", years: [2013, 2015], paid: {"2013": 1560, "2014": 1170, "2015": 1170} },
+    { id: "PROJECT-21390048", title: "尿毒症物質の代謝・産生阻害を基軸とする腎障害進展阻止薬の新規創薬ストラテジー", type: "基盤研究(B)", years: [2009, 2011], paid: {"2009": 6630, "2010": 5720, "2011": 5720} },
+    { id: "PROJECT-17390158", title: "腎特異的なストレス応答機構と異物解毒システムの機能連関解析に基づく腎障害防御戦略", type: "基盤研究(B)", years: [2005, 2008], paid: {"2005": 4700, "2006": 3600, "2007": 4680, "2008": 3770} },
+    { id: "PROJECT-14370781", title: "腎機能低下に伴う薬物トランスポータ群の遺伝子発現変動と薬剤性腎障害との相関解析", type: "基盤研究(B)", years: [2002, 2004], paid: {"2002": 5000, "2003": 3400, "2004": 3300} },
+    { id: "PROJECT-12672152", title: "腎不全に伴う異物排泄トランスポータの発現変動と薬物排泄機能低下との分子的相関解析", type: "基盤研究(C)", years: [2000, 2001], paid: {"2000": 2900, "2001": 1100} },
+    { id: "PROJECT-09772024", title: "ペプチドトランスポータ遺伝子導入安定発現系の確立に基づく薬物認識機構の分子的解明", type: "奨励研究(A)", years: [1997, 1998], paid: {"1997": 1400} },
+    { id: "PROJECT-08772087", title: "プロトン駆動型ペプチド輸送体の臓器分布特性と基算認識機構に関する分子生物学的解析", type: "奨励研究(A)", years: [1996, 1996], paid: {"1996": 1000} },
+    { id: "PROJECT-07772163", title: "PCR法及び外来遺伝子発現系による薬物トランスポータ群の構造・機能解析", type: "奨励研究(A)", years: [1995, 1995], paid: {"1995": 1000} }
   ] },
   "40226262": { en: "Ritsuko Shimizu", ja: "清水 律子", place: "東北大学", post: "医学系研究科 教授", year: 2026, joined: 9, grants: [
     { id: "PROJECT-19H03555", title: "ドライバー変異と協調して白血病発症を修飾する遺伝的素因の探索", type: "基盤研究(B)", years: [2019, 2022], paid: {"2019": 2730, "2020": 5590, "2021": 4290, "2022": 4290} },
@@ -1492,6 +1551,12 @@ export const researchers = {
     { id: "PROJECT-21592187", title: "機能性核酸ネットワーク解明に基づく頭頸部扁平上皮癌発現制御機構の解明", type: "基盤研究(C)", years: [2009, 2011], paid: {"2009": 2340, "2010": 1690, "2011": 650} },
     { id: "PROJECT-17591459", title: "ゲノム科学に基づく肺癌特異的な新規ペプチドを用いた癌免疫療法の確立", type: "基盤研究(C)", years: [2005, 2006], paid: {"2005": 2200, "2006": 1300} }
   ] },
+  "50362257": { en: "Kazuyoshi Imaizumi", ja: "今泉 和良", place: "藤田医科大学", post: "医学部 教授", year: 2026, joined: 14, read: "2027-01-02", grants: [
+    { id: "PROJECT-21K08216", title: "深層学習を用いたプローブ型顕微内視鏡画像解析による新たな間質性肺炎診断", type: "基盤研究(C)", years: [2021, 2023], paid: {"2021": 1950, "2022": 2080, "2023": 130} },
+    { id: "PROJECT-15K09198", title: "Optical biopsyを利用した間質性肺炎の非侵襲的病理診断法の確立", type: "基盤研究(C)", years: [2015, 2017], paid: {"2015": 2600, "2016": 1040, "2017": 1170} },
+    { id: "PROJECT-22590857", title: "リンパ管新生関連遺伝子発現に基づく肺癌リンパ節転移の機序解析と診断、治療法の開発", type: "基盤研究(C)", years: [2010, 2012], paid: {"2010": 2600, "2011": 910, "2012": 910} },
+    { id: "PROJECT-18590845", title: "アマメシバ抽出物を用いた閉塞性細気管支炎発症機序の解明", type: "基盤研究(C)", years: [2006, 2007], paid: {"2006": 1400, "2007": 2730} }
+  ] },
   "50372834": { en: "Yoshimitsu Hamano", ja: "濱野 吉十", place: "福井県立大学", post: "生物資源学部 教授", year: 2026, joined: 6, grants: [
     { id: "PROJECT-25K01939", title: "微生物細胞内へのタンパク質・酵素・抗体の直接導入法の開発", type: "基盤研究(B)", years: [2025, 2027], paid: {"2025": 6630, "2026": 6110, "2027": 6110} },
     { id: "PROJECT-24K21254", title: "生物活性中高分子の革新的細胞内送達技術による細胞生理機能の制御", type: "挑戦的研究(開拓)", years: [2024, 2026], paid: {"2024": 10660, "2025": 8060, "2026": 7280} },
@@ -1817,6 +1882,14 @@ export const researchers = {
     { id: "PROJECT-22700458", title: "ヒト免疫系を有するヒト抗体産生マウスの開発", type: "若手研究(B)", years: [2010, 2012], paid: {"2010": 2340, "2011": 780, "2012": 910} },
     { id: "PROJECT-19700373", title: "ヒト型IgG抗体を産生する新規ヒト化NOGマウスの開発", type: "若手研究(B)", years: [2007, 2009], paid: {"2007": 1800, "2008": 650, "2009": 650} }
   ] },
+  "60432259": { en: "Yoshinari Yasuda", ja: "安田 宜成", place: "岐阜大学", post: "大学院医学系研究科 特任教授", year: 2026, joined: 14, read: "2027-01-02", grants: [
+    { id: "PROJECT-20H03575", title: "メタボローム解析を活用した腎血漿流量とより正確な糸球体濾過量推算式の開発", type: "基盤研究(B)", years: [2020, 2022], paid: {"2020": 9750, "2021": 4290, "2022": 4030} },
+    { id: "PROJECT-18K19562", title: "敗血症患者の脾臓マクロファージをターゲットとした、新規核酸医薬開発", type: "挑戦的研究(萌芽)", years: [2018, 2019], paid: {"2018": 3770, "2019": 2470} },
+    { id: "PROJECT-15H05291", title: "腎領域の臨床研究を促進する新規腎アウトカム指標を決定する国際共同研究", type: "基盤研究(B)", years: [2015, 2017], paid: {"2015": 4550, "2016": 3900, "2017": 4160} },
+    { id: "PROJECT-24406029", title: "アジア腎生検レジストリーの創設と最適な腎疾患治療を目指すアジア腎疾患コホート研究", type: "基盤研究(B)", years: [2012, 2014], paid: {"2012": 9100, "2013": 4940, "2014": 3640} },
+    { id: "PROJECT-20790592", title: "DM腎症の網羅的遺伝子発現解析:NF-κB、IRBに対する治療法開発", type: "若手研究(B)", years: [2008, 2009], paid: {"2008": 2340, "2009": 1820} },
+    { id: "PROJECT-18890082", title: "糖尿病性腎症に対する新規創薬ターゲットの同定:網羅的pathway・転写機構解析", type: "若手研究(スタートアップ)", years: [2006, 2007], paid: {"2006": 1380, "2007": 1380} }
+  ] },
   "60445294": { en: "Kaori Hayashi", ja: "林 香", place: "慶應義塾大学", post: "医学部 教授", year: 2026, joined: 5, grants: [
     { id: "PROJECT-22K19511", title: "尿中細胞の深層学習・画像解析による腎疾患早期診断方法の開発", type: "挑戦的研究(萌芽)", years: [2022, 2024], paid: {"2022": 2600, "2023": 1950, "2024": 1950} },
     { id: "PROJECT-23K24351", title: "血球細胞DNAメチル化をターゲットとした慢性腎臓病新規治療戦略の開発", type: "基盤研究(B)", years: [2022, 2024], paid: {"2022": 6500, "2023": 5850, "2024": 5070} },
@@ -1852,6 +1925,11 @@ export const researchers = {
     { id: "PROJECT-25670237", title: "大腸ILC2細胞の機能的特徴の解明", type: "挑戦的萌芽研究", years: [2013, 2014], paid: {"2013": 1950, "2014": 1950} },
     { id: "PROJECT-23790524", title: "腸内細菌制御による炎症性腸疾患治療への応用", type: "若手研究(B)", years: [2011, 2012], paid: {"2011": 2210, "2012": 2080} },
     { id: "PROJECT-21890127", title: "腸管でのTh17細胞の誘導、活性制御法の開発", type: "研究活動スタート支援", years: [2009, 2010], paid: {"2009": 1391, "2010": 1261} }
+  ] },
+  "60548139": { en: "Kazuhiro Mizukami", ja: "水上 一弘", place: "大分大学", post: "医学部 教授", year: 2026, joined: 2, read: "2027-01-02", grants: [
+    { id: "PROJECT-24K11134", title: "慢性膵炎に起因する小腸細菌異常増殖症の特徴とその対応に関する検討", type: "基盤研究(C)", years: [2024, 2026], paid: {"2024": 1300, "2025": 1820, "2026": 1300} },
+    { id: "PROJECT-18K08009", title: "劇症型アニサキス症における発症要因・メカニズムの解明とリスク管理の構築", type: "基盤研究(C)", years: [2018, 2020], paid: {"2018": 1820, "2019": 1430, "2020": 1040} },
+    { id: "PROJECT-15K08953", title: "劇症型アニサキス症の病態形成機構の解明と原因分子の同定", type: "基盤研究(C)", years: [2015, 2017], paid: {"2015": 2080, "2016": 1560, "2017": 1170} }
   ] },
   "60549913": { en: "Yuki Kambe", ja: "神戸 悠輝", place: "鹿児島大学", post: "医歯学域医学系 講師", year: 2026, joined: 8, grants: [
     { id: "PROJECT-26K23772", title: "ANLSのミクロスケール仮説：スパイン選択的乳酸シグナルの実証", type: "挑戦的研究(萌芽)", years: [2026, 2028], paid: {"2026": 1950, "2027": 1950, "2028": 2600} },
@@ -1903,6 +1981,10 @@ export const researchers = {
     { id: "PROJECT-24K12324", title: "血液凝固異常時の炎症に起因する関節症発症メカニズムの解明", type: "基盤研究(C)", years: [2024, 2026], paid: {"2024": 1560, "2025": 1820, "2026": 1170} },
     { id: "PROJECT-19K09568", title: "酸素濃度勾配と2つのHIFによる関節軟骨の恒常性維持のメカニズム", type: "基盤研究(C)", years: [2019, 2021], paid: {"2019": 1300, "2020": 1690, "2021": 1300} }
   ] },
+  "60835700": { en: "Sotaro Ozaka", ja: "小坂 聡太郎", place: "大分大学", post: "医学部 助教", year: 2026, joined: 3, read: "2027-01-02", grants: [
+    { id: "PROJECT-23K16304", title: "炎症性腸疾患におけるSLPIの新規バイオマーカーとしての可能性と有用性の検討", type: "若手研究", years: [2023, 2025], paid: {"2023": 1560, "2024": 1430, "2025": 1560} },
+    { id: "PROJECT-20K16028", title: "抗菌ペプチドSLPIの腸管における機能解析と大建中湯の腸炎保護作用の解明", type: "若手研究", years: [2020, 2022], paid: {"2020": 1430, "2021": 1300, "2022": 1430} }
+  ] },
   "60867274": { en: "Kohei Koizumi", ja: "小泉 浩平", place: "埼玉県立大学", post: "保健医療福祉学部 助教", year: 2026, joined: 2, grants: [
     { id: "PROJECT-23K16648", title: "美容師の手指障害を予防する動力支援装置付き鋏の開発", type: "若手研究", years: [2023, 2025], paid: {"2023": 3640, "2024": 650, "2025": 260} },
     { id: "PROJECT-20K19456", title: "がん患者の前向きな生活適応へレジリエンスを高める心理支援と運動介入方略の開発", type: "若手研究", years: [2020, 2024], paid: {"2020": 1430, "2021": 1430, "2022": 390} }
@@ -1924,6 +2006,27 @@ export const researchers = {
     { id: "PROJECT-11771497", title: "消化管機能改善薬による副作用発現の危険因子の定量的評価に基づく適正使用法の構築", type: "奨励研究(A)", years: [1999, 2000], paid: {"1999": 1400, "2000": 700} },
     { id: "PROJECT-09772051", title: "生体調節系のアニマルスケールアップに基づく酵素阻害薬の生理学的薬効動態解析", type: "奨励研究(A)", years: [1997, 1998], paid: {"1997": 1100, "1998": 800} },
     { id: "PROJECT-06772185", title: "ヒスタミンH_2遮断薬による中枢性副作用発現機構とその危険因子の薬物動態論的解明", type: "奨励研究(A)", years: [1994, 1994], paid: {"1994": 1000} }
+  ] },
+  "70190410": { en: "Seiichi Matsuo", ja: "松尾 清一", place: "名古屋大学", post: "医学系研究科 教授", year: 2016, joined: 20, read: "2027-01-02", grants: [
+    { id: "PROJECT-26305029", title: "慢性腎臓病患者におけるテロメア消耗と環境因子の国際比較", type: "基盤研究(B)", years: [2014, 2014], ended: 2014, paid: {"2014": 9750} },
+    { id: "PROJECT-25293195", title: "ミッドカインによる内皮細胞由来の血管作動因子を介した血圧調整のメカニズムの解明", type: "基盤研究(B)", years: [2013, 2014], ended: 2014, paid: {"2013": 13780, "2014": 3510} },
+    { id: "PROJECT-25670408", title: "抗体結合型バイオナノカプセルを応用した炎症白血球特異的新規腎障害治療法の開発", type: "挑戦的萌芽研究", years: [2013, 2014], paid: {"2013": 2600, "2014": 1170} },
+    { id: "PROJECT-23406027", title: "慢性腎不全の生命予後を規定する遺伝子情報の国際比較調査研究", type: "基盤研究(B)", years: [2011, 2013], paid: {"2011": 7410, "2012": 6240, "2013": 5200} },
+    { id: "PROJECT-23659443", title: "新規脂肪由来間葉系幹細胞における免疫制御分子機構の解明", type: "挑戦的萌芽研究", years: [2011, 2012], paid: {"2011": 2600, "2012": 1170} },
+    { id: "PROJECT-21390263", title: "メタボローム解析による新規AKIバイオマーカーの網羅的探索と検査薬の開発", type: "基盤研究(B)", years: [2009, 2011], paid: {"2009": 12220, "2010": 3380, "2011": 2860} },
+    { id: "PROJECT-20406022", title: "アジア系人種における慢性腎臓病疫学調査: Cr標準化と慢性腎臓病有病率の解析", type: "基盤研究(B)", years: [2008, 2010], paid: {"2008": 6630, "2009": 4940, "2010": 5330} },
+    { id: "PROJECT-18390247", title: "尿細管間質障害の新たなバイオマーカー及び治療標的としてのミッドカインの基礎的研究", type: "基盤研究(B)", years: [2006, 2007], paid: {"2006": 10400, "2007": 6110} },
+    { id: "PROJECT-18406032", title: "アジア系人種における腎機能評価のための国際学術調査研究", type: "基盤研究(B)", years: [2006, 2007], paid: {"2006": 6400, "2007": 6370} },
+    { id: "PROJECT-16659221", title: "腎臓の発生と再生における新規遺伝子GZF1の役割に関する研究", type: "萌芽研究", years: [2004, 2005], paid: {"2004": 2200, "2005": 900} },
+    { id: "PROJECT-15390269", title: "近位尿細管細胞を標的とした新規治療法開発のための基礎研究", type: "基盤研究(B)", years: [2003, 2004], paid: {"2003": 11700, "2004": 3200} },
+    { id: "PROJECT-13557085", title: "アナフィラトキシンの制御による腎障害の治療法の開発", type: "基盤研究(B)", years: [2001, 2002], paid: {"2001": 6800, "2002": 2100} },
+    { id: "PROJECT-13671110", title: "腎間質障害における近位尿細管細胞の役割に関する研究", type: "基盤研究(C)", years: [2001, 2002], paid: {"2001": 2300, "2002": 1000} },
+    { id: "PROJECT-11671033", title: "腎障害におけるアナフィラトキシン、C3a,C5aの役割の解明", type: "基盤研究(C)", years: [1999, 2000], paid: {"1999": 2500, "2000": 1100} },
+    { id: "PROJECT-09671160", title: "蛋白尿による尿細管間質障害の機序の解明", type: "基盤研究(C)", years: [1997, 1998], paid: {"1997": 2700, "1998": 600} },
+    { id: "PROJECT-08671282", title: "進行性腎障害特に間質尿細管障害における補体系の役割に関する研究", type: "基盤研究(C)", years: [1996, 1996], paid: {"1996": 2100} },
+    { id: "PROJECT-06671136", title: "糸球体障害の発症・進展における膜補体制御因子の役割に関する研究", type: "一般研究(C)", years: [1994, 1995], paid: {"1994": 1600, "1995": 800} },
+    { id: "PROJECT-63044065", title: "糸球体腎炎の発症機序に関する免疫病理学的研究", type: "国際学術研究", years: [1988, 1989], paid: {"1988": 2000, "1989": 2000} },
+    { id: "PROJECT-63480189", title: "免疫複合体型糸球体腎炎の成立機序に関する免疫病理学的研究", type: "一般研究(B)", years: [1988, 1989], paid: {"1988": 3100, "1989": 2500} }
   ] },
   "70204253": { en: "Masato Ono", ja: "小野 正人", place: "玉川大学", post: "農学部 教授", year: 2026, joined: 6, grants: [
     { id: "PROJECT-17380038", title: "社会性ハチ類の行動を統御する情報化学物質群の解明とその応用に関する研究", type: "基盤研究(B)", years: [2005, 2008], paid: {"2005": 7200, "2006": 1300, "2007": 1300, "2008": 1300} },
@@ -2119,8 +2222,17 @@ export const researchers = {
     { id: "PROJECT-25440041", title: "概日時計の基本特性「入力・発振・出力」を分子レベルで解き明かす", type: "基盤研究(C)", years: [2013, 2015], paid: {"2013": 2080, "2014": 1560, "2015": 1560} },
     { id: "PROJECT-22770122", title: "時計タンパク質の多彩なリン酸化リズムに支えられた概日時計の振動原理に迫る", type: "若手研究(B)", years: [2010, 2012], paid: {"2010": 1560, "2011": 1300, "2012": 1300} }
   ] },
+  "70612745": { en: "Tomoya Shimokata", ja: "下方 智也", place: "名古屋大学", post: "医学部附属病院 病院講師", year: 2026, joined: 4, read: "2027-01-02", grants: [
+    { id: "PROJECT-22K07415", title: "高齢がん患者における免疫チェックポイント阻害薬のバイオマーカー探索", type: "基盤研究(C)", years: [2022, 2025], paid: {"2022": 1300, "2023": 1170, "2024": 1560} },
+    { id: "PROJECT-15K08906", title: "がん悪液質におけるサルコペニア発症機序の解明", type: "基盤研究(C)", years: [2015, 2018], paid: {"2015": 2210, "2016": 1300, "2017": 1300} }
+  ] },
   "70722495": { en: "Hiroyuki Ike", ja: "池 裕之", place: "横浜市立大学", post: "医学部 講師", year: 2026, joined: 1, grants: [
     { id: "PROJECT-21K16711", title: "人工股関節全置換術における3次元歩行・動作解析を用いた脊椎－骨盤アライメント評価", type: "若手研究", years: [2021, 2025], paid: {"2021": 1690, "2022": 260, "2023": 910, "2024": 650} }
+  ] },
+  "70771955": { en: "Yuka Hirashita", ja: "平下 有香", place: "大分大学", post: "医学部 講師", year: 2026, joined: 10, read: "2027-01-02", grants: [
+    { id: "PROJECT-25K11281", title: "分化/リプログラミングモデル構築による慢性胃炎機能回復と発癌予防標的の同定", type: "基盤研究(C)", years: [2025, 2027], paid: {"2025": 1170, "2026": 1820, "2027": 1560} },
+    { id: "PROJECT-22K16024", title: "タンパク質メチル化修飾に基づく除菌後胃癌発生危険因子の同定と発生メカニズムの解明", type: "若手研究", years: [2022, 2024], paid: {"2022": 1950, "2023": 1300, "2024": 1300} },
+    { id: "PROJECT-18K15283", title: "早期反応性マーカーを用いた胃癌RTK/KRAS標的治療における感受性予測法の確立", type: "若手研究", years: [2018, 2021], paid: {"2018": 1170, "2019": 1690, "2020": 1300} }
   ] },
   "70778274": { en: "Emi Ogasawara", ja: "小笠原 絵美", place: "久留米大学", post: "助教", year: 2026, joined: 4, grants: [
     { id: "PROJECT-24K09378", title: "哺乳動物でのミトコンドリアDNAヘテロプラスミーの変異率制御の分子基盤", type: "基盤研究(C)", years: [2024, 2026], paid: {"2024": 1560, "2025": 1430, "2026": 1690} },
@@ -2239,6 +2351,14 @@ export const researchers = {
     { id: "PROJECT-24500597", title: "過敏性腸症候群患者の生活習慣を改善させるリハビリテーションプログラムの開発", type: "基盤研究(C)", years: [2012, 2014], paid: {"2012": 2340, "2013": 1820, "2014": 1040} },
     { id: "PROJECT-20700440", title: "過敏性腸症候群に対する作業療法の神経心理学的効果検証", type: "若手研究(B)", years: [2008, 2010], paid: {"2008": 2210, "2009": 1560, "2010": 650} },
     { id: "PROJECT-17700461", title: "消化器心身症患者に対する作業療法の心理・神経学的効果の検討及び作業療法の確立", type: "若手研究(B)", years: [2005, 2007], paid: {"2005": 1500, "2006": 600, "2007": 600} }
+  ] },
+  "80321876": { en: "Satoshi Yamashita", ja: "山下 聡", place: "前橋工科大学", post: "工学部 教授", year: 2026, joined: 4, read: "2027-01-02", grants: [
+    { id: "PROJECT-19K07745", title: "ヒト正常組織での変異シグネチャー解析実現による個人別発がん要因特定", type: "基盤研究(C)", years: [2019, 2021], paid: {"2019": 1430, "2020": 1950, "2021": 1040} },
+    { id: "PROJECT-16K07155", title: "口腔粘膜における超低頻度の突然変異頻度解析による口腔・食道発がんの総合リスク評価", type: "基盤研究(C)", years: [2016, 2018], paid: {"2016": 1430, "2017": 2080, "2018": 1430} },
+    { id: "PROJECT-23501263", title: "テストステロン曝露による前立腺エピゲノムの攪乱とその分子機構の解明", type: "基盤研究(C)", years: [2011, 2013], paid: {"2011": 2470, "2012": 1430, "2013": 1430} },
+    { id: "PROJECT-20590323", title: "高頻度なDNAメチル化異常を示す腫瘍を発生するトランスジェニックラットの作成", type: "基盤研究(C)", years: [2008, 2010], paid: {"2008": 2600, "2009": 1040, "2010": 1170} },
+    { id: "PROJECT-15790211", title: "Scd2トランスジェニックラットの発がん感受性", type: "若手研究(B)", years: [2003, 2005], paid: {"2003": 1900, "2004": 800, "2005": 800} },
+    { id: "PROJECT-12780630", title: "大量・高速なマッピングシステムを目指した電極による遺伝子型決定法の開発", type: "奨励研究(A)", years: [2000, 2001], paid: {"2000": 1100, "2001": 1000} }
   ] },
   "80346254": { en: "Takehiko Ueyama", ja: "上山 健彦", place: "神戸大学", post: "バイオシグナル総合研究センター 教授", year: 2026, joined: 12, grants: [
     { id: "PROJECT-24K02214", title: "活性酸素産生酵素NOX3の発現制御機序解明による後天性及び片側性難聴の治療法開発", type: "基盤研究(B)", years: [2024, 2026], paid: {"2024": 6500, "2025": 5720, "2026": 6370} },
@@ -2404,6 +2524,9 @@ export const researchers = {
     { id: "PROJECT-24K11792", title: "小児Enteric neuropathyへの腸管神経幹細胞移植におけるレシピエント腸管との相互作用", type: "基盤研究(C)", years: [2024, 2026], paid: {"2024": 1430, "2025": 1430, "2026": 1820} },
     { id: "PROJECT-22K20655", title: "脱細胞化由来細胞外マトリックスが腸管神経幹細胞の分化・遊走に与える影響の解析", type: "研究活動スタート支援", years: [2022, 2023], paid: {"2022": 1430, "2023": 1430} }
   ] },
+  "80817693": { en: "Kazuhisa Okamoto", ja: "岡本 和久", place: "大分大学", post: "医学部 客員研究員", year: 2026, joined: 0, read: "2027-01-02", grants: [
+    { id: "PROJECT-24K10313", title: "とりはだ胃炎における臨床病理学的特徴とゲノム異常の解析", type: "基盤研究(C)", years: [2024, 2026], paid: {"2024": 1300, "2025": 1820, "2026": 780} }
+  ] },
   "80896093": { en: "Shota Yamaguchi", ja: "山口 翔大", place: "慶應義塾大学", post: "体育研究所 特任講師", year: 2026, joined: 3, grants: [
     { id: "PROJECT-22K17555", title: "尿中タイチンN末端フラグメントを使用した虚弱高齢者の早期予測マーカーの構築", type: "若手研究", years: [2022, 2025], paid: {"2022": 1430, "2023": 2080, "2024": 520, "2025": 520} }
   ] },
@@ -2486,6 +2609,7 @@ export const researchers = {
     { id: "PROJECT-24656028", title: "半導体単層材料の大量生産プロセスの確立", type: "挑戦的萌芽研究", years: [2012, 2013], paid: {"2012": 2730, "2013": 1430} },
     { id: "PROJECT-20710080", title: "球面収差補正電子顕微鏡による3次元位相構造観察手法の確立", type: "若手研究(B)", years: [2008, 2009], paid: {"2008": 3250, "2009": 910} }
   ] },
+  "90381037": { en: "Tadayoshi Okimoto", ja: "沖本 忠義", place: "大分大学", post: "医学部 准教授", year: 2022, joined: 5, read: "2027-01-02", grants: [] },
   "90392620": { en: "Yuta Sato", ja: "佐藤 雄太", place: "産業技術総合研究所", post: "材料・化学領域 研究グループ長", year: 2026, joined: 2, grants: [
     { id: "PROJECT-25K08442", title: "複合ナノ構造における界面の単原子イメージングと電子分光", type: "基盤研究(C)", years: [2025, 2027], paid: {"2025": 2990, "2026": 910, "2027": 780} },
     { id: "PROJECT-22K04886", title: "電子顕微鏡による低次元ヘテロ構造の原子レベル構造評価技術の開発", type: "基盤研究(C)", years: [2022, 2024], paid: {"2022": 1820, "2023": 1300, "2024": 1040} },
@@ -2598,10 +2722,12 @@ export const institutions = {
   "会津大学": "The University of Aizu",
   "信州大学": "Shinshu University",
   "兵庫県立大学": "University of Hyogo",
+  "前橋工科大学": "Maebashi Institute of Technology",
   "北海道大学": "Hokkaido University",
   "北陸先端科学技術大学院大学": "Japan Advanced Institute of Science and Technology",
   "千葉大学": "Chiba University",
   "名古屋大学": "Nagoya University",
+  "名古屋学芸大学": "Nagoya University of Arts and Sciences",
   "名古屋市立大学": "Nagoya City University",
   "名城大学": "Meijo University",
   "和歌山県立医科大学": "Wakayama Medical University",
@@ -2634,6 +2760,7 @@ export const institutions = {
   "新潟薬科大学": "Niigata University of Pharmacy and Medical and Life Sciences",
   "早稲田大学": "Waseda University",
   "明海大学": "Meikai University",
+  "星薬科大学": "Hoshi University",
   "昭和医科大学": "Showa Medical University",
   "有田胃腸病院": "Arita Gastrointestinal Hospital",
   "朝日大学": "Asahi University",
@@ -2663,6 +2790,7 @@ export const institutions = {
   "福岡大学": "Fukuoka University",
   "筑波大学": "University of Tsukuba",
   "群馬大学": "Gunma University",
+  "藤田医科大学": "Fujita Health University",
   "農業・食品産業技術総合研究機構": "National Agriculture and Food Research Organization",
   "近畿大学": "Kindai University",
   "量子科学技術研究開発機構": "National Institutes for Quantum Science and Technology",

@@ -523,7 +523,7 @@ const amountOf = ({ paid = {}, later = 0, total = 0 }) => Object.values(paid).re
 // A name without case, accents, spaces and hyphens, which differ between papers.
 const letters = name => name.normalize("NFKD").toLowerCase().replace(/\P{L}/gu, "");
 
-export function prepareAuthors({ authors = {}, pending = [], samePerson = {}, researchers = {}, places = {}, institutions = {}, grantTypes = {} }, papers) {
+export function prepareAuthors({ checked, authors = {}, samePerson = {}, researchers = {}, places = {}, institutions = {}, grantTypes = {} }, papers) {
   const byDoi = new Map(papers.map(paper => [paper.doi.toLowerCase(), paper]));
   const amount = (value, field) => {
     if (!Number.isInteger(value) || value < 1) throw new Error(`Invalid amount in ${field}`);
@@ -534,6 +534,8 @@ export function prepareAuthors({ authors = {}, pending = [], samePerson = {}, re
     for (const key of ["en", "ja"]) text(person[key], `${field}.${key}`);
     label(person.place, institutions, field + ".place");
     if (person.page !== undefined && !Number.isInteger(person.page)) throw new Error(`Invalid page in ${field}`);
+    const read = person.read ?? checked;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(read)) throw new Error(`Invalid date in ${field}`);
     const ids = new Set();
     const grants = person.grants.map(grant => {
       const at = `${field}.grants[${grant.id}]`;
@@ -550,7 +552,7 @@ export function prepareAuthors({ authors = {}, pending = [], samePerson = {}, re
       return { ...grant, amount: amountOf(grant) };
     }).sort((a, b) => b.years[0] - a.years[0]);
     const known = grants.filter(grant => grant.amount);
-    return [number, { ...person, number, grants, known, total: sum(known), papers: [] }];
+    return [number, { ...person, read, number, grants, known, total: sum(known), papers: [] }];
   }));
   const lists = new Map(Object.entries(authors).map(([doi, names]) => {
     const paper = byDoi.get(doi.toLowerCase());
@@ -567,11 +569,6 @@ export function prepareAuthors({ authors = {}, pending = [], samePerson = {}, re
     })];
   }));
   for (const { number, papers } of byNumber.values()) if (!papers.length) throw new Error(`Researcher ${number} wrote none of the papers`);
-  const unread = new Set(pending.map(doi => {
-    const paper = byDoi.get(doi.toLowerCase());
-    if (!paper || !lists.has(paper)) throw new Error(`No authors for the pending paper ${doi}`);
-    return paper;
-  }));
   const named = new Map(Object.entries(places).map(([doi, names]) => {
     const paper = byDoi.get(doi.toLowerCase());
     if (!paper) throw new Error(`No review for the institutions of ${doi}`);
@@ -588,7 +585,7 @@ export function prepareAuthors({ authors = {}, pending = [], samePerson = {}, re
     const { name, place } = checkedNames.get(key) ?? {};
     return place ? [{ en: name, place, papers: entries.map(({ paper }) => paper) }] : entries.map(({ name, paper }) => ({ en: name, papers: [paper] }));
   });
-  return { lists, unread, placesOf: paper => named.get(paper) ?? [], researchers: [...byNumber.values()], everyone: [...byNumber.values(), ...others], institutions, grantTypes };
+  return { lists, placesOf: paper => named.get(paper) ?? [], researchers: [...byNumber.values()], everyone: [...byNumber.values(), ...others], institutions, grantTypes };
 }
 
 // research-er.jp asks automated readers to stay away, so its page numbers are known for a few people only.
@@ -609,6 +606,8 @@ const byPlace = ["place", "By institution", "所属ごと"];
 // A shorter list needs no filters.
 const listed = 5;
 
+// The days on which the amounts of these people were read in KAKEN.
+const readOn = (people, word) => [...new Set(people.map(person => person.read))].sort().join(word);
 const projectCount = n => both(`${n} ${n === 1 ? "project" : "projects"}`, `${n}課題`);
 const share = (part, whole) => `<i class="project" style="width:${Number((100 * part / whole).toFixed(1))}%"></i>`;
 // One person alone has nothing to compare with, so no bar.
@@ -616,7 +615,7 @@ const personAmount = ({ total, known }, largest) => total
   ? `<b>${yenBoth(total)}</b> <small>${projectCount(known.length)}</small>${largest ? share(total, largest) : ""}`
   : `<small>${both("None led", "代表課題なし")}</small>`;
 
-function authorSection(paper, { lists, unread, institutions, read }) {
+function authorSection(paper, { lists, institutions }) {
   const names = lists.get(paper);
   const known = names.map(({ name, person }, i) => ({ name, person, place: i + 1 })).filter(({ person }) => person);
   const others = names.filter(({ person }) => !person).map(({ name }) => escape(name));
@@ -639,9 +638,8 @@ function authorSection(paper, { lists, unread, institutions, read }) {
         </form>` : ""}
         ${known.length ? table(known.slice(0, first)) : ""}${rest.length ? `
         <details><summary>${both(`${rest.length} more authors`, `残り${rest.length}人を表示`)}</summary>${table(rest)}</details>` : ""}
-        ${others.length ? `<p class="others"><b>${unread.has(paper) ? both("KAKENHI not looked up yet:", "科研費の累計はまだ調べていません：") : known.length ? both("Not identified in KAKEN:", "KAKEN で特定していない著者：") : both("None identified in KAKEN:", "KAKEN で特定できた人はいません：")}</b> ${others.join(", ")}</p>` : ""}${statusesOf(paper).includes("Institutional finding") ? `
-        <p class="caption">${both("Being an author does not mean having been involved in what the institution found.", "著者であることは、機関が認定した行為への関与を意味しません。")}</p>` : ""}
-        ${known.length ? `<p class="caption">${both(`Amounts are all the KAKENHI grants that each person has led, added up from KAKEN on ${read}. They are not the funding of this paper. The institution is the latest one in KAKEN.`, `金額は、その人が研究代表者として獲得した科研費の累計です（KAKEN をもとに集計、${read} 時点）。この論文の研究費ではありません。所属は KAKEN にある最新のものです。`)} <a href="../../authors/">${both("All authors ↗", "著者の一覧 ↗")}</a></p>` : ""}
+        ${others.length ? `<p class="others"><b>${known.length ? both("Not identified in KAKEN:", "KAKEN で特定していない著者：") : both("None identified in KAKEN:", "KAKEN で特定できた人はいません：")}</b> ${others.join(", ")}</p>` : ""}
+        ${known.length ? `<p class="caption">${both(`Amounts are all the KAKENHI grants that each person has led, added up from KAKEN on ${readOn(known.map(({ person }) => person), " or ")}. They are not the funding of this paper. The institution is the latest one in KAKEN.`, `金額は、その人が研究代表者として獲得した科研費の累計です（KAKEN をもとに集計、${readOn(known.map(({ person }) => person), " か ")} 時点）。この論文の研究費ではありません。所属は KAKEN にある最新のものです。`)} <a href="../../authors/">${both("All authors ↗", "著者の一覧 ↗")}</a></p>` : ""}
       </section>`;
 }
 
@@ -682,8 +680,8 @@ const kakenName = [`<a href="https://kaken.nii.ac.jp/">KAKEN, the Database of Gr
 const creditKaken = both(`Source: ${kakenName[0]}, processed for this site.`,
   `出典：${kakenName[1]}を加工して作成。`);
 
-function authorPage(person, { institutions, grantTypes, lists, read }, grantOf) {
-  const { number, en, ja, place, post, year, joined, grants, known, total, papers } = person;
+function authorPage(person, { institutions, grantTypes, lists }, grantOf) {
+  const { number, en, ja, place, post, year, joined, read, grants, known, total, papers } = person;
   const largest = Math.max(...known.map(grant => grant.amount));
   const now = fiscalYear(read);
   const span = known.length && [Math.min(...known.map(grant => grant.years[0])), Math.max(...known.map(grant => grant.years[1]))];
@@ -768,7 +766,7 @@ function ranking(everyone, institutions, papers) {
       </section>`;
 }
 
-function authorIndex({ researchers, everyone, institutions, lists, unread, read }) {
+function authorIndex({ researchers, everyone, institutions, lists }) {
   const people = [...researchers].sort((a, b) => b.total - a.total || a.en.localeCompare(b.en, "en"));
   const largest = Math.max(...people.map(person => person.total));
   const all = [...lists.values()].flat().length;
@@ -794,9 +792,9 @@ function authorIndex({ researchers, everyone, institutions, lists, unread, read 
       </table>
       ${listEmpty("Nobody matches these filters.", "条件に合う著者はいません。")}` : ""}
       <h2>${both("How this list was made", "この一覧の作り方")}</h2>
-      <p class="caption">${both(`The papers have ${all} author entries. This list has the ${people.length} people who could be identified in KAKEN, by the grants that a paper names, by co-investigators, or by name and institution. A mix-up with someone of the same name is still possible. The others are named on each paper’s page only.${unread.size ? ` Most of them are outside Japan or wrote one of the ${unread.size} papers whose authors have not been looked up in KAKEN yet.` : " Most of them are outside Japan."}`, `論文の著者は延べ${all}人です。このうち KAKEN で特定できた${people.length}人を載せています。論文にある課題番号、共同研究者、氏名と所属から判断しました。同姓同名の別人である可能性は残ります。そのほかの著者は、各論文のページに名前だけを載せています。${unread.size ? `多くは、海外の人か、KAKEN での照合がまだの${unread.size}本の著者です。` : "多くは海外の人です。"}`)}</p>
+      <p class="caption">${both(`The papers have ${all} author entries. This list has the ${people.length} people who could be identified in KAKEN, by the grants that a paper names, by co-investigators, or by name and institution. A mix-up with someone of the same name is still possible. The others are named on each paper’s page only. Most of them are outside Japan.`, `論文の著者は延べ${all}人です。このうち KAKEN で特定できた${people.length}人を載せています。論文にある課題番号、共同研究者、氏名と所属から判断しました。同姓同名の別人である可能性は残ります。そのほかの著者は、各論文のページに名前だけを載せています。多くは海外の人です。`)}</p>
       <p class="caption">${both("The ranking covers all authors. People who share a name were told apart by KAKEN number, institution and co-authors.", "記載数ランキングは、すべての著者を対象にしています。名前が同じ人は、KAKEN の研究者番号、所属、共著者で見分けました。")}</p>
-      <p class="caption">${both(`Amounts were read in KAKEN on ${read}. They add up the projects each person led, for whole projects, with direct and indirect costs and what is planned for later years. AMED, JST and other funds are not included. The institution is the latest one in KAKEN, which can differ from the one on the paper.`, `金額は KAKEN で調べました（${read} 時点）。研究代表者を務めた課題の、直接経費と間接経費を合わせた課題全体の額で、今後の予定額も含みます。AMED や JST などの資金は含みません。所属は KAKEN にある最新のもので、論文に書かれた所属とは異なることがあります。`)}</p>
+      <p class="caption">${both(`Amounts were read in KAKEN on ${readOn(people, " or ")}. They add up the projects each person led, for whole projects, with direct and indirect costs and what is planned for later years. AMED, JST and other funds are not included. The institution is the latest one in KAKEN, which can differ from the one on the paper.`, `金額は KAKEN で調べました（${readOn(people, " か ")} 時点）。研究代表者を務めた課題の、直接経費と間接経費を合わせた課題全体の額で、今後の予定額も含みます。AMED や JST などの資金は含みません。所属は KAKEN にある最新のもので、論文に書かれた所属とは異なることがあります。`)}</p>
       <p class="caption">${both("The links to research-er.jp open that site’s page for the person, or a web search of the site for their name and institution.", "日本の研究.com へのリンクは、本人のページか、氏名と所属でそのサイトの中を探す検索結果を開きます。")}</p>
       <p class="caption">${creditKaken}</p>
     `, people.length ? "list.js" : "");
@@ -814,7 +812,7 @@ export function checkFigures(input, papers) {
   }
 }
 
-export async function buildSite(input, output, { funding = [], figures = {}, people: named = {}, dates = { findings: audited, outside: outsideRead, funding: fundingRead, authors: people.checked } } = {}) {
+export async function buildSite(input, output, { funding = [], figures = {}, people: named = {}, dates = { findings: audited, outside: outsideRead, funding: fundingRead } } = {}) {
   const papers = prepareReviews(input);
   checkFigures(figures, papers);
   const folder = join(output, "papers");
@@ -831,7 +829,7 @@ export async function buildSite(input, output, { funding = [], figures = {}, peo
   const grants = prepareFunding(funding, papers);
   const grantOf = new Map(grants.map(row => [row.paper, row]));
   const budgets = grants.map(row => sum(grantItems(row))).filter(Boolean);
-  const authors = { ...prepareAuthors(named, papers), read: dates.authors };
+  const authors = prepareAuthors(named, papers);
   const home = (await readFile(join(root, "index.html"), "utf8"))
     .replace('id="paper-count">0', 'id="paper-count">' + papers.length.toLocaleString("en-US"))
     .replace('id="finding-count">0', 'id="finding-count">' + findings.toLocaleString("en-US"))

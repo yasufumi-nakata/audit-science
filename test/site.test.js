@@ -668,23 +668,27 @@ test("the total counts what each year brought, and says what it leaves out", asy
   assert.match(await readFile(join(dir, "papers/10.0000-imported/index.html"), "utf8"), /Hanako &lt;Other&gt;/);
 });
 
-test("authors who have not been looked up in KAKEN are not called unidentified", async t => {
-  const authors = { [imported.doi]: ["Hanako Other"] };
-  const input = pending => ({ authors, pending, institutions: people.institutions, grantTypes: people.grantTypes, checked: "2026-12-30" });
-  const read = async (pending, name) => inLanguage(await readFile(join(await site(t, [imported], { people: input(pending) }), name), "utf8"), "ja");
-  const page = "papers/10.0000-imported/index.html";
-  assert.match(await read([imported.doi], page), /科研費の累計はまだ調べていません：<\/b> Hanako Other/);
-  assert.match(await read([], page), /KAKEN で特定できた人はいません：<\/b> Hanako Other/);
-  // The list of authors says how many papers that concerns.
-  const list = { ...input([imported.doi]), authors: { [imported.doi]: ["Hanako Other", ["Taro Test", "12345678"]] }, researchers: { 12345678: { en: "Taro Test", ja: "試験 太郎", place: "東京大学", year: 2026, joined: 0, grants: [] } } };
-  assert.match(inLanguage(await readFile(join(await site(t, [imported], { people: list }), "authors/index.html"), "utf8"), "ja"), /KAKEN での照合がまだの1本の著者/);
+test("every amount says on which day KAKEN was read", async t => {
+  const person = more => ({ en: "Taro Test", ja: "試験 太郎", place: "東京大学", year: 2026, joined: 0, grants: [], ...more });
+  const input = { checked: "2026-12-30", authors: { "10.0000/test.1": [["A B", "11111111"]], "10.0000/imported": ["Hanako Other", ["A B", "11111111"], ["C D", "22222222"]] },
+    researchers: { 11111111: person(), 22222222: person({ read: "2027-01-02" }) }, institutions: people.institutions, grantTypes: people.grantTypes };
+  const dir = await site(t, [paper, imported], { people: input });
+  for (const [name, ja, en] of [
+    ["papers/10.0000-test.1/index.html", "KAKEN をもとに集計、2026-12-30 時点", "added up from KAKEN on 2026-12-30\\."],
+    ["papers/10.0000-imported/index.html", "KAKEN をもとに集計、2026-12-30 か 2027-01-02 時点", "added up from KAKEN on 2026-12-30 or 2027-01-02\\."],
+    ["authors/index.html", "金額は KAKEN で調べました（2026-12-30 か 2027-01-02 時点）", "read in KAKEN on 2026-12-30 or 2027-01-02\\."]
+  ]) {
+    const html = await readFile(join(dir, name), "utf8");
+    assert.match(inLanguage(html, "ja"), new RegExp(ja));
+    assert.match(inLanguage(html, "en"), new RegExp(en));
+  }
 });
 
 test("fail the build on broken author data", () => {
   const papers = prepareReviews([paper, imported]);
   const grant = { id: "PROJECT-1", title: "課題", type: "基盤研究(B)", years: [2020, 2022], paid: { 2020: 100 } };
   const person = { en: "Taro Test", ja: "試験 太郎", place: "東京大学", year: 2026, joined: 0, grants: [grant] };
-  const names = { institutions: people.institutions, grantTypes: people.grantTypes };
+  const names = { checked: "2026-12-30", institutions: people.institutions, grantTypes: people.grantTypes };
   const good = { ...names, authors: { "10.0000/Imported": ["A B", ["Taro Test", "12345678"]] }, researchers: { 12345678: person }, places: { "10.0000/imported": ["東京大学"] } };
   const { lists, placesOf, researchers } = prepareAuthors(good, papers);
   assert.equal(researchers[0].total, 100);
@@ -698,7 +702,7 @@ test("fail the build on broken author data", () => {
     [{ ...good, authors: { "10.0000/imported": [["Taro Test", "87654321"]] } }, /Unknown researcher/],
     [{ ...good, authors: { "10.0000/imported": [["Taro Test", "12345678"], ["T. Test", "12345678"]] } }, /listed twice/],
     [{ ...good, authors: { "10.0000/imported": ["A B"] } }, /wrote none of the papers/],
-    [{ ...good, pending: ["10.0000/test.1"] }, /No authors for the pending paper/],
+    [withPerson({ read: "yesterday" }), /Invalid date/],
     [{ ...good, places: { "10.0000/imported": ["東京大学", "東京大学"] } }, /Duplicate institution/],
     [{ ...good, places: { "10.0000/imported": ["どこか大学"] } }, /Unknown label/],
     [{ ...good, researchers: { 123: person } }, /Invalid researcher number/],

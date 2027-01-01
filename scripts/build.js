@@ -5,7 +5,7 @@ import * as people from "../authors.js";
 import { audited, outsideRead, reviews } from "../reviews.js";
 import { figures } from "../figures.js";
 import { checked as fundingRead, funding } from "../funding.js";
-import { effectNames, figureKey, funderNames, isOpen, issueNames, noticeNames, sourceNames, sourceText, statusNames } from "../labels.js";
+import { effectNames, figureKey, funderNames, issueNames, noticeNames, sourceNames, sourceText, statusNames } from "../labels.js";
 import { within, yen } from "../money.js";
 import { drawFigure } from "./figure.js";
 import { both, escape } from "./html.js";
@@ -57,7 +57,7 @@ function prepareFinding(item, field) {
   finding.dated = day(item.dated, field + ".dated");
   finding.url = text(item.url, field + ".url");
   if (!/^https:\/\/\S+$/.test(finding.url)) throw new Error(`Invalid link in ${field}.url`);
-  if (item.by !== undefined) finding.by = [item.by].flat().map(name => text(name, field + ".by"));
+  if (item.by !== undefined) finding.by = text(item.by, field + ".by");
   return finding;
 }
 
@@ -108,7 +108,7 @@ export function prepareReviews(input) {
 
 const audit = "https://audit.science/";
 // Said on the lists. Who made a finding differs, and nothing here is this site's judgement of a person.
-const disclosure = ["The auditor differs by source. Most findings were made by AI, and some by universities that investigated a paper or by readers. AI wrote the summaries and drew the figures, and the editor has not checked every one.", "出典ごとに監査者が異なります。多くはAIによる指摘で、論文を調べた大学の認定や、読者の指摘もあります。要約と図はAIが作ったもので、編集者がすべてを確認したわけではありません。"];
+const disclosure = ["The auditor differs by source. AI made the findings, summaries and figures, and the editor has not checked every one.", "出典ごとに監査者が異なります。指摘も要約も図もAIによるもので、編集者がすべてを確認したわけではありません。"];
 
 function page(path, title, titleJa, description, content, script = "") {
   const home = path.split("/").length === 2 ? "../" : "../../";
@@ -149,7 +149,7 @@ function page(path, title, titleJa, description, content, script = "") {
     <footer>
       <a href="https://audit.science/">${both("A parody of Audit Science ↗", "Audit Science のパロディ ↗")}</a>
       <a href="https://github.com/yasufumi-nakata/audit-science">GitHub ↗</a>
-      <p class="note">${both("Not affiliated with Audit Science or any other source. Most findings, and all summaries and figures, were made by AI, and the editor has not checked them all. This site makes no allegation of misconduct.", "Audit Science やほかの出典とは提携していません。指摘の多くと、すべての要約と図はAIによるもので、編集者がすべてを確認したわけではありません。このサイトが不正を告発するものではありません。")}</p>
+      <p class="note">${both("Not affiliated with Audit Science or any other source. AI made the findings, summaries and figures, and the editor has not checked them all. This site makes no allegation of misconduct.", "Audit Science やほかの出典とは提携していません。指摘も要約も図もAIによるもので、編集者がすべてを確認したわけではありません。このサイトが不正を告発するものではありません。")}</p>
     </footer>
   </div>
 </body>
@@ -165,19 +165,18 @@ const plain = item => item.title_ja ? both(escape(item.title), escape(item.title
 const summary = item => item.summary_ja ? both(escape(item.summary), escape(item.summary_ja)) : escape(item.summary);
 const labels = (findings, key) => [...new Set(findings.map(finding => finding[key]).filter(Boolean))];
 
-// Who made the findings and how far they are confirmed, then what they are about, then what the journal published.
+// Who made the findings and how, then what they are about, then what the journal published.
 function tagList(findings, notices, extra = "") {
-  const list = (key, names, kind = () => "") => labels(findings, key).map(name => `<li${kind(name)}>${both(name, names[name])}</li>`);
+  const list = (key, names, kind = "") => labels(findings, key).map(name => `<li${kind}>${both(name, names[name])}</li>`);
   const tags = [
-    ...list("source", sourceNames, () => ' class="source"'),
-    ...list("status", statusNames, name => ` class="${isOpen(name) ? "open" : "confirmed"}"`),
+    ...list("source", sourceNames, ' class="source"'), ...list("status", statusNames, ' class="open"'),
     ...list("issue", issueNames), ...list("effect", effectNames),
     ...notices.map(({ type, doi }) => `<li class="alert"><a href="${doiUrl(doi)}">${both(type + " ↗", noticeNames[type] + " ↗")}</a></li>`), extra
   ].join("");
   return tags && `<ul class="tags">${tags}</ul>`;
 }
 
-// How the findings of a page came about, by who made them, and what to keep in mind. "drawn" is for pages with figures.
+// How the findings of a page came about, by who made them. "drawn" is for pages with figures.
 const kindOf = ({ audit, own, outside, status }) => audit ? "audit" : own ? "own" : outside ? status : "none";
 const origins = {
   none: () => ["These findings were written by an AI system and have not been through journal peer review.", "指摘はAIが書いたもので、雑誌の査読は受けていません。"],
@@ -186,22 +185,14 @@ const origins = {
     : ["Audit Science’s AI made these findings, and another AI wrote the summaries from its descriptions. They have not been through journal peer review.", "指摘は Audit Science のAIによるもので、要約はその説明をもとに別のAIが書きました。雑誌の査読は受けていません。"],
   own: () => ["AI that the editor of this site runs made these findings from the published paper. Another AI compared the numbers with the paper, wrote the summaries and drew the figures. They have not been through journal peer review.", "指摘は、このサイトの編集者が動かしているAIが、公開された論文から見つけたものです。別のAIが数値を論文と照合し、要約と図を作りました。雑誌の査読は受けていません。"],
   "Found by AI, not confirmed": () => ["AI that a user of the site named above runs made these findings. Another AI compared the numbers with the paper, worked them out again, wrote the summaries and drew the figures. They have not been through journal peer review.", "指摘は、上に記したサイトの利用者が、AIを使って見つけたものです。別のAIが数値を論文と照合して計算し直し、要約と図を作りました。雑誌の査読は受けていません。"],
-  "Public comment, not confirmed": () => ["A reader pointed this out in public, and neither the journal nor an institution has confirmed it. An AI compared it with the paper, wrote the summaries and drew the figures.", "読者が公開の場で指摘したもので、雑誌も機関も確認していません。AIが論文と照合し、要約と図を作りました。"],
-  "Public comment, confirmed by a correction": () => ["A reader pointed this out in public, and the journal’s correction later confirmed it. An AI read both, wrote the summaries and drew the figures.", "読者が公開の場で指摘し、のちに雑誌の訂正で確認されたものです。AIが両方を読み、要約と図を作りました。"],
-  "Institutional finding": () => ["The institution named above investigated this paper and published these findings. This site did not make them. An AI read the institution’s documents and the journal’s notices, wrote the summaries and drew the figures.", "この論文を調べて認定したのは、上に記した機関です。このサイトの判断ではありません。AIが機関の公表資料と雑誌の告知を読み、要約と図を作りました。"]
+  "Public comment, not confirmed": () => ["A reader pointed this out in public, and neither the journal nor an institution has confirmed it. An AI compared it with the paper, wrote the summaries and drew the figures.", "読者が公開の場で指摘したもので、雑誌も機関も確認していません。AIが論文と照合し、要約と図を作りました。"]
 };
-const caution = kind => kind === "Institutional finding"
-  ? ["This page does not say whom the institution held responsible. Being an author does not mean having been involved. Read the institution’s documents and the original paper before relying on the summaries.", "誰の責任とされたかは、このページには書いていません。著者であることは、関与を意味しません。利用する前に、機関の公表資料と元の論文を読んでください。"]
-  : ["They describe possible discrepancies, not allegations of misconduct, fraud or intent by any author. Read the original paper before relying on them.", "食い違いの可能性を示すもので、著者の不正や意図を主張するものではありません。利用する前に元の論文を読んでください。"];
-// Several texts as one, each only once.
-const joined = texts => [[0, " "], [1, ""]].map(([i, space]) => [...new Set(texts.map(text => text[i]))].join(space));
 
 // Who made a finding, in the box about the review.
 function maker({ audit: number, own, source, by, url }) {
   if (number) return `<a href="${audit}">${both("Audit Science’s AI ↗", "Audit Science のAI ↗")}</a>`;
   if (own) return both("Paper Audit’s own AI audit", "Paper Audit 自身のAI監査");
-  const [en, ja = en] = [by].flat();
-  return `<a href="${escape(url)}">${both(`${source}${by ? ` (${escape(en)})` : ""} ↗`, `${sourceNames[source]}${by ? `（${escape(ja)}）` : ""} ↗`)}</a>`;
+  return `<a href="${escape(url)}">${both(`${source}${by ? ` (${escape(by)})` : ""} ↗`, `${sourceNames[source]}${by ? `（${escape(by)}）` : ""} ↗`)}</a>`;
 }
 
 // The line under a finding that leads to where it was published.
@@ -217,8 +208,7 @@ function paperPage(paper, grant, figureOf, budgets, authors) {
   const report = `${issues}?title=${encodeURIComponent("Correction: " + doi)}`;
   const drawn = findings.some(finding => figureOf(finding));
   const kinds = findings.length ? [...new Set(findings.map(kindOf))] : ["none"];
-  const origin = joined(kinds.map(kind => origins[kind](drawn)));
-  const advice = joined(kinds.map(caution));
+  const [origin, originJa] = [[0, " "], [1, ""]].map(([i, space]) => kinds.map(kind => origins[kind](drawn)[i]).join(space));
   const makers = [...new Set(findings.filter(({ source }) => source).map(maker))];
   // What the reviewer did. Audit Science's findings were not compared with the paper.
   const role = kinds.includes("own") ? both("Compared with the paper and written by", "論文との照合と執筆")
@@ -251,12 +241,12 @@ function paperPage(paper, grant, figureOf, budgets, authors) {
         ${sourceLine(finding)}
         ${figureOf(finding) ?? ""}
       </article>`).join("\n      ") || `<p class="no-findings">${both("This review recorded no findings.", "このレビューに指摘はありません。")}</p>`}
-      <p class="notice">${both(`${origin[0]}${checked ? "" : " The editor has not checked them."} ${advice[0]}`, `${origin[1]}${checked ? "" : "編集者も確認していません。"}${advice[1]}`)} <a href="../../#methodology">${both("Methodology", "方法")}</a> · <a href="${escape(report)}">${both("Report an error ↗", "誤りを報告 ↗")}</a></p>${grant ? `
+      <p class="notice">${both(`${origin}${checked ? "" : " The editor has not checked them."} They describe possible discrepancies, not allegations of misconduct, fraud or intent by any author. Read the original paper before relying on them.`, `${originJa}${checked ? "" : "編集者も確認していません。"}食い違いの可能性を示すもので、著者の不正や意図を主張するものではありません。利用する前に元の論文を読んでください。`)} <a href="../../#methodology">${both("Methodology", "方法")}</a> · <a href="${escape(report)}">${both("Report an error ↗", "誤りを報告 ↗")}</a></p>${grant ? `
       <section id="funding">
         <h2>${both("Funding", "資金")}</h2>
         ${fundingDetails(grant, true)}
         ${budgetScale(grant, budgets)}
-        <p class="caption">${grant.evidence === "paper" ? "" : `${both(...evidence[grant.evidence].map((name, i) => name + (i ? "。" : ".")))} `}${grant.note ? both(`Budgets are for whole projects. ${escape(grant.note[0])}`, `予算額は研究課題全体の額です。${escape(grant.note[1])}`) : both("Budgets are for whole projects. How much of a budget went to this paper is not known.", "予算額は研究課題全体の額で、この論文に使われた額ではありません。")}${priced.includes("MEXT") ? ` ${both("MEXT’s amounts are only what its reviews list as paid to the lead institution in the years shown.", "文科省の他事業の額は、行政事業レビューに載っている代表機関への支出額で、表示の年度の分だけです。")}` : ""}${credits.length ? ` ${both(`Source: ${new Intl.ListFormat("en-GB").format(credits.map(([, en]) => en))}, added up for this site.`, `出典：${credits.map(([, , ja]) => ja).join("、")}${credits.at(-1)[0] === "MEXT" ? "" : " "}をもとに集計。`)}` : ""} <a href="../../funding/">${both("All funding ↗", "資金の一覧 ↗")}</a></p>
+        <p class="caption">${grant.evidence === "paper" ? "" : `${both(...evidence[grant.evidence].map((name, i) => name + (i ? "。" : ".")))} `}${both("Budgets are for whole projects. How much of a budget went to this paper is not known.", "予算額は研究課題全体の額で、この論文に使われた額ではありません。")}${priced.includes("MEXT") ? ` ${both("MEXT’s amounts are only what its reviews list as paid to the lead institution in the years shown.", "文科省の他事業の額は、行政事業レビューに載っている代表機関への支出額で、表示の年度の分だけです。")}` : ""}${credits.length ? ` ${both(`Source: ${new Intl.ListFormat("en-GB").format(credits.map(([, en]) => en))}, added up for this site.`, `出典：${credits.map(([, , ja]) => ja).join("、")}${credits.at(-1)[0] === "MEXT" ? "" : " "}をもとに集計。`)}` : ""} <a href="../../funding/">${both("All funding ↗", "資金の一覧 ↗")}</a></p>
       </section>` : ""}
     `;
   return page(`papers/${id}/`, title, null, `${journal} (${year}) · ${findingCount(paper)}. ${title}`, content, content.includes('class="filters"') ? "list.js" : "");
@@ -266,6 +256,8 @@ function paperPage(paper, grant, figureOf, budgets, authors) {
 const options = pairs => pairs.map(([value, en, ja]) => `<option value="${escape(value)}" data-ja="${escape(ja)}">${escape(en)}</option>`).join("");
 const select = (name, en, ja, pairs) => `<label><span>${both(en, ja)}</span><select name="${name}">${options(pairs)}</select></label>`;
 const any = ["", "All", "すべて"];
+// "All" and one more leave nothing to choose.
+const choice = (name, en, ja, pairs) => pairs.length > 1 ? select(name, en, ja, [any, ...pairs]) : "";
 const search = (en, ja) => `<label><span>${both("Search", "検索")}</span><input name="q" type="search" autocomplete="off" placeholder="${en}" data-ja-placeholder="${ja}"></label>`;
 const orders = (...pairs) => select("sort", "Sort", "並び順", pairs);
 const newest = ["new", "Newest first", "新しい順"];
@@ -303,8 +295,8 @@ function archive(papers, grantOf, { placesOf, institutions }) {
       ${entries.length ? `<form class="filters" role="search" data-of="papers" hidden>
         ${search("Title, journal, DOI…", "論文名、雑誌、DOI など")}
         ${select("place", "Institution", "所属", [any, ...placeOptions(entries.map(placesOf), institutions)])}
-        ${select("by", "Source of the findings", "指摘の出典", [any, ...usedOptions(sourceNames, entries.flatMap(sourcesOf))])}
-        ${select("status", "Status", "状態", [any, ...usedOptions(statusNames, entries.flatMap(statusesOf))])}
+        ${choice("by", "Source of the findings", "指摘の出典", usedOptions(sourceNames, entries.flatMap(sourcesOf)))}
+        ${choice("status", "Status", "状態", usedOptions(statusNames, entries.flatMap(statusesOf)))}
         ${select("amount", "Known budget", "予算額", [any, ...budgetRanges, unfunded])}
         ${orders(newest, oldest, largestBudget, smallestBudget, auditFirst, ownFirst, outsideFirst)}
       </form>
@@ -371,9 +363,8 @@ export function prepareFunding(input, papers) {
         projects.set(key, first);
       }
     }
-    if (row.note) for (const i of [0, 1]) text(row.note[i], field + ".note");
     const funders = row.funders.map(({ name, items }) => ({ name, items: items.map(item => ({ ...item, project: projects.get(item.url ?? item.text).number })) }));
-    return { paper: byDoi.get(doi), evidence: row.evidence, note: row.note, funders };
+    return { paper: byDoi.get(doi), evidence: row.evidence, funders };
   });
 }
 
@@ -744,7 +735,7 @@ function authorPage(person, { institutions, grantTypes, lists, read }, grantOf) 
         ${fundingLine(grantOf.get(paper), `../../papers/${paper.id}/#funding`)}
       </article>`;
   }).join("\n      ")}
-      <p class="notice">${both("The findings on these papers come from the sources named with them, most of them AI, and the editor has not checked every one. This person may not have worked on the part in question. Nothing here says or suggests that they did anything wrong.", "論文への指摘は、それぞれに記した出典のもので、多くはAIによる検出です。編集者がすべてを確認したわけではありません。指摘された部分をこの人が担当したとは限りません。このページは、本人の不正を主張するものではありません。")} <a href="${escape(`${issues}?title=${encodeURIComponent(`Correction: author ${number}`)}`)}">${both("Report an error ↗", "誤りを報告 ↗")}</a></p>
+      <p class="notice">${both("AI made the findings on these papers, and the editor has not checked every one. This person may not have worked on the part in question. Nothing here says or suggests that they did anything wrong.", "論文への指摘はAIによるもので、編集者がすべてを確認したわけではありません。指摘された部分をこの人が担当したとは限りません。このページは、本人の不正を主張するものではありません。")} <a href="${escape(`${issues}?title=${encodeURIComponent(`Correction: author ${number}`)}`)}">${both("Report an error ↗", "誤りを報告 ↗")}</a></p>
       <p class="caption">${both("The person was matched to KAKEN by the grants that a paper names, by co-investigators, or by name and institution. A mix-up with someone of the same name is still possible.", "KAKEN の研究者との対応は、論文にある課題番号、共同研究者、氏名と所属から判断しました。同姓同名の別人である可能性は残ります。")}</p>
       <p class="caption">${creditKaken}</p>
     `, grants.length >= listed ? "list.js" : "");
@@ -785,7 +776,7 @@ function authorIndex({ researchers, everyone, institutions, lists, unread, read 
       <a class="return" href="../">← Paper Audit</a>
       <h1>${both("Authors", "著者")} <span>${people.length}</span></h1>
       <p class="lede">${both("Authors of the papers on this site, and the KAKENHI grants they have led.", "このサイトの論文の著者と、研究代表者として獲得した科研費の累計。")}</p>
-      <p class="notice">${both("These people wrote papers that have a finding on this site. Most findings were made by AI, and the editor may not have checked them. The authors may not have worked on the part in question, and being listed here does not mean that they did anything wrong. The amounts are not the money spent on those papers.", "このサイトに指摘がある論文の著者です。指摘の多くはAIによるもので、編集者が確認していないことがあります。指摘された部分をその人が担当したとは限りません。ここに載っていることは、不正を意味しません。金額は、その論文に使われた額ではありません。")}</p>
+      <p class="notice">${both("These people wrote papers with a finding made by AI, which the editor may not have checked. They may not have worked on the part in question, and being listed here does not mean that they did anything wrong. The amounts are not the money spent on those papers.", "AIの指摘がある論文の著者です。指摘は編集者が確認していないことがあり、指摘された部分をその人が担当したとは限りません。ここに載っていることは、不正を意味しません。金額は、その論文に使われた額ではありません。")}</p>
       ${ranking(everyone, institutions, lists.size)}
       ${people.length ? `<h2>${both("KAKENHI led, in total", "科研費の累計")}</h2>
       <form class="filters" role="search" data-of="people" hidden>

@@ -81,7 +81,6 @@ kbd { font: 500 13px/1.5 var(--mono); border: 1px solid #514f59; width: 20px; te
 .art { width: 124px; height: auto; color: var(--accent); }
 h3 { margin: 15px 0 5px; font: 500 34px/1.2 var(--serif); letter-spacing: -.035em; }
 .empty p { color: var(--muted); font-weight: 400; }
-#clear { margin-top: 14px; color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
 #filters { display: flex; gap: 16px; flex-wrap: wrap; margin: 23px 0; font-size: 14px; }
 select { background: #1b1a21; border: 1px solid var(--rule); border-radius: 5px; padding: 7px 10px; }
 article { padding: 26px 0; border-top: 1px solid var(--rule); }
@@ -210,7 +209,11 @@ header nav { margin-left: auto; }
 /* Findings, tags and the sources they link to */
 #origin { max-width: 860px; margin-top: 14px; }
 #filters { align-items: center; }
+/* A filter in use stands out, and so does the number of findings that it leaves. */
+select:has(option[value=""]:not(:checked)) { border-color: var(--accent); }
 #matches { color: var(--muted); }
+#matches:has(+ #clear:not([hidden])) { color: var(--ink); font-weight: 650; }
+#clear { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
 #results h3 { font-size: 28px; }
 .links { display: flex; flex-wrap: wrap; gap: 0 24px; }
 .links a { color: var(--muted); }
@@ -261,10 +264,9 @@ h2 + .filters { margin-top: 18px; }
 .rows article h3 { font-size: 26px; line-height: 1.25; }
 .tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
 .tags li { padding: 3px 9px; border: 1px solid var(--rule); border-radius: 4px; color: var(--body); font-size: 13px; }
-/* Who made the finding, and whether anyone has confirmed it: a broken line until then */
+/* Who made the finding, and that nobody has confirmed it: a broken line */
 .tags .source { border-color: transparent; background: #2b2932; color: var(--ink); font-weight: 600; }
 .tags .open { border-color: #716d76; border-style: dashed; }
-.tags .confirmed { border-color: var(--ink); color: var(--ink); }
 .tags .alert { border-color: var(--accent); color: var(--accent); }
 .tags a { display: inline; margin: 0; font-size: inherit; }
 .review-page .budget { margin-top: 18px; color: var(--muted); font-size: 15px; }
@@ -283,7 +285,8 @@ summary + .grants, .caption + .grants { margin-top: 8px; }
 @media (max-width: 720px) {
   #filters { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   #random { text-align: left; }
-  #matches { text-align: right; }
+  #matches { grid-column: 1; }
+  #clear { grid-column: 2; text-align: right; }
   #results h3 { font-size: 24px; }
   .lede { font-size: 17px; }
   .rows article h3 { font-size: 22px; }
@@ -291,7 +294,7 @@ summary + .grants, .caption + .grants { margin-top: 8px; }
   .tally div:nth-child(odd) { padding-left: 0; border-left: none; }
   .filters { gap: 12px; }
   .filters label:has(input) { grid-column: 1 / -1; }
-  .filters select, .filters input { font-size: 16px; }
+  #filters select, .filters select, .filters input { font-size: 16px; }
   #funding-total { display: block; margin-left: 0; font-size: 14px; }
   .funders { grid-template-columns: 1fr; gap: 0; }
   .funders dd { margin-bottom: 10px; }

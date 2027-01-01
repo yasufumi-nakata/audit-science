@@ -86,6 +86,12 @@ A finding describes a possible discrepancy in a published paper and its possible
 
 To report a wrong or unfair finding, [open an issue](https://github.com/yasufumi-nakata/audit-science/issues/new) with the paper's DOI and the title of the finding. Each paper page links to a prefilled issue. Findings shown to be wrong are corrected or removed.
 
+## Notices after publication
+
+Every Monday, [notices.yml](.github/workflows/notices.yml) compares the papers with the retractions, corrections and expressions of concern that Crossref and Retraction Watch list. When `reviews.js` lacks one, it opens an issue in Japanese, and it updates that issue when the list changes. It never changes the site, because someone has to read the notice first. It also runs when `reviews.js` changes, and closes the issue once nothing is missing. An issue closed by hand stays closed until the list changes.
+
+Neither source has every correction, and neither has the conclusions of institutions, so look for those by hand. GitHub stops the weekly run when the repository has had no activity for 60 days.
+
 ## Publish a review
 
 Add one object per paper to the `reviews` array in [reviews.js](reviews.js) and push to `main`. GitHub Actions runs the tests, generates static HTML, and deploys only `dist/` to GitHub Pages. The [paper index](https://www.yasufumi.net/audit-science/papers/) includes every review. The findings list links to specific findings within each paper.

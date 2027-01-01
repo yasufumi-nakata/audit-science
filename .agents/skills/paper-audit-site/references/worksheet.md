@@ -26,8 +26,8 @@ DOI は DOI URL の接頭辞や `doi:` を除き、大文字小文字を区別�
 | image | 図番号、比較範囲、変換の手順、画像の利用可否。 |
 | text | 原文の主張、確認できた制約、該当箇所と影響範囲。 |
 
-公開する図は `figures.js` に置き、`scripts/figure.js` が検証して描きます。指摘とは `audit` の番号か、`own-` に `own` の番号を続けた名前で結び付きます。集計表の `visual_type` と `visual_data` をそのまま写さず、公開できる値だけを `figures.js` の種類（`pairs`、`curves`、`image` など）に合わせて書き直してください。新しい種類を足すときは、入力検証、描画、日英の表示、テスト、`figures.js` の冒頭の説明を一緒に更新します。内部の行データ、保存先、非公開 URL を丸ごと出力しません。
+公開する図は `figures.js` に置き、`scripts/figure.js` が検証して描きます。指摘とは `audit` の番号か、`own-` や `outside-` に番号を続けた名前で結び付きます。集計表の `visual_type` と `visual_data` をそのまま写さず、公開できる値だけを `figures.js` の種類（`pairs`、`curves`、`image` など）に合わせて書き直してください。新しい種類を足すときは、入力検証、描画、日英の表示、テスト、`figures.js` の冒頭の説明を一緒に更新します。内部の行データ、保存先、非公開 URL を丸ごと出力しません。
 
-`prepareReviews` が指摘から出力するのは、`title`、`summary`、その日本語、`issue`、`effect`、`audit`、`own` だけです。
+`prepareReviews` が指摘から出力するのは、`title`、`summary`、その日本語、`issue`、`effect`、`audit`、`own`、`outside` と、出典（`source`、`status`、`dated`、`url`、`by`）だけです。
 
 誌別集計では対象論文数と指摘件数を併記します。検査ルール別の適用状況、疑義件数、確認・棄却・未判定の履歴がなければ、元サイトの観測数と期待数の比は計算できません。

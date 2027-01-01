@@ -97,17 +97,18 @@ test("fail the build on duplicate, unsafe or incomplete inputs", () => {
   assert.throws(() => prepareReviews([{...paper, findings: [{title: "Test"}]}]), /summary/);
   assert.throws(() => prepareReviews([{...paper, reviewer: " "}]), /reviewer/);
   assert.throws(() => prepareReviews([{...paper, checked: " "}]), /checked/);
-  assert.throws(() => prepareReviews([{...paper, reviewed: "2026-02-30"}]), /Invalid review date/);
-  assert.throws(() => prepareReviews([{...paper, reviewed: "29/12/2026"}]), /Invalid review date/);
+  assert.throws(() => prepareReviews([{...paper, reviewed: "2026-02-30"}]), /Invalid date in reviews\[0\]\.reviewed/);
+  assert.throws(() => prepareReviews([{...paper, reviewed: "29/12/2026"}]), /Invalid date in reviews\[0\]\.reviewed/);
   const [first, second] = imported.findings;
   const withFinding = changes => () => prepareReviews([{...imported, findings: [{...first, ...changes}]}]);
   assert.throws(withFinding({summary_ja: undefined}), /summary_ja/);
   assert.throws(withFinding({issue: "Fraud"}), /Unknown label in reviews\[0\]\.findings\[0\]\.issue/);
   assert.throws(withFinding({effect: "toString"}), /Unknown label/);
-  assert.throws(withFinding({audit: "12"}), /Audit Science number/);
-  assert.throws(() => prepareReviews([{...imported, findings: [first, {...second, audit: 12}]}]), /Duplicate Audit Science finding/);
+  assert.throws(withFinding({audit: "12"}), /Invalid number in reviews\[0\]\.findings\[0\]\.audit/);
+  assert.throws(() => prepareReviews([{...imported, findings: [first, {...second, audit: 12}]}]), /Duplicate finding 12/);
   assert.throws(() => prepareReviews([{...imported, notice: {type: "Retracted?", doi: "10.0000/notice"}}]), /Unknown label/);
   assert.throws(() => prepareReviews([{...imported, notice: {type: "Correction published", doi: "notice"}}]), /Invalid DOI/);
+  assert.throws(() => prepareReviews([{...imported, notice: [imported.notice, {type: "Correction published", doi: "notice"}]}]), /Invalid DOI/);
 });
 
 test("every page says who reviewed, what a person checked and what a finding is not", async t => {
@@ -137,15 +138,20 @@ test("every page says who reviewed, what a person checked and what a finding is 
   assert.match(japanese, /編集者も確認していません/);
   assert.doesNotMatch(inLanguage(await read("papers/000003/index.html"), "ja"), /編集者も確認していません/);
   const archive = await read("papers/index.html");
-  assert.match(archive, /Findings are not allegations of misconduct/);
+  assert.match(archive, /This site makes no allegation of misconduct/);
+  assert.match(archive, /出典ごとに監査者が異なります/);
   const home = await read("index.html");
   assert.match(home, /the editor has not checked every one/);
   assert.match(home, /does not check every one/);
   assert.match(home, /not affiliated with or endorsed by Audit Science/);
-  assert.match(home, /Audit Science audited them, except those with a finding marked “Paper Audit’s own”/);
-  assert.match(home, /監査したのは Audit Science です。ただし「Paper Audit 自身の指摘」がある論文は、Paper Audit が監査しました/);
-  assert.match(home, /as read on \d{4}-\d{2}-\d{2}\./);
-  assert.match(home, /（\d{4}-\d{2}-\d{2} 時点）/);
+  assert.match(home, /id="disclosure"><span lang="en">The auditor differs by source\./);
+  assert.match(home, /<span lang="ja">出典ごとに監査者が異なります。/);
+  assert.match(home, /This site makes no allegation of misconduct/);
+  assert.match(home, /Who audited them differs by source/);
+  assert.match(home, /監査者は出典ごとに異なり/);
+  // The day for Audit Science, then the day for the other sources.
+  assert.equal(home.match(/as read on \d{4}-\d{2}-\d{2}/g).length, 2);
+  assert.equal(home.match(/（\d{4}-\d{2}-\d{2} 時点）/g).length, 2);
   assert.match(home, /issues\/new/);
   assert.match(await read("reviews.js"), /"checked":null/);
   assert.deepEqual(prepareReviews([{...paper, checked: false}])[0].checked, null);
@@ -164,7 +170,7 @@ test("a finding from Audit Science is credited, tagged and linked in both langua
   assert.match(japanese, /編集者も確認していません/);
   for (const number of [12, 34]) assert.ok(html.includes(`href="https://audit.science/finding/${number}"`));
   assert.match(html, /One &lt;b&gt;/);
-  assert.match(html, /<li>Data duplication<\/li><li>Changes outcome<\/li>/);
+  assert.match(html, /<li class="source">Audit Science<\/li><li class="open">Found by AI, not confirmed<\/li><li>Data duplication<\/li><li>Changes outcome<\/li>/);
   assert.match(html, /<li class="alert"><a href="https:\/\/doi\.org\/10\.0000\/notice">Correction published ↗/);
   assert.match(japanese, /一つ目 &lt;b&gt;/);
   assert.match(japanese, /本文 &amp; 説明/);
@@ -184,6 +190,7 @@ test("a finding of Paper Audit's own is marked, and never credited to Audit Scie
   assert.match(html, /Findings by<\/dt><dd>Paper Audit’s own AI audit<\/dd>/);
   assert.match(html, /Compared with the paper and written by<\/dt><dd>Example AI &lt;model&gt;/);
   assert.match(html, /<div class="own">Paper Audit’s own finding 1<\/div>/);
+  assert.match(html, /<li class="source">Paper Audit’s own<\/li><li class="open">Found by AI, not confirmed<\/li>/);
   assert.match(html, /AI that the editor of this site runs made these findings/);
   assert.match(html, /The editor has not checked them\./);
   assert.match(japanese, /Paper Audit 自身の指摘 1/);
@@ -194,10 +201,51 @@ test("a finding of Paper Audit's own is marked, and never credited to Audit Scie
   assert.doesNotMatch(await readFile(join(dir, "papers/10.0000-imported/index.html"), "utf8"), /class="own"|own AI audit/);
   assert.deepEqual(Object.keys(await data(dir, "figures.js")), ["12", "own-1"]);
   const withOwn = changes => () => prepareReviews([{...own, findings: [{...own.findings[0], ...changes}]}]);
-  assert.throws(withOwn({own: "1"}), /Paper Audit number/);
-  assert.throws(withOwn({own: 0}), /Paper Audit number/);
+  assert.throws(withOwn({own: "1"}), /Invalid number in .*\.own/);
+  assert.throws(withOwn({own: 0}), /Invalid number in .*\.own/);
   assert.throws(withOwn({audit: 12}), /Two sources/);
-  assert.throws(() => prepareReviews([own, {...own, doi: "10.0000/own-2"}]), /Duplicate Paper Audit number/);
+  assert.throws(() => prepareReviews([own, {...own, doi: "10.0000/own-2"}]), /Duplicate finding own-1/);
+});
+
+test("a finding from another source names it, links to it and says how far it is confirmed", async t => {
+  const finding = (outside, source, status, more) => ({ ...imported.findings[0], audit: undefined, title: `Outside ${outside}`, outside, source, status, dated: "2026-03-31", url: `https://example.com/${outside}?a=1&b=2`, ...more });
+  const from = (name, findings, more) => ({ ...paper, doi: `10.0000/${name}`, findings, ...more });
+  const items = [
+    from("university", [finding(1, "Kyoto University", "Institutional finding")], { notice: [{ type: "Correction published", doi: "10.0000/c" }, { type: "Expression of concern published", doi: "10.0000/e" }] }),
+    from("site", [finding(2, "Audit Academia", "Found by AI, not confirmed", { by: "@user, model" })]),
+    from("reader", [finding(3, "Anonymous reader", "Public comment, confirmed by a correction", { by: ["in the correction", "訂正"] })])
+  ];
+  const dir = await site(t, [imported, ...items]);
+  const read = async (name, lang) => inLanguage(await readFile(join(dir, `papers/10.0000-${name}/index.html`), "utf8"), lang);
+  const university = await read("university", "en");
+  assert.match(university, /<li class="source">Kyoto University<\/li><li class="confirmed">Institutional finding<\/li>/);
+  assert.match(university, /Findings by<\/dt><dd><a href="https:\/\/example\.com\/1\?a=1&amp;b=2">Kyoto University ↗/);
+  assert.match(university, /<a href="https:\/\/example\.com\/1\?a=1&amp;b=2">Source: Kyoto University, 2026-03-31 ↗/);
+  assert.match(university, /This site did not make them\./);
+  assert.match(university, /does not say whom the institution held responsible/);
+  // Both notices, in the order of the data.
+  assert.match(university, /doi\.org\/10\.0000\/c">Correction published ↗<\/a><\/li><li class="alert"><a href="https:\/\/doi\.org\/10\.0000\/e">Expression of concern published ↗/);
+  assert.match(await read("university", "ja"), /出典：京都大学、2026-03-31 ↗/);
+  assert.match(await read("university", "ja"), /<li class="confirmed">機関認定<\/li>/);
+  const academia = await read("site", "en");
+  assert.match(academia, /<li class="source">Audit Academia<\/li><li class="open">Found by AI, not confirmed<\/li>/);
+  assert.match(academia, /Source: Audit Academia \(@user, model\), 2026-03-31 ↗/);
+  assert.match(academia, /not allegations of misconduct, fraud or intent by any author/);
+  assert.match(await read("reader", "en"), /<li class="confirmed">Public comment, confirmed by a correction<\/li>/);
+  assert.match(await read("reader", "ja"), /出典：匿名の読者（訂正）、2026-03-31 ↗/);
+  // None of them looks like a finding of Audit Science or of this site.
+  for (const name of ["university", "site", "reader"]) assert.doesNotMatch(await read(name, "en"), /audit\.science\/finding|Audit Science’s AI|own AI audit|Paper Audit’s own/, name);
+  // The list of papers filters by source and by status, with only the options that it needs.
+  const list = await readFile(join(dir, "papers/index.html"), "utf8");
+  assert.deepEqual(controls(list).get("by"), ["Audit Science", "Audit Academia", "Kyoto University", "Anonymous reader"]);
+  assert.deepEqual(controls(list).get("status"), ["Found by AI, not confirmed", "Public comment, confirmed by a correction", "Institutional finding"]);
+  const withOutside = changes => () => prepareReviews([from("site", [finding(2, "Audit Academia", "Found by AI, not confirmed", changes)])]);
+  for (const [changes, message] of [
+    [{ source: "Somewhere" }, /Unknown label in .*\.source/], [{ source: undefined }, /\.source/], [{ status: "Proved" }, /Unknown label in .*\.status/],
+    [{ dated: "2026-02-30" }, /Invalid date in .*\.dated/], [{ url: "http://example.com/" }, /Invalid link/], [{ url: "javascript:alert(1)" }, /Invalid link/],
+    [{ url: undefined }, /\.url/], [{ by: " " }, /\.by/], [{ outside: 0 }, /Invalid number/], [{ own: 1 }, /Two sources/]
+  ]) assert.throws(withOutside(changes), message);
+  assert.throws(() => prepareReviews([items[0], from("again", [finding(1, "Audit Academia", "Found by AI, not confirmed")])]), /Duplicate finding outside-1/);
 });
 
 test("the published data gives every finding a source, a type, an effect and both languages", async t => {
@@ -208,15 +256,19 @@ test("the published data gives every finding a source, a type, an effect and bot
   assert.match(home, new RegExp(`id="paper-count">${papers.length}<`));
   assert.match(home, new RegExp(`id="finding-count">${papers.flatMap(paper => paper.findings).length}<`));
   assert.match(home, new RegExp(`<a href="funding/"><b id="funding-papers">${funding.length}<`));
-  assert.doesNotMatch(home, /<!-- audited -->/);
+  assert.doesNotMatch(home, /<!-- (?:audited|outside) -->/);
+  // Retracted papers stay out.
+  assert.ok(papers.every(({ notices }) => notices.every(({ type }) => type !== "Retraction published")));
   assert.deepEqual(scripts(home), ['<script src="lang.js">', '<script type="module" src="paper.js">']);
   for (const paper of papers) {
     const html = await read(`papers/${paper.id}/index.html`);
     assert.doesNotMatch(html, /undefined|NaN|\[object/, paper.doi);
     for (const finding of paper.findings) {
       for (const key of ["issue", "effect", "title_ja", "summary_ja"]) assert.ok(finding[key], `${paper.doi} ${key}`);
-      // Each finding says who made it: a link to Audit Science, or a number of Paper Audit's own.
-      assert.ok(finding.audit || finding.own, paper.doi);
+      // Each finding says who made it: a link to Audit Science or another source, or a number of Paper Audit's own.
+      assert.ok(finding.audit || finding.own || finding.outside, paper.doi);
+      assert.ok(finding.source && finding.status, paper.doi);
+      if (finding.outside) assert.ok(html.includes(`<a href="${finding.url}"><span lang="en">Source: ${finding.source}`), paper.doi);
       assert.equal(html.includes(`href="https://audit.science/finding/${finding.audit}"`), !!finding.audit, paper.doi);
       assert.equal(html.includes(`Paper Audit’s own finding ${finding.own}<`), !!finding.own, paper.doi);
     }
@@ -266,7 +318,7 @@ test("the paper index and the scorecard use the same budgets as the funding page
   assert.equal(published.reduce((sum, paper) => sum + (paper.budget ?? 0), 0), budgets.reduce((sum, budget) => sum + budget, 0));
   assert.equal(published.filter(paper => paper.budget).length, known);
   const home = await read("index.html");
-  assert.match(home, new RegExp(`They are known for ${known} of the ${funding.length} funded papers`));
+  assert.match(home, new RegExp(`Budgets are known for ${known} of the ${funding.length} funded papers`));
   assert.match(home, new RegExp(`公的資金がある${funding.length}本のうち、予算額が分かったのは${known}本です`));
   const archive = await read("papers/index.html");
   assert.equal(archive.match(/<a class="money" /g).length, funding.length);
@@ -291,6 +343,9 @@ test("fail the build on a broken or unmatched figure", async t => {
   const picture = { name: "A", size: [100, 100] };
   const image = { type: "image", title: "Test", a: picture, b: picture, together: "B on A", matrix: [1, 0, 0, 1, 0, 0] };
   assert.match(drawFigure(7, image), /class="frame a"/);
+  // A drawing says where the real pictures are, in the words of its data when it has some.
+  assert.match(drawFigure(7, image), /Drawing, not the actual images\. See the original finding for those\./);
+  assert.match(drawFigure(7, { ...image, scene: "blot", see: ["See the correction.", "訂正で見られます。"] }), /Drawing, not the actual images\. See the correction\.<.*模式図です。訂正で見られます。/);
   for (const [figure, message] of [
     [undefined, /Figure 7: unknown type/],
     [{ ...good, type: "toString" }, /unknown type/],
@@ -301,6 +356,7 @@ test("fail the build on a broken or unmatched figure", async t => {
     [{ ...good, count: { n: 3, of: 2, text: "values" } }, /count is wrong/],
     [{ ...image, matrix: [1, 0, 0, 1, 0] }, /"matrix"/],
     [{ ...image, scene: "photo" }, /unknown scene/],
+    [{ ...image, see: ["See the paper."] }, /"see"/],
     // A missing value must stop the build, not count as zero.
     [{ type: "curves", title: "Test", a: "A", b: "B", together: "Both", parts: [{ y: [1, null, 3] }] }, /a number is missing/],
     [{ type: "bars", title: "Test", names: [["a", "A"]], max: 100, rows: [{ name: "x", parts: [["a", null]], total: "?" }] }, /a number is missing/],
@@ -325,7 +381,7 @@ test("the funding page lists every paper with its funders and limits", async t =
   assert.match(html, /aria-current="page">Funding</);
   assert.match(html, /href="\.\.\/paper\.css\?v=/);
   assert.match(html, /the editor has not checked every one/);
-  assert.match(html, /not allegations of misconduct by any author, institution or funder/);
+  assert.match(html, /no allegation of misconduct by any author, institution or funder/);
   assert.match(html, /Budgets are for whole projects/);
   assert.match(japanese, /aria-current="page">資金</);
   assert.match(japanese, /著者・機関・資金提供者の不正を主張するものではありません/);
@@ -367,14 +423,35 @@ test("each paper's budget adds up its grants and leaves shared platforms out", a
     shared += items.filter(item => item.shared).length;
     const { total, parts } = shown.get(paper.id);
     assert.equal(total, counted.reduce((sum, item) => sum + item.amount, 0), paper.doi);
-    // The parts per funder add up to the same total.
-    assert.deepEqual(parts.map(([name]) => name), funders.map(funder => funder.name));
-    assert.deepEqual([1, 2].map(n => parts.reduce((sum, part) => sum + Number(part[n]), 0)), [total, counted.length]);
+    // One part per project with an amount: the funder, the amount and the number of the project.
+    assert.deepEqual(parts.filter(([name]) => name), funders.flatMap(({ name, items }) => items.filter(item => item.amount && !item.shared).map(item => [name, String(item.amount), String(item.project)])), paper.doi);
   }
   assert.equal(html.match(/Shared platform, not in totals/g).length, shared);
-  // One project has one amount, so no grant may be listed twice.
-  const urls = funding.flatMap(row => row.funders.flatMap(funder => funder.items.map(item => item.url).filter(Boolean)));
-  assert.equal(new Set(urls).size, urls.length);
+  // The totals at the top count a project that several papers name once.
+  const unique = new Map(funding.flatMap(({ funders }) => funders.flatMap(({ name, items }) => items.filter(item => item.amount && !item.shared).map(item => [item.url ?? item.text, { name, amount: item.amount }]))));
+  for (const name of new Set([...unique.values()].map(project => project.name))) {
+    const amounts = [...unique.values()].filter(project => project.name === name).map(({ amount }) => amount);
+    assert.ok(inLanguage(html, "ja").includes(`${amounts.length}課題で${yen(amounts.reduce((sum, amount) => sum + amount, 0), "ja")}<`), name);
+  }
+});
+
+test("a project that several papers name counts once in every total", async t => {
+  const project = { text: "1", url: "https://kaken.nii.ac.jp/en/grant/KAKENHI-PROJECT-1/", amount: 3000, years: [2020, 2021] };
+  const row = (doi, ...items) => ({ doi, evidence: "paper", funders: [{ name: "KAKENHI", items }] });
+  const rows = [row("10.0000/test.1", project), row("10.0000/imported", project, { text: "2", amount: 2000, years: [2020, 2021] })];
+  const dir = await site(t, [paper, imported], { funding: rows });
+  const html = await readFile(join(dir, "funding/index.html"), "utf8");
+  assert.match(inLanguage(html, "ja"), /<dd class="amount">2課題で500万円</);
+  assert.match(inLanguage(html, "ja"), /複数の論文/);
+  // Each paper still shows all it names, and the browser gets the projects to add up by number.
+  const published = await data(dir, "reviews.js");
+  assert.deepEqual(published.map(({ budget }) => budget), [3000, 5000]);
+  assert.deepEqual(published.map(({ projects }) => Object.values(projects)), [[3000], [3000, 2000]]);
+  const numbers = published.map(({ projects }) => Object.keys(projects));
+  assert.ok(numbers[1].includes(numbers[0][0]));
+  const papers = prepareReviews([paper, imported]);
+  assert.throws(() => prepareFunding([rows[0], row("10.0000/imported", { ...project, amount: 4000 })], papers), /Two budgets for 1/);
+  assert.throws(() => prepareFunding([row("10.0000/imported", project, project)], papers), /listed twice/);
 });
 
 test("MEXT amounts say whom each year paid and link to the review that says so", async t => {
@@ -428,9 +505,9 @@ test("every filter option matches a row, every row has an option, and both langu
     assert.ok(scripts(page).at(-1).includes("list.js"), name);
     for (const [control, options] of controls(page)) {
       if (control === "sort") {
-        assert.ok(options.every(option => ["page", "new", "old", "most", "least", "audit", "own", "place", "name"].includes(option)), name);
+        assert.ok(options.every(option => ["page", "new", "old", "most", "least", "audit", "own", "outside", "place", "name"].includes(option)), name);
         // Sorting by year, source or name needs that value on every row.
-        for (const [option, key] of [["new", "year"], ["old", "year"], ["audit", "by"], ["own", "by"], ["place", "place"], ["name", "name"]]) if (options.includes(option)) assert.ok(rowValues(page, key).length, `${name}: ${key}`);
+        for (const [option, key] of [["new", "year"], ["old", "year"], ["audit", "by"], ["own", "by"], ["outside", "by"], ["place", "place"], ["name", "name"]]) if (options.includes(option)) assert.ok(rowValues(page, key).length, `${name}: ${key}`);
       } else if (control === "amount") {
         const values = rowValues(page, "amount");
         const matches = (value, option) => value === option || within(Number(value), option);
@@ -463,12 +540,13 @@ test("findings and papers can be sorted by who made the finding", async t => {
   for (const html of [await read("index.html"), await read("papers/index.html")]) {
     assert.match(html, /<option value="audit" data-ja="Audit Science が先">Audit Science first<\/option>/);
     assert.match(html, /<option value="own" data-ja="Paper Audit が先">Paper Audit first<\/option>/);
+    assert.match(html, /<option value="outside" data-ja="ほかの出典が先">Other sources first<\/option>/);
   }
   const list = await read("papers/index.html");
-  assert.deepEqual(rowValues(list, "by"), ["audit", "own"]);
+  assert.deepEqual(rowValues(list, "by"), ["Audit Science", "Paper Audit’s own"]);
   // Only the paper with a finding of Paper Audit's own says so.
   assert.equal(list.match(/<span class="own">/g).length, 1);
-  assert.match(list, /data-by="own"[^>]*>\s*<div class="publication">[^\n]*<span class="own">/);
+  assert.match(list, /data-by="Paper Audit’s own"[^>]*>\s*<div class="publication">[^\n]*<span class="own">/);
 });
 
 test("the address of a script or style changes with its content, on every page", async t => {
@@ -601,6 +679,18 @@ test("the total counts what each year brought, and says what it leaves out", asy
   assert.match(await readFile(join(dir, "papers/10.0000-imported/index.html"), "utf8"), /Hanako &lt;Other&gt;/);
 });
 
+test("authors who have not been looked up in KAKEN are not called unidentified", async t => {
+  const authors = { [imported.doi]: ["Hanako Other"] };
+  const input = pending => ({ authors, pending, institutions: people.institutions, grantTypes: people.grantTypes, checked: "2026-12-30" });
+  const read = async (pending, name) => inLanguage(await readFile(join(await site(t, [imported], { people: input(pending) }), name), "utf8"), "ja");
+  const page = "papers/10.0000-imported/index.html";
+  assert.match(await read([imported.doi], page), /科研費の累計はまだ調べていません：<\/b> Hanako Other/);
+  assert.match(await read([], page), /KAKEN で特定できた人はいません：<\/b> Hanako Other/);
+  // The list of authors says how many papers that concerns.
+  const list = { ...input([imported.doi]), authors: { [imported.doi]: ["Hanako Other", ["Taro Test", "12345678"]] }, researchers: { 12345678: { en: "Taro Test", ja: "試験 太郎", place: "東京大学", year: 2026, joined: 0, grants: [] } } };
+  assert.match(inLanguage(await readFile(join(await site(t, [imported], { people: list }), "authors/index.html"), "utf8"), "ja"), /KAKEN での照合がまだの1本の著者/);
+});
+
 test("fail the build on broken author data", () => {
   const papers = prepareReviews([paper, imported]);
   const grant = { id: "PROJECT-1", title: "課題", type: "基盤研究(B)", years: [2020, 2022], paid: { 2020: 100 } };
@@ -619,6 +709,7 @@ test("fail the build on broken author data", () => {
     [{ ...good, authors: { "10.0000/imported": [["Taro Test", "87654321"]] } }, /Unknown researcher/],
     [{ ...good, authors: { "10.0000/imported": [["Taro Test", "12345678"], ["T. Test", "12345678"]] } }, /listed twice/],
     [{ ...good, authors: { "10.0000/imported": ["A B"] } }, /wrote none of the papers/],
+    [{ ...good, pending: ["10.0000/test.1"] }, /No authors for the pending paper/],
     [{ ...good, places: { "10.0000/imported": ["東京大学", "東京大学"] } }, /Duplicate institution/],
     [{ ...good, places: { "10.0000/imported": ["どこか大学"] } }, /Unknown label/],
     [{ ...good, researchers: { 123: person } }, /Invalid researcher number/],

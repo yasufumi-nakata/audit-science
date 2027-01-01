@@ -15,8 +15,9 @@ const first = sort.value;
 
 const amount = row => Number(row.dataset.amount) || 0;
 const position = row => [...place.options].findIndex(option => option.value === row.dataset.place);
-// Papers with a finding from this source come first.
-const from = source => (a, b) => b.dataset.by.split("|").includes(source) - a.dataset.by.split("|").includes(source);
+// Papers with a finding from a source that passes the test come first.
+const from = test => (a, b) => b.dataset.by.split("|").some(test) - a.dataset.by.split("|").some(test);
+const [audit, own] = ["Audit Science", "Paper Audit’s own"].map(source => name => name === source);
 // Array.sort is stable, so rows that tie keep the page's own order.
 const orders = {
   page: () => 0,
@@ -25,8 +26,9 @@ const orders = {
   most: (a, b) => amount(b) - amount(a),
   // Rows without a known amount come last either way.
   least: (a, b) => !amount(a) - !amount(b) || amount(a) - amount(b),
-  audit: from("audit"),
-  own: from("own"),
+  audit: from(audit),
+  own: from(own),
+  outside: from(name => name && !audit(name) && !own(name)),
   place: (a, b) => position(a) - position(b) || amount(b) - amount(a),
   name: (a, b) => a.dataset.name.localeCompare(b.dataset.name, "en")
 };
@@ -65,12 +67,14 @@ function show() {
 }
 
 // With a funder chosen, add up that funder's projects only, not everything the papers name.
+// Several papers can name one project. Its number makes it count once.
 function showTotal(matches, ja) {
   const { value, selectedOptions } = form.elements.funder;
-  const parts = matches.flatMap(row => row.dataset.parts.split("|").map(part => part.split(":")))
+  const parts = matches.flatMap(row => row.dataset.parts.split("|").filter(Boolean).map(part => part.split(":")))
     .filter(([name]) => !value || name === value);
-  const total = parts.reduce((sum, [, amount]) => sum + Number(amount), 0);
-  const projects = parts.reduce((sum, [, , count]) => sum + Number(count), 0);
+  const amounts = new Map(parts.map(([, amount, project]) => [project, Number(amount)]));
+  const total = [...amounts.values()].reduce((sum, amount) => sum + amount, 0);
+  const projects = amounts.size;
   const of = value ? selectedOptions[0].textContent + (ja ? "：" : ": ") : "";
   byId("funding-total").textContent = of + (!projects ? (ja ? "分かっている予算額はありません" : "No known budgets")
     : ja ? `予算額が公表されている${projects}課題の合計 ${yen(total, "ja")}`

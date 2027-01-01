@@ -261,6 +261,10 @@ h2 + .filters { margin-top: 18px; }
 .rows article h3 { font-size: 26px; line-height: 1.25; }
 .tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
 .tags li { padding: 3px 9px; border: 1px solid var(--rule); border-radius: 4px; color: var(--body); font-size: 13px; }
+/* Who made the finding, and whether anyone has confirmed it: a broken line until then */
+.tags .source { border-color: transparent; background: #2b2932; color: var(--ink); font-weight: 600; }
+.tags .open { border-color: #716d76; border-style: dashed; }
+.tags .confirmed { border-color: var(--ink); color: var(--ink); }
 .tags .alert { border-color: var(--accent); color: var(--accent); }
 .tags a { display: inline; margin: 0; font-size: inherit; }
 .review-page .budget { margin-top: 18px; color: var(--muted); font-size: 15px; }
@@ -397,6 +401,7 @@ a.money:hover b, a.money:hover > span { text-decoration: underline; text-underli
 .grid-scroll { overflow-x: auto; }
 .grid th:not(:first-child), .grid td { text-align: left; }
 .figure.grid tbody td { color: var(--muted); font: 400 13px/1.45 var(--sans); }
+.figure.grid .phrases th:first-child { padding-right: 8px; }
 .figure.grid td.key { background: rgb(255 98 60 / .14); color: var(--ink); box-shadow: inset 2px 0 var(--b); }
 /* records */
 .curves .pane svg { height: 96px; border-bottom: 1px solid var(--rule); overflow: visible; }
@@ -485,6 +490,8 @@ a.money:hover b, a.money:hover > span { text-decoration: underline; text-underli
   .figure { padding: 15px 14px 14px; }
   .panes { gap: 8px; }
   .pane, .figure thead th, .figure tbody td, .figure td b { font-size: 12px; }
+  .figure.grid .phrases :is(th, td) { padding-left: 8px; overflow-wrap: normal; word-break: normal; }
+  .figure.grid .phrases th:first-child { padding-left: 0; font-size: 12px; }
   .curves .pane svg { height: 74px; }
   .middle li b { font-size: 13px; }
   .score a { grid-template-columns: 1fr 1fr; gap: 6px 20px; }

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { prepareReviews } from "../../../../scripts/build.js";
 
 const paperKeys = new Set(["id", "doi", "title", "journal", "year", "reviewer", "reviewed", "checked", "notice", "findings"]);
-const findingKeys = new Set(["title", "summary", "title_ja", "summary_ja", "issue", "effect", "audit", "own"]);
+const findingKeys = new Set(["title", "summary", "title_ja", "summary_ja", "issue", "effect", "audit", "own", "outside", "source", "status", "dated", "url", "by"]);
 
 function checkFields(value, allowed, path) {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
@@ -30,9 +30,9 @@ function validate(input) {
   } catch (error) {
     if (error.message.startsWith("Duplicate DOI")) throw new Error("入力内で DOI が重複しています。");
     if (error.message.startsWith("Duplicate page ID")) throw new Error("入力内でページ ID が重複しています。");
-    if (error.message.startsWith("Duplicate Audit Science finding")) throw new Error("入力内で Audit Science の指摘の番号が重複しています。");
+    if (error.message.startsWith("Duplicate finding")) throw new Error("入力内で指摘の番号が重複しています。");
     const path = error.message.match(/reviews\[\d+\](?:\.[a-z_]+(?:\[\d+\])?)*/i)?.[0] ?? "入力";
-    if (error.message.startsWith("Invalid review date")) throw new Error(`${path}.reviewed は実在する日付（YYYY-MM-DD）にしてください。`);
+    if (error.message.startsWith("Invalid date")) throw new Error(`${path} は実在する日付（YYYY-MM-DD）にしてください。`);
     if (error.message.startsWith("Invalid publication year")) throw new Error(`${path}.year は4桁で指定してください。`);
     if (error.message.startsWith("Invalid DOI")) throw new Error(`${path}.doi の形式を確認してください。`);
     if (error.message.startsWith("Invalid page ID")) throw new Error(`${path}.id は公開 URL に使えない形式です。`);

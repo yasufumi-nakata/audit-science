@@ -1,13 +1,16 @@
-// The figure of each finding, by its Audit Science number, or by "own-" and its number for Paper Audit's own. scripts/figure.js draws them.
+// The figure of each finding, by its Audit Science number, by "own-" and its number for Paper Audit's own, or by "outside-" and its
+// number for another source. scripts/figure.js draws them.
 // Numbers come from the evidence that Audit Science published with the finding, or from the figures and data files of the paper.
-// For Paper Audit's own findings they always come from the paper. Nothing is estimated unless "note" says so.
+// For Paper Audit's own findings they always come from the paper, and for those of other sources from the source, the paper and its
+// corrections. Nothing is estimated unless "note" says so.
 // A text is a string that reads the same in both languages, or [English, Japanese].
 //
 // Every figure has "type" and "title". Optional: "count" ({ n, of, text }) and "note" (limits of the figure).
 //   pairs   Values that share digits. rows: [name, A, B], or [name, A, B, true] to show the sum in place of the step.
 //           "all" lists every step.
 //   image   A drawing of how picture B lies on picture A, in place of the pictures. size: [width, height] in pixels.
-//           "matrix" takes B's pixels to A's. "crop" is a box [x, y, width, height]. scene: cells, fibres, vessels, dish or bands.
+//           "matrix" takes B's pixels to A's. "crop" is a box [x, y, width, height]. scene: cells, fibres, vessels, dish, bands or blot.
+//           "see" says where the pictures are, if not in the original finding.
 //   curves  Records drawn next to each other and on top of each other. Heights run from 0 to 100, evenly spaced over "x" (0 to 100),
 //           or are [x, height]. "fit" is [scale, right, up], which lays B on A. B is drawn from A unless "b" gives its own heights.
 //           "points: true" draws dots, for values without an order.
@@ -16,7 +19,7 @@
 //   runs    Stretches of one record that appear again. links: [from, to, from, to, label] on the top and the bottom track.
 //   rule    One calculation that turns the first value into the second.
 //   bars    Parts of a whole. "keys" shows values on a row of number keys.
-//   grid    A table. Cells with "key" follow a rule.
+//   grid    A table. Cells with "key" follow a rule. "phrases: true" is for cells that hold phrases.
 export const figures = {
   35: {
     type: "pairs",
@@ -645,5 +648,151 @@ export const figures = {
       ["Set 4", "94.28", "84.62", "93.50", { key: "87.54" }]
     ],
     note: ["Worked out with the 16 brain-dead patients as positive and the 37 comatose ones as negative. The other way round gives 86.55, 85.41, 90.27 and 91.36, which do not match either.", "脳死16人を陽性、昏睡37人を陰性として計算しました。逆にしても86.55、85.41、90.27、91.36で、合いません。"]
+  },
+  "outside-1": {
+    type: "grid",
+    title: ["What the university found, and what the correction changed", "大学の認定と、訂正で変わった点"],
+    head: ["Panel", "図"],
+    columns: [["University, 2017", "大学（2017年）"], ["Correction, 2018", "訂正（2018年）"], ["Signal (%)", "信号（%）"]],
+    rows: [
+      ["2e", { key: ["Image and graph from different strains", "写真とグラフで株が違う"] }, ["Graph replaced", "グラフを差し替え"], "51 → 42"],
+      ["3d", { key: ["Image and graph from different strains", "写真とグラフで株が違う"] }, ["Graph replaced", "グラフを差し替え"], "56 → 53"],
+      ["2f", ["Not in the public documents", "公表資料に記載なし"], ["Graph replaced, same reason", "同じ理由でグラフを差し替え"], "95 → 101"],
+      ["4a", ["Not in the public documents", "公表資料に記載なし"], ["Blot replaced", "ブロットを差し替え"], "–"]
+    ],
+    phrases: true,
+    note: ["Signal: the second strain as a percentage of the first, before and after the correction. The earlier values were read off the bars.", "信号は、1番目の株を100としたときの2番目の株の強さで、訂正前と訂正後の値です。訂正前の値は、棒の高さから読み取りました。"]
+  },
+  "outside-2": {
+    type: "bars",
+    title: ["The 12 graphs of Fig. 3A", "図3A の12のグラフ"],
+    names: [["a", ["Experiment done", "実験あり"]], ["b", ["Shown without an experiment", "実験なしで結果を掲載"]]],
+    rows: [
+      { name: ["Graphs", "グラフ"], parts: [["a", 10], ["b", 2]], total: "2 / 12" }
+    ],
+    max: 12,
+    note: ["The university also found control values that had never been entered or had been copied from other data.", "大学は、対照の値の一部が未入力だったことや、他のデータから写されていたことも認定しています。"]
+  },
+  "outside-3": {
+    type: "grid",
+    title: ["What the university found, and what the correction changed", "大学の認定と、訂正で変わった点"],
+    head: ["Blot", "ブロット"],
+    columns: [["University, 2017", "大学（2017年）"], ["Correction, 2018", "訂正（2018年）"]],
+    rows: [
+      [["3g: CAP-H", "3g：CAP-H"], { key: ["Contents erased, background coloured", "写っていたものを消去、背景を着色"] }, ["Faint bands now show in 3 lanes that looked empty", "空に見えた3レーンに、薄いバンドが現れた"]],
+      [["3e: tubulin", "3e：チューブリン"], ["Not in the public documents", "公表資料に記載なし"], ["Faint bands now show in 3 lanes that looked empty", "空に見えた3レーンに、薄いバンドが現れた"]],
+      [["5a: Cdc13", "5a：Cdc13"], ["Not in the public documents", "公表資料に記載なし"], ["Faint bands now show at 60 and 75 min", "60分と75分に、薄いバンドが現れた"]],
+      [["Suppl. 16: H2A.Z, actin", "補足図16：H2A.Z、アクチン"], ["Not in the public documents", "公表資料に記載なし"], ["Wrong blots replaced", "別のブロットだったため差し替え"]]
+    ],
+    phrases: true,
+    note: ["The lanes were counted for this site on the published and the corrected images, which the correction shows side by side.", "レーンの数は、訂正に並べて載っている訂正前後の画像を見て、このサイトで数えました。"]
+  },
+  "outside-4": {
+    type: "grid",
+    title: ["Two blots of PARP, caspase-9 and β-actin", "PARP、カスパーゼ9、βアクチンの2つのブロット"],
+    head: ["Panel", "図"],
+    columns: [["Notebook", "ノート"], ["Original", "元画像"]],
+    rows: [
+      [["1d: after 24 h with lidocaine", "1d：リドカイン24時間後"], { key: ["None", "なし"] }, { key: ["None", "なし"] }],
+      [["3d: with and without N-acetyl cysteine", "3d：N-アセチルシステインの有無"], { key: ["None", "なし"] }, { key: ["None", "なし"] }]
+    ],
+    phrases: true
+  },
+  "outside-5": {
+    type: "grid",
+    title: ["Figures of this paper found in two investigations", "2回の調査で認定された、この論文の図"],
+    head: ["Published", "公表"],
+    columns: [["Figure", "図"], ["What the university found", "大学の認定"]],
+    rows: [
+      ["2022", ["Two figures, not named", "2点（番号は非公表）"], ["Fabrication or falsification", "捏造または改ざん"]],
+      ["2026", "1C", { key: ["Falsification: part of the image deleted", "改ざん：画像の一部を削除"] }],
+      ["2026", "5C", { key: ["Falsification: part of the image deleted, and a signal position that is not genuine", "改ざん：画像の一部を削除し、真正でないシグナル位置を適用"] }]
+    ],
+    phrases: true
+  },
+  "outside-6": {
+    type: "grid",
+    title: ["Three figures found in the investigation published in 2022", "2022年公表の調査で認定された図3点"],
+    head: ["Figure", "図"],
+    columns: [["What the university found", "大学の認定"]],
+    rows: [
+      ["2B", { key: ["Fabrication. The NdhK band of the crr6 plants is not in the original image. Another image was inserted.", "捏造。crr6 の NdhK のバンドは元の画像になく、別の画像が挿入されている"] }],
+      [["Two more", "ほか2点"], ["Fabrication or falsification. The public documents do not name the figures.", "捏造または改ざん。図の番号は公表資料にない"]]
+    ],
+    phrases: true,
+    note: ["The second investigation, published in 2026, lists no new finding for this paper.", "2026年公表の再調査では、この論文に新しい認定はありません。"]
+  },
+  "outside-7": {
+    type: "grid",
+    title: ["The two panels, and what was done about them", "2つの図と、その後の対応"],
+    head: ["Panel", "図"],
+    columns: [["University", "大学の認定"], ["What followed", "その後"]],
+    rows: [
+      [["2A: treatment of the mice", "2A：マウスの処置"], { key: ["Conditions not as reported", "条件が論文と違う"] }, ["Left as printed", "変更なし"]],
+      [["2B: images of the colon", "2B：大腸の画像"], { key: ["Conditions not as reported", "条件が論文と違う"] }, ["Replaced in June 2025, after the experiment was repeated under the conditions of 2A", "2A の条件で実験をやり直し、2025年6月に差し替え"]]
+    ],
+    phrases: true,
+    note: ["The university will advise the authors to request another correction, one that gives its finding as the reason. Its document does not say which condition was different.", "大学は、この認定を理由とする訂正を改めて申請するよう勧告するとしています。どの条件が違っていたかは、大学の資料に書かれていません。"]
+  },
+  "outside-8": {
+    type: "image",
+    title: ["Migrated 5637 cells in Fig. 2H", "図2H の、移動した 5637 細胞"],
+    a: { name: ["JPH203, 10 µM", "JPH203 10 µM"], size: [118, 86] },
+    b: { name: ["JPH203, 20 µM", "JPH203 20 µM"], size: [118, 86] },
+    together: ["B on A, moved up and a little to the left", "B を上と、少し左にずらして A に重ねる"],
+    matrix: [1, 0, 0, 1, -7, -21],
+    see: ["See the paper for those.", "実際の画像は論文で見られます。"],
+    note: ["The university did not say which photographs overlap. This position was measured for this site on the published figure: the two share about 70% of the view.", "どの写真が重なるかは、大学の資料に書かれていません。この位置は、掲載された図を使ってこのサイトで測ったもので、視野の約70%が共通です。"]
+  },
+  "outside-9": {
+    type: "image",
+    title: ["The 4F2hc blots of two cell lines in Fig. 1", "図1の、2つの細胞株の 4F2hc のブロット"],
+    a: { name: ["Fig. 1C: C4-2 cells", "図1C：C4-2 細胞"], size: [192, 28] },
+    b: { name: ["Fig. 1D: DU145 cells", "図1D：DU145 細胞"], size: [192, 28] },
+    together: ["B on A, turned upside down", "B を上下逆にして A に重ねる"],
+    matrix: [1, 0, 0, -1, 0, 28],
+    scene: "blot",
+    see: ["The authors’ correction shows the original panel.", "元の図は、著者の訂正に載っています。"]
+  },
+  "outside-10": {
+    type: "runs",
+    title: ["The ten lanes of Fig. 1a, and the two pairs that look the same", "図1a の10本のレーンと、同じに見える2組"],
+    rows: [
+      { top: ["Lanes 1 to 10", "レーン1〜10"], bottom: ["The same ten lanes", "同じ10本のレーン"], range: [0, 10], ends: [["Lane 1", "レーン1"], ["Lane 10", "レーン10"]], links: [[0, 1, 4, 5, ["1 and 5", "1と5"]], [5, 6, 9, 10, ["6 and 10", "6と10"]]] }
+    ]
+  },
+  "outside-11": {
+    type: "grid",
+    title: ["Fusobacterium DNA in cancers and in adenomas (pg/ng)", "がんと腺腫の、フソバクテリウムの DNA 量（pg/ng）"],
+    head: ["Samples", "検体"],
+    columns: [["Cancer, mean", "がんの平均"], ["Adenoma, mean", "腺腫の平均"], ["P value", "P 値"]],
+    rows: [
+      [["All 336", "336検体すべて"], { key: "5.49" }, { key: "0.28" }, "0.97"],
+      [["123 with the bacterium", "菌が出た123検体"], "15.32", "0.63", { key: "0.003" }]
+    ],
+    note: ["The marked cells are the values that the paper puts together. The others were worked out from its Supplementary Tables S1 and S2 with the same Mann–Whitney test.", "印のあるマスが、論文が一緒に示している値です。残りは、補足表1と2のデータに、論文と同じマン・ホイットニー検定を使って計算しました。"]
+  },
+  "outside-12": {
+    type: "bars",
+    title: ["Table 1: shape of the differentiated cancers, five patients in each group", "表1：分化型胃がんの形（各群5人）"],
+    names: [["b", ["Depressed type", "陥凹型"]], ["a", ["Other types", "ほかの型"]]],
+    rows: [
+      { name: ["After eradication", "除菌後"], parts: [["b", 3], ["a", 2]], total: "3 / 5" },
+      { name: ["H. pylori present", "ピロリ菌あり"], parts: [["b", 1], ["a", 4]], total: "1 / 5" }
+    ],
+    max: 5,
+    note: ["The paper prints P = 0.027. Fisher’s exact test on these counts gives P = 0.52. No split of five against five gives 0.027.", "論文の値は P = 0.027 です。この人数でフィッシャーの正確検定をすると P = 0.52 になります。5人対5人では、どう分かれても0.027にはなりません。"]
+  },
+  "outside-13": {
+    type: "grid",
+    title: ["Table 4: average error of the predicted clearance", "表4：予測したクリアランスの平均誤差"],
+    head: ["Number added", "足す数"],
+    columns: [["Patients", "患者"], ["Average error", "平均誤差"]],
+    rows: [
+      [["25, usual formula", "25（従来）"], ["The 21 patients", "21人"], "14.3%"],
+      [["15, new formula", "15（新）"], ["The same 21, used to choose 15", "同じ21人（15を選ぶのに使用）"], "−0.1%"],
+      [["15, new formula", "15（新）"], ["Other patients", "別の患者"], { key: ["Not tested", "確かめていない"] }]
+    ],
+    phrases: true
   }
 };

@@ -173,11 +173,21 @@ const scenes = {
       const wide = w * (.05 + random() * .025), high = h * (.14 + random() * .22);
       return `<rect x="${round(x0 + w * (.114 + i * .0965) - wide / 2, 1)}" y="${round(y0 + h * .5 - high / 2, 1)}" width="${round(wide, 1)}" height="${round(high, 1)}" rx="${round(high * .3, 1)}"/>`;
     }).join("");
+  },
+  // Three lanes with two bands each, fainter to the right. The upper and the lower bands differ, so a flip shows.
+  blot([x0, y0, x1, y1]) {
+    const w = x1 - x0, h = y1 - y0;
+    return [[.17, .3, .3], [.5, .1, .22], [.83, .07, .05]].flatMap(([x, upper, lower]) => [[.3, upper], [.7, lower]].map(([y, high]) =>
+      `<rect x="${round(x0 + w * (x - .12), 1)}" y="${round(y0 + h * (y - high / 2), 1)}" width="${round(w * .24, 1)}" height="${round(h * high, 1)}" rx="${round(h * high * .3, 1)}"/>`)).join("");
   }
 };
 
-function image({ a, b, together, matrix, scene = "cells" }, number) {
+// Where the real pictures are, unless a figure says so itself in "see".
+const elsewhere = ["See the original finding for those.", "実際の画像は元の指摘で見られます。"];
+
+function image({ a, b, together, matrix, scene = "cells", see = elsewhere }, number) {
   const [sizeA, sizeB] = [a, b].map(({ size }) => numbers(size, "size", 2));
+  const where = list(see, "see", 2);
   const onA = numbers(matrix, "matrix", 6);
   const onB = invert(onA);
   const frameB = corners(sizeB).map(point => apply(onA, point));
@@ -209,7 +219,7 @@ function image({ a, b, together, matrix, scene = "cells" }, number) {
   const overlay = `<svg viewBox="${[x0 - wide * .02, y0 - high * .02, wide * 1.04, high * 1.04].map(value => round(value))}" aria-hidden="true">
         ${nested(sizeA, useA)}${frame(a, "a")}
         <g class="move" transform="matrix(${onA})" style="--from:matrix(${from})"><svg width="${sizeB[0]}" height="${sizeB[1]}" viewBox="0 0 ${sizeB}">${useB(wide / zoom)}</svg>${frame(b, "b")}</g></svg>`;
-  return `<div class="schematic">${both("Drawing, not the actual images. See the original finding for those.", "模式図です。実際の画像は元の指摘で見られます。")}</div>
+  return `<div class="schematic">${say([`Drawing, not the actual images. ${where[0]}`, `模式図です。${where[1]}`])}</div>
     <svg class="symbols" aria-hidden="true"><g id="${id}">${scenes[scene](area, unit, randomFrom(number))}</g></svg>
     <div class="panes${w > h * 3 ? " strips" : ""}">${pane(single(a, shared(frameB) + useA, "a"), "a", a.name)}${pane(single(b, shared(corners(sizeA).map(point => apply(onB, point))) + useB(w), "b"), "b", b.name)}${pane(overlay, "", together)}</div>`;
 }
@@ -291,8 +301,9 @@ function rule({ from, to, rows }) {
 
 // ---- grid: a table whose marked cells follow a rule
 
-function grid({ head, columns, rows }) {
-  return `<div class="grid-scroll"><table><thead><tr><th scope="col">${say(head)}</th>${list(columns, "columns").map(name => `<th scope="col">${say(name)}</th>`).join("")}</tr></thead>
+// "phrases" is for cells that hold phrases, not values. On a phone they break like text instead of pushing the table off the screen.
+function grid({ head, columns, rows, phrases }) {
+  return `<div class="grid-scroll"><table${phrases ? ' class="phrases"' : ""}><thead><tr><th scope="col">${say(head)}</th>${list(columns, "columns").map(name => `<th scope="col">${say(name)}</th>`).join("")}</tr></thead>
       <tbody>${list(rows, "rows").map(([name, ...cells]) => `<tr><th scope="row">${say(name)}</th>${list(cells, "cells", columns.length).map(cell => cell.key ? `<td class="key">${say(cell.key)}</td>` : `<td>${say(cell)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 }
 
@@ -304,7 +315,7 @@ function counted({ n, of, text }) {
   return `<div class="count"><b>${show(n)}<small> / ${show(of)}</small></b><span class="meter"><i style="width:${round(100 * n / of)}%"></i></span><span>${say(text)}</span></div>`;
 }
 
-// number is the Audit Science finding. extra is HTML for the foot of the figure.
+// number is the key in figures.js. extra is HTML for the foot of the figure.
 export function drawFigure(number, figure, extra = "") {
   if (!Object.hasOwn(types, figure?.type)) throw new Error(`Figure ${number}: unknown type`);
   try {

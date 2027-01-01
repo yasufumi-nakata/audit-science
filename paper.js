@@ -1,18 +1,19 @@
 import { figures } from "./figures.js";
 import { reviews } from "./reviews.js";
-import { effectNames, figureKey, funderNames, issueNames, noticeNames } from "./labels.js";
+import { effectNames, figureKey, funderNames, isOpen, issueNames, noticeNames, sourceNames, sourceText, statusNames } from "./labels.js";
 import { within, yen } from "./money.js";
 
 const byId = id => document.getElementById(id);
 const query = byId("q");
 const journal = byId("journal");
 const source = byId("source");
+const status = byId("status");
 const issue = byId("issue");
 const effect = byId("effect");
 const place = byId("place");
 const amount = byId("amount");
 const sort = byId("sort");
-const filters = [journal, place, source, issue, effect, amount];
+const filters = [journal, place, source, status, issue, effect, amount];
 const rank = byId("rank");
 const clear = byId("clear");
 const empty = byId("empty");
@@ -28,9 +29,11 @@ byId("paper-count").textContent = count(reviews.length);
 byId("finding-count").textContent = count(findings.length);
 
 // One row per group: its papers, how many of them have public funding, its findings and the known budgets.
+// A project that several papers name counts once, by its number.
 function group(name, label, link, papers, found) {
   const funded = papers.filter(paper => paper.funders);
-  return {name, label, link, papers: papers.length, funded: funded.length, found, budget: funded.reduce((sum, paper) => sum + paper.budget, 0)};
+  const projects = Object.assign({}, ...funded.map(paper => paper.projects));
+  return {name, label, link, papers: papers.length, funded: funded.length, found, budget: Object.values(projects).reduce((sum, amount) => sum + amount, 0)};
 }
 const journals = [...new Set(reviews.map(paper => paper.journal))].sort().map(name => {
   const papers = reviews.filter(paper => paper.journal === name);
@@ -73,17 +76,16 @@ function showScorecard() {
 if (reviews.length) byId("method-status").hidden = true;
 else byId("ranking").hidden = true;
 for (const {name, found} of journals) if (found) journal.add(new Option(name, name));
-for (const [select, names, key] of [[issue, issueNames, "issue"], [effect, effectNames, "effect"]]) {
+for (const [select, names, key] of [[source, sourceNames, "source"], [status, statusNames, "status"], [issue, issueNames, "issue"], [effect, effectNames, "effect"]]) {
   for (const name of Object.keys(names).filter(name => findings.some(({finding}) => finding[key] === name))) {
     const option = new Option(name, name);
     // lang.js shows this text in Japanese.
     option.dataset.ja = names[name];
     select.add(option);
   }
-  select.hidden = select.length === 1;
+  // "All" and one more leave nothing to choose.
+  select.hidden = select.length < 3;
 }
-// Without findings of its own, the site has one source and nothing to choose.
-source.hidden = !findings.some(({finding}) => finding.own);
 byId("filters").hidden = !findings.length;
 byId("random").hidden = findings.length < 2;
 
@@ -95,16 +97,17 @@ function element(name, content, properties = {}) {
 
 function findingEntry({paper, finding, number}) {
   const page = "papers/" + paper.id + "/";
-  const tags = [[finding.issue, issueNames], [finding.effect, effectNames]].filter(([name]) => name)
-    .map(([name, names]) => element("li", tr(name, names[name])));
-  if (paper.notice) {
-    const {type, doi} = paper.notice;
+  const tags = [[finding.source, sourceNames, "source"], [finding.status, statusNames, finding.status && isOpen(finding.status) ? "open" : "confirmed"],
+    [finding.issue, issueNames], [finding.effect, effectNames]].filter(([name]) => name)
+    .map(([name, names, className = ""]) => element("li", tr(name, names[name]), {className}));
+  for (const {type, doi} of paper.notices) {
     const link = element("a", tr(type, noticeNames[type]) + " ↗", {href: "https://doi.org/" + doi});
     tags.push(element("li", link, {className: "alert"}));
   }
   const links = [
     finding.audit && element("a", tr(`Audit Science finding ${finding.audit} ↗`, `Audit Science の指摘 ${finding.audit} ↗`), {href: "https://audit.science/finding/" + finding.audit}),
     finding.own && element("span", tr(`Paper Audit’s own finding ${finding.own}`, `Paper Audit 自身の指摘 ${finding.own}`)),
+    finding.outside && element("a", tr(...sourceText(finding)), {href: finding.url}),
     // A figure names the funding itself.
     paper.funders && !figureOf(finding) && element("a", tr("Funding: " + paper.funders.join(", "), "資金：" + paper.funders.map(name => funderNames[name]).join("、")) + " ↗", {href: page + "#funding"})
   ].filter(Boolean);
@@ -125,15 +128,15 @@ function showResults() {
   const words = query.value.toLowerCase().trim().split(/\s+/);
   const matches = findings.filter(({paper, finding}) => {
     if (journal.value && journal.value !== paper.journal) return false;
-    // The values are the fields that hold a finding's number: "audit" or "own".
-    if (source.value && !finding[source.value]) return false;
+    if (source.value && source.value !== finding.source) return false;
+    if (status.value && status.value !== finding.status) return false;
     if (issue.value && issue.value !== finding.issue) return false;
     if (effect.value && effect.value !== finding.effect) return false;
     if (place.value && !paper.places.includes(place.value)) return false;
     // "none" is for papers without public funding. A budget of 0 is not known.
     if (amount.value && (amount.value === "none" ? paper.funders : !within(paper.budget, amount.value))) return false;
     const text = [paper.title, paper.journal, paper.doi, paper.year, finding.title, finding.summary, finding.title_ja, finding.summary_ja,
-      finding.audit, finding.own && "paper audit own", ...(paper.funders ?? []).flatMap(name => [name, funderNames[name]])].join(" ").toLowerCase();
+      finding.audit, finding.source, sourceNames[finding.source], finding.by, finding.status, statusNames[finding.status], ...(paper.funders ?? []).flatMap(name => [name, funderNames[name]])].join(" ").toLowerCase();
     return words.every(word => text.includes(word));
   });
   // Papers without a known budget come last either way.
@@ -144,8 +147,7 @@ function showResults() {
     most: (a,b) => budget(b) - budget(a),
     least: (a,b) => !budget(a) - !budget(b) || budget(a) - budget(b),
     // By who made the finding, with the newest first in each group.
-    audit: (a,b) => !a.finding.audit - !b.finding.audit || b.paper.year - a.paper.year,
-    own: (a,b) => !a.finding.own - !b.finding.own || b.paper.year - a.paper.year
+    ...Object.fromEntries(["audit", "own", "outside"].map(key => [key, (a,b) => !a.finding[key] - !b.finding[key] || b.paper.year - a.paper.year]))
   }[sort.value]);
   byId("results").replaceChildren(...(all ? matches : matches.slice(0, first)).map(findingEntry));
   const rest = all ? 0 : matches.length - first;
@@ -181,9 +183,7 @@ function route() {
     query.value = "";
     for (const select of filters) select.value = "";
     const chosen = new URLSearchParams(options);
-    journal.value = chosen.get("journal") || "";
-    effect.value = chosen.get("effect") || "";
-    source.value = chosen.get("source") || "";
+    for (const select of [journal, effect, source, status]) select.value = chosen.get(select.id) || "";
     all = false;
     showResults();
   }

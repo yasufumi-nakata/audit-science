@@ -7,23 +7,7 @@ export const checked = "2026-12-30";
 // so check the ORCID iD, the institution and the co-authors. Give the institution for one person, or false for different people.
 export const samePerson = {
   "Hua-Chuan Zheng": ["Affiliated Hospital of Chengde Medical University", "承徳医学院附属病院"],
-  "Hang Xue": ["Affiliated Hospital of Chengde Medical University", "承徳医学院附属病院"],
-  "Yuya Yamagishi": ["The University of Tokyo", "東京大学"],
-  "Takeshi Sakuno": ["The University of Tokyo", "東京大学"],
-  "Yoshinori Watanabe": ["The University of Tokyo", "東京大学"],
-  "Lianwei Peng": ["Kyoto University", "京都大学"],
-  "Toshiharu Shikanai": ["Kyoto University", "京都大学"],
-  "Maihulan Maimaiti": ["Chiba University", "千葉大学"],
-  "Shinichi Sakamoto": ["Chiba University", "千葉大学"],
-  "Masahiro Sugiura": ["Chiba University", "千葉大学"],
-  "Yusuke Imamura": ["Chiba University", "千葉大学"],
-  "Keisuke Ando": ["Chiba University", "千葉大学"],
-  "Minhui Xu": ["Chiba University", "千葉大学"],
-  "Atsushi Kaneda": ["Chiba University", "千葉大学"],
-  "Yuzuru Ikehara": ["Chiba University", "千葉大学"],
-  "Naohiko Anzai": ["Chiba University", "千葉大学"],
-  "Tomohiko Ichikawa": ["Chiba University", "千葉大学"],
-  "Yoshikatsu Kanai": ["The University of Osaka", "大阪大学"]
+  "Hang Xue": ["Affiliated Hospital of Chengde Medical University", "承徳医学院附属病院"]
 };
 
 export const authors = {
@@ -99,34 +83,14 @@ export const authors = {
   "10.1084/jem.20020170": ["Ryutaro Hirasawa", ["Ritsuko Shimizu", "40226262"], ["Satoru Takahashi", "50271896"], "Mitsujiro Osawa", "Shu Takayanagi", "Yuko Kato", ["Masafumi Onodera", "10334062"], ["Naoko Minegishi", "40271895"], ["Masayuki Yamamoto", "50166823"], ["Katashi Fukao", "50091921"], ["Hideki Taniguchi", "70292555"], ["Hiromitsu Nakauchi", "40175485"], ["Atsushi Iwama", "70244126"]],
   "10.1159/000543645": ["Masaaki Kodama", "Manami Oda", "Kazuhiro Mizukami", "Ryo Ogawa", "Yuka Hirashita", "Masahide Fukuda", "Kazuhisa Okamoto", "Kensuke Fukuda", "Takafumi Fuchino", "Sotaro Ozaka", "Tadayoshi Okimoto", "Hisanori Abe", "Kazumi Inaba", "Masanori Tokoro", "Keiko Arita", "Hidefumi Nishikiori", "Takashi Abe", "Takayuki Nagai", "Satoshi Yamashita", "Kazunari Murakami"],
   "10.1158/2767-9764.CRC-23-0179": ["Koki Takeda", "Minoru Koi", "Yoshiki Okita", "Sija Sajibu", "Temitope O. Keku", "John M. Carethers"],
-  "10.1126/sciadv.abj6895": ["Yukako Oda", "Chisato Takahashi", "Shota Harada", "Shun Nakamura", "Daxiao Sun", "Kazumi Kiso", "Yuko Urata", "Hitoshi Miyachi", "Yoshinori Fujiyoshi", "Alf Honigmann", "Seiichi Uchida", "Yasushi Ishihama", "Fumiko Toyoshima"],
-  "10.1038/s41598-021-90748-9": ["Maihulan Maimaiti", "Shinichi Sakamoto", "Masahiro Sugiura", "Manato Kanesaka", "Ayumi Fujimoto", "Keisuke Matsusaka", "Minhui Xu", "Keisuke Ando", "Shinpei Saito", "Ken Wakai", "Yusuke Imamura", "Keiichi Nakayama", "Yoshikatsu Kanai", "Atsushi Kaneda", "Yuzuru Ikehara", "Jun-Ichiro Ikeda", "Naohiko Anzai", "Tomohiko Ichikawa"],
-  "10.1038/s41598-020-58136-x": ["Maihulan Maimaiti", "Shinichi Sakamoto", "Yasutaka Yamada", "Masahiro Sugiura", "Junryo Rii", "Nobuyoshi Takeuchi", "Yusuke Imamura", "Tomomi Furihata", "Keisuke Ando", "Kosuke Higuchi", "Minhui Xu", "Tomokazu Sazuka", "Kazuyoshi Nakamura", "Atsushi Kaneda", "Yoshikatsu Kanai", "Natasha Kyprianou", "Yuzuru Ikehara", "Naohiko Anzai", "Tomohiko Ichikawa"],
-  "10.1186/s12871-016-0273-3": ["Akihisa Okamoto", "Masahiro Tanaka", "Chisato Sumi", "Kanako Oku", "Munenori Kusunoki", "Kenichiro Nishi", "Yoshiyuki Matsuo", "Keizo Takenaga", "Koh Shingu", "Kiichi Hirota"],
-  "10.1105/tpc.111.090597": ["Lianwei Peng", "Yoichiro Fukao", "Masayuki Fujiwara", "Toshiharu Shikanai"],
-  "10.1038/nature10179": ["Kenji Tada", "Hiroaki Susumu", "Takeshi Sakuno", "Yoshinori Watanabe"],
-  "10.1104/pp.110.171264": ["Lianwei Peng", "Toshiharu Shikanai"],
-  "10.1126/science.1194498": ["Yuya Yamagishi", "Takashi Honda", "Yuji Tanno", "Yoshinori Watanabe"],
-  "10.1111/j.1349-7006.2010.01729.x": ["Tomoya Shimokata", "Yuichi Ando", "Yoshinari Yasuda", "Akinobu Hamada", "Kenji Kawada", "Hideyuki Saito", "Seiichi Matsuo", "Masashi Kondo", "Kazuyoshi Imaizumi", "Yoshinori Hasegawa"],
-  "10.1038/nature07217": ["Yuya Yamagishi", "Takeshi Sakuno", "Mari Shimura", "Yoshinori Watanabe"],
-  "10.1038/34214": ["Hideki Sakahira", "Masato Enari", "Shigekazu Nagata"]
+  "10.1111/j.1349-7006.2010.01729.x": ["Tomoya Shimokata", "Yuichi Ando", "Yoshinari Yasuda", "Akinobu Hamada", "Kenji Kawada", "Hideyuki Saito", "Seiichi Matsuo", "Masashi Kondo", "Kazuyoshi Imaizumi", "Yoshinori Hasegawa"]
 };
 
 // Papers whose authors have not been looked up in KAKEN yet. Their pages say so. Take a paper off once its authors have numbers.
 export const pending = [
   "10.1159/000543645",
   "10.1158/2767-9764.CRC-23-0179",
-  "10.1126/sciadv.abj6895",
-  "10.1038/s41598-021-90748-9",
-  "10.1038/s41598-020-58136-x",
-  "10.1186/s12871-016-0273-3",
-  "10.1105/tpc.111.090597",
-  "10.1038/nature10179",
-  "10.1104/pp.110.171264",
-  "10.1126/science.1194498",
-  "10.1111/j.1349-7006.2010.01729.x",
-  "10.1038/nature07217",
-  "10.1038/34214"
+  "10.1111/j.1349-7006.2010.01729.x"
 ];
 
 // The Japanese institutions that each paper names, for the filters.
@@ -203,17 +167,7 @@ export const places = {
   "10.1084/jem.20020170": ["筑波大学", "東京大学"],
   "10.1159/000543645": ["大分大学", "国立がん研究センター", "あべ胃腸病内視鏡クリニック", "有田胃腸病院", "大分三愛メディカルセンター", "大分県厚生連鶴見病院"],
   "10.1158/2767-9764.CRC-23-0179": ["三重大学"],
-  "10.1126/sciadv.abj6895": ["京都大学", "同志社女子大学", "九州大学", "東京医科歯科大学", "CeSPIA"],
-  "10.1038/s41598-021-90748-9": ["千葉大学", "大阪大学", "九州大学"],
-  "10.1038/s41598-020-58136-x": ["千葉大学", "大阪大学"],
-  "10.1186/s12871-016-0273-3": ["関西医科大学", "島根大学"],
-  "10.1105/tpc.111.090597": ["京都大学", "奈良先端科学技術大学院大学"],
-  "10.1038/nature10179": ["東京大学"],
-  "10.1104/pp.110.171264": ["京都大学"],
-  "10.1126/science.1194498": ["東京大学"],
-  "10.1111/j.1349-7006.2010.01729.x": ["名古屋大学", "熊本大学"],
-  "10.1038/nature07217": ["東京大学", "国立国際医療センター"],
-  "10.1038/34214": ["大阪大学", "大阪バイオサイエンス研究所"]
+  "10.1111/j.1349-7006.2010.01729.x": ["名古屋大学", "熊本大学"]
 };
 
 // Under each KAKEN researcher number: the name, the latest affiliation in KAKEN with its fiscal year, the projects joined but
@@ -2632,7 +2586,6 @@ export const researchers = {
 export const institutions = {
   "AGC": "AGC",
   "BASFジャパン": "BASF Japan",
-  "CeSPIA": "CeSPIA Inc.",
   "JSR": "JSR",
   "あべ胃腸病内視鏡クリニック": "Abe Gastrointestinal Endoscopic Clinic",
   "がん研究会": "Japanese Foundation for Cancer Research",
@@ -2648,13 +2601,11 @@ export const institutions = {
   "北海道大学": "Hokkaido University",
   "北陸先端科学技術大学院大学": "Japan Advanced Institute of Science and Technology",
   "千葉大学": "Chiba University",
-  "同志社女子大学": "Doshisha Women’s College of Liberal Arts",
   "名古屋大学": "Nagoya University",
   "名古屋市立大学": "Nagoya City University",
   "名城大学": "Meijo University",
   "和歌山県立医科大学": "Wakayama Medical University",
   "国立がん研究センター": "National Cancer Center Japan",
-  "国立国際医療センター": "International Medical Center of Japan",
   "国立成育医療研究センター": "National Center for Child Health and Development",
   "国立精神・神経医療研究センター": "National Center of Neurology and Psychiatry",
   "国立遺伝学研究所": "National Institute of Genetics",
@@ -2667,9 +2618,7 @@ export const institutions = {
   "大分大学": "Oita University",
   "大分県厚生連鶴見病院": "Oita Kouseiren Tsurumi Hospital",
   "大正製薬": "Taisho Pharmaceutical",
-  "大阪バイオサイエンス研究所": "Osaka Bioscience Institute",
   "大阪大学": "The University of Osaka",
-  "奈良先端科学技術大学院大学": "Nara Institute of Science and Technology",
   "実中研": "Central Institute for Experimental Medicine and Life Science",
   "室蘭工業大学": "Muroran Institute of Technology",
   "山梨大学": "University of Yamanashi",
@@ -2720,7 +2669,6 @@ export const institutions = {
   "金沢大学": "Kanazawa University",
   "鈴鹿医療科学大学": "Suzuka University of Medical Science",
   "長崎大学": "Nagasaki University",
-  "関西医科大学": "Kansai Medical University",
   "静岡大学": "Shizuoka University",
   "静岡県立大学": "University of Shizuoka",
   "順天堂大学": "Juntendo University",

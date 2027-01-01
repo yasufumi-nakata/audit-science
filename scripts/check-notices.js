@@ -48,7 +48,7 @@ export function report(found) {
 
 ${found.map(({ paper, kind, doi, source }) => `- **${kind}**：[${paper.title.replace(/[\\`*_[\]<>]/g, "\\$&")}](https://www.yasufumi.net/audit-science/papers/${paper.id}/)（${paper.journal}、${paper.year}年）。告知：${doi ? `https://doi.org/${doi}` : `DOI なし（論文は https://doi.org/${paper.doi}）`}（${source} の記録）`).join("\n")}
 
-告知を読み、どの箇所についてのものかを確かめてから、\`reviews.js\` の \`notice\` に足してください。撤回のときは、論文を外すか、撤回と示して残すかを決めてください。
+告知を読み、どの箇所についてのものかを確かめてから、\`reviews.js\` の \`notice\` に足してください。ほかの出典の指摘（\`outside\`）は、まだ対応がないものだけを載せる決まりなので、外してください。撤回のときは、論文を外すか、撤回と示して残すかを決めてください。
 `;
 }
 

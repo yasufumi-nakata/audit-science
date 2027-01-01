@@ -1,6 +1,6 @@
 import { figures } from "./figures.js";
 import { reviews } from "./reviews.js";
-import { effectNames, figureKey, funderNames, isOpen, issueNames, noticeNames, sourceNames, sourceText, statusNames } from "./labels.js";
+import { effectNames, figureKey, funderNames, issueNames, noticeNames, sourceNames, sourceText, statusNames } from "./labels.js";
 import { within, yen } from "./money.js";
 
 const byId = id => document.getElementById(id);
@@ -14,6 +14,7 @@ const place = byId("place");
 const amount = byId("amount");
 const sort = byId("sort");
 const filters = [journal, place, source, status, issue, effect, amount];
+const fields = [query, ...filters, sort];
 const rank = byId("rank");
 const clear = byId("clear");
 const empty = byId("empty");
@@ -97,7 +98,7 @@ function element(name, content, properties = {}) {
 
 function findingEntry({paper, finding, number}) {
   const page = "papers/" + paper.id + "/";
-  const tags = [[finding.source, sourceNames, "source"], [finding.status, statusNames, finding.status && isOpen(finding.status) ? "open" : "confirmed"],
+  const tags = [[finding.source, sourceNames, "source"], [finding.status, statusNames, "open"],
     [finding.issue, issueNames], [finding.effect, effectNames]].filter(([name]) => name)
     .map(([name, names, className = ""]) => element("li", tr(name, names[name]), {className}));
   for (const {type, doi} of paper.notices) {
@@ -180,11 +181,13 @@ function route() {
   document.querySelector('nav a[href="#' + current + '"]').setAttribute("aria-current", "page");
   setTitle();
   if (overview) {
-    query.value = "";
-    for (const select of filters) select.value = "";
     const chosen = new URLSearchParams(options);
-    for (const select of [journal, effect, source, status]) select.value = chosen.get(select.id) || "";
-    all = false;
+    for (const field of fields) {
+      field.value = chosen.get(field.id) ?? "";
+      // A select that has no such option is now empty. Go back to its first one.
+      if (field.selectedIndex === -1) field.selectedIndex = 0;
+    }
+    all = !!history.state?.all;
     showResults();
   }
   if (page === "search" || page === "findings") {
@@ -204,19 +207,24 @@ document.addEventListener("keydown", e => {
     focusSearch();
   }
 });
-query.form.onsubmit = e => { e.preventDefault(); showResults(); };
-query.oninput = () => { all = false; showResults(); };
+// Shows what was chosen and keeps it in the address, so that it is all still there on coming back from a paper's page.
+// Without that, the browser puts the choices back into the controls by itself, and the cards do not follow.
+function choose(long) {
+  all = long;
+  showResults();
+  const chosen = new URLSearchParams(fields.filter(field => field === sort ? sort.selectedIndex : field.value.trim()).map(field => [field.id, field.value]));
+  history.replaceState({all}, "", ("#findings?" + chosen).replace(/\?$/, ""));
+}
+query.form.onsubmit = e => e.preventDefault();
+query.oninput = () => choose(false);
 for (const select of [...filters, sort]) select.onchange = query.oninput;
 rank.onchange = showScorecard;
 clear.onclick = () => {
-  query.value = "";
-  for (const select of filters) select.value = "";
-  showResults();
-  query.focus();
+  for (const field of [query, ...filters]) field.value = "";
+  choose(false);
 };
 function showAll() {
-  all = true;
-  showResults();
+  choose(true);
   return byId("results").children;
 }
 more.onclick = () => showAll()[first].querySelector("a").focus({preventScroll:true});

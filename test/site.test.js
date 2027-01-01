@@ -207,45 +207,35 @@ test("a finding of Paper Audit's own is marked, and never credited to Audit Scie
   assert.throws(() => prepareReviews([own, {...own, doi: "10.0000/own-2"}]), /Duplicate finding own-1/);
 });
 
-test("a finding from another source names it, links to it and says how far it is confirmed", async t => {
-  const finding = (outside, source, status, more) => ({ ...imported.findings[0], audit: undefined, title: `Outside ${outside}`, outside, source, status, dated: "2026-03-31", url: `https://example.com/${outside}?a=1&b=2`, ...more });
-  const from = (name, findings, more) => ({ ...paper, doi: `10.0000/${name}`, findings, ...more });
-  const items = [
-    from("university", [finding(1, "Kyoto University", "Institutional finding")], { notice: [{ type: "Correction published", doi: "10.0000/c" }, { type: "Expression of concern published", doi: "10.0000/e" }] }),
-    from("site", [finding(2, "Audit Academia", "Found by AI, not confirmed", { by: "@user, model" })]),
-    from("reader", [finding(3, "Anonymous reader", "Public comment, confirmed by a correction", { by: ["in the correction", "訂正"] })])
-  ];
+test("a finding from another source names it, links to it and is not credited to anyone else", async t => {
+  const finding = (outside, status, more) => ({ ...imported.findings[0], audit: undefined, title: `Outside ${outside}`, outside, source: "Audit Academia", status, dated: "2026-03-31", url: `https://example.com/${outside}?a=1&b=2`, ...more });
+  const from = (name, findings) => ({ ...paper, doi: `10.0000/${name}`, findings });
+  const items = [from("site", [finding(1, "Found by AI, not confirmed", { by: "@user, model" })]), from("reader", [finding(2, "Public comment, not confirmed")])];
   const dir = await site(t, [imported, ...items]);
   const read = async (name, lang) => inLanguage(await readFile(join(dir, `papers/10.0000-${name}/index.html`), "utf8"), lang);
-  const university = await read("university", "en");
-  assert.match(university, /<li class="source">Kyoto University<\/li><li class="confirmed">Institutional finding<\/li>/);
-  assert.match(university, /Findings by<\/dt><dd><a href="https:\/\/example\.com\/1\?a=1&amp;b=2">Kyoto University ↗/);
-  assert.match(university, /<a href="https:\/\/example\.com\/1\?a=1&amp;b=2">Source: Kyoto University, 2026-03-31 ↗/);
-  assert.match(university, /This site did not make them\./);
-  assert.match(university, /does not say whom the institution held responsible/);
-  // Both notices, in the order of the data.
-  assert.match(university, /doi\.org\/10\.0000\/c">Correction published ↗<\/a><\/li><li class="alert"><a href="https:\/\/doi\.org\/10\.0000\/e">Expression of concern published ↗/);
-  assert.match(await read("university", "ja"), /出典：京都大学、2026-03-31 ↗/);
-  assert.match(await read("university", "ja"), /<li class="confirmed">機関認定<\/li>/);
-  const academia = await read("site", "en");
-  assert.match(academia, /<li class="source">Audit Academia<\/li><li class="open">Found by AI, not confirmed<\/li>/);
-  assert.match(academia, /Source: Audit Academia \(@user, model\), 2026-03-31 ↗/);
-  assert.match(academia, /not allegations of misconduct, fraud or intent by any author/);
-  assert.match(await read("reader", "en"), /<li class="confirmed">Public comment, confirmed by a correction<\/li>/);
-  assert.match(await read("reader", "ja"), /出典：匿名の読者（訂正）、2026-03-31 ↗/);
+  const html = await read("site", "en");
+  assert.match(html, /<li class="source">Audit Academia<\/li><li class="open">Found by AI, not confirmed<\/li>/);
+  assert.match(html, /Findings by<\/dt><dd><a href="https:\/\/example\.com\/1\?a=1&amp;b=2">Audit Academia \(@user, model\) ↗/);
+  assert.match(html, /<a href="https:\/\/example\.com\/1\?a=1&amp;b=2">Source: Audit Academia \(@user, model\), 2026-03-31 ↗/);
+  assert.match(html, /not allegations of misconduct, fraud or intent by any author/);
+  assert.match(await read("site", "ja"), /出典：Audit Academia（@user, model）、2026-03-31 ↗/);
+  assert.match(await read("reader", "ja"), /<li class="open">公開指摘（未確定）<\/li>/);
+  assert.match(await read("reader", "ja"), /出典：Audit Academia、2026-03-31 ↗/);
   // None of them looks like a finding of Audit Science or of this site.
-  for (const name of ["university", "site", "reader"]) assert.doesNotMatch(await read(name, "en"), /audit\.science\/finding|Audit Science’s AI|own AI audit|Paper Audit’s own/, name);
-  // The list of papers filters by source and by status, with only the options that it needs.
-  const list = await readFile(join(dir, "papers/index.html"), "utf8");
-  assert.deepEqual(controls(list).get("by"), ["Audit Science", "Audit Academia", "Kyoto University", "Anonymous reader"]);
-  assert.deepEqual(controls(list).get("status"), ["Found by AI, not confirmed", "Public comment, confirmed by a correction", "Institutional finding"]);
-  const withOutside = changes => () => prepareReviews([from("site", [finding(2, "Audit Academia", "Found by AI, not confirmed", changes)])]);
+  for (const name of ["site", "reader"]) assert.doesNotMatch(await read(name, "en"), /audit\.science\/finding|Audit Science’s AI|own AI audit|Paper Audit’s own/, name);
+  // The list of papers filters by source and by status, but only where there is something to choose.
+  const list = controls(await readFile(join(dir, "papers/index.html"), "utf8"));
+  assert.deepEqual(list.get("by"), ["Audit Science", "Audit Academia"]);
+  assert.deepEqual(list.get("status"), ["Found by AI, not confirmed", "Public comment, not confirmed"]);
+  const single = controls(await readFile(join(await site(t, [imported]), "papers/index.html"), "utf8"));
+  assert.ok(single.has("place") && !single.has("by") && !single.has("status"));
+  const withOutside = changes => () => prepareReviews([from("site", [finding(1, "Found by AI, not confirmed", changes)])]);
   for (const [changes, message] of [
     [{ source: "Somewhere" }, /Unknown label in .*\.source/], [{ source: undefined }, /\.source/], [{ status: "Proved" }, /Unknown label in .*\.status/],
     [{ dated: "2026-02-30" }, /Invalid date in .*\.dated/], [{ url: "http://example.com/" }, /Invalid link/], [{ url: "javascript:alert(1)" }, /Invalid link/],
     [{ url: undefined }, /\.url/], [{ by: " " }, /\.by/], [{ outside: 0 }, /Invalid number/], [{ own: 1 }, /Two sources/]
   ]) assert.throws(withOutside(changes), message);
-  assert.throws(() => prepareReviews([items[0], from("again", [finding(1, "Audit Academia", "Found by AI, not confirmed")])]), /Duplicate finding outside-1/);
+  assert.throws(() => prepareReviews([items[0], from("again", [finding(1, "Found by AI, not confirmed")])]), /Duplicate finding outside-1/);
 });
 
 test("the published data gives every finding a source, a type, an effect and both languages", async t => {
@@ -257,8 +247,11 @@ test("the published data gives every finding a source, a type, an effect and bot
   assert.match(home, new RegExp(`id="finding-count">${papers.flatMap(paper => paper.findings).length}<`));
   assert.match(home, new RegExp(`<a href="funding/"><b id="funding-papers">${funding.length}<`));
   assert.doesNotMatch(home, /<!-- (?:audited|outside) -->/);
-  // Retracted papers stay out.
+  // Retracted papers stay out, and so do findings from other sources that the journal has dealt with.
   assert.ok(papers.every(({ notices }) => notices.every(({ type }) => type !== "Retraction published")));
+  assert.ok(papers.every(({ notices, findings }) => !notices.length || findings.every(({ outside }) => !outside)));
+  // A browser would put old choices back into the controls by itself, and the cards would not match them.
+  for (const [tag] of home.matchAll(/<select [^>]*>/g)) assert.match(tag, / autocomplete="off"/);
   assert.deepEqual(scripts(home), ['<script src="lang.js">', '<script type="module" src="paper.js">']);
   for (const paper of papers) {
     const html = await read(`papers/${paper.id}/index.html`);
@@ -343,9 +336,6 @@ test("fail the build on a broken or unmatched figure", async t => {
   const picture = { name: "A", size: [100, 100] };
   const image = { type: "image", title: "Test", a: picture, b: picture, together: "B on A", matrix: [1, 0, 0, 1, 0, 0] };
   assert.match(drawFigure(7, image), /class="frame a"/);
-  // A drawing says where the real pictures are, in the words of its data when it has some.
-  assert.match(drawFigure(7, image), /Drawing, not the actual images\. See the original finding for those\./);
-  assert.match(drawFigure(7, { ...image, scene: "blot", see: ["See the correction.", "訂正で見られます。"] }), /Drawing, not the actual images\. See the correction\.<.*模式図です。訂正で見られます。/);
   for (const [figure, message] of [
     [undefined, /Figure 7: unknown type/],
     [{ ...good, type: "toString" }, /unknown type/],
@@ -356,7 +346,6 @@ test("fail the build on a broken or unmatched figure", async t => {
     [{ ...good, count: { n: 3, of: 2, text: "values" } }, /count is wrong/],
     [{ ...image, matrix: [1, 0, 0, 1, 0] }, /"matrix"/],
     [{ ...image, scene: "photo" }, /unknown scene/],
-    [{ ...image, see: ["See the paper."] }, /"see"/],
     // A missing value must stop the build, not count as zero.
     [{ type: "curves", title: "Test", a: "A", b: "B", together: "Both", parts: [{ y: [1, null, 3] }] }, /a number is missing/],
     [{ type: "bars", title: "Test", names: [["a", "A"]], max: 100, rows: [{ name: "x", parts: [["a", null]], total: "?" }] }, /a number is missing/],
@@ -526,10 +515,10 @@ test("every filter option matches a row, every row has an option, and both langu
   const home = await read("index.html");
   const published = await data(dir, "reviews.js");
   const found = published.flatMap(paper => paper.findings.map(() => paper));
-  for (const [, place, n] of home.match(/<select [^>]*id="place">(.*?)<\/select>/)[1].matchAll(/<option value="([^"]+)" data-ja="[^"]+">[^<]+ \((\d+)\)</g)) {
+  for (const [, place, n] of home.match(/<select [^>]*id="place"[^>]*>(.*?)<\/select>/)[1].matchAll(/<option value="([^"]+)" data-ja="[^"]+">[^<]+ \((\d+)\)</g)) {
     assert.equal(found.filter(paper => paper.places.includes(place)).length, Number(n), place);
   }
-  const amounts = [...home.match(/<select [^>]*id="amount">(.*?)<\/select>/)[1].matchAll(/<option value="([^"]+)"/g)].map(([, value]) => value);
+  const amounts = [...home.match(/<select [^>]*id="amount"[^>]*>(.*?)<\/select>/)[1].matchAll(/<option value="([^"]+)"/g)].map(([, value]) => value);
   for (const paper of published) assert.equal(amounts.filter(option => option === "none" ? !paper.funders : within(paper.budget, option)).length, 1, paper.id);
 });
 

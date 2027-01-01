@@ -14,21 +14,14 @@ The findings marked "Paper Audit's own" come from the editor's own AI audit of p
 
 The AI system named on the paper's page compares the numbers with the paper and works them out again before it writes the summary. The audit's working sheet is private. Keep its IDs, file paths and notes out of this repository.
 
-The other findings come from sites where people post audits made with AI, from universities that investigated a paper, and from readers who commented in public. They have `outside` in place of `audit`, and say who made them (`source`), how far they are confirmed (`status`), when they were published (`dated`) and where (`url`). One is listed only if it meets four conditions:
+The other findings come from sites where people post audits made with AI. So far there is one, Audit Academia. They have `outside` in place of `audit`, and say who made them (`source`), how they were made (`status`), when they were published (`dated`) and where (`url`). One is listed only if it meets four conditions:
 
 - The paper has authors in Japan or Japanese funding.
-- The source names the paper, or public documents identify it, and says what is wrong.
+- The source names the paper and says what is wrong.
 - The editor's survey of such sources rated the finding critical.
-- The paper has not been retracted, and no institution has cleared it.
+- Nobody has dealt with it yet. The journal has published no correction, expression of concern or retraction, and no institution has published a conclusion, whichever way it went. Take the finding off when one comes out.
 
-The AI system named on the paper's page compares the finding with its source, the paper and the journal's notices before it writes the summary. Report an institution's finding as that institution's, never as this site's view, and leave out who was held responsible. The statuses are:
-
-| `status` | When to use it |
-| --- | --- |
-| `Found by AI, not confirmed` | An AI read the paper or its data. No journal or institution is known to have confirmed the finding. |
-| `Public comment, not confirmed` | A reader pointed it out in public. No journal or institution is known to have confirmed it. |
-| `Public comment, confirmed by a correction` | A published correction later confirmed the comment. Give the correction in `notice`. |
-| `Institutional finding` | An institution investigated the paper and published its conclusion. A preliminary inquiry, or a case whose document does not identify the paper, is not enough. |
+The AI system named on the paper's page compares the finding with its source, the paper and the journal's notices before it writes the summary. `status` is `Found by AI, not confirmed`, or `Public comment, not confirmed` for a reader who pointed it out in public.
 
 The editor, Yasufumi Nakata, publishes the summaries and figures but does not check every one. The build does not audit papers. Every paper page states who made the findings, which AI system wrote the text and when, and whether the editor checked it. The build fails if the AI system or the date is missing. A review without a `checked` note is shown as not checked.
 
@@ -39,7 +32,7 @@ The editor, Yasufumi Nakata, publishes the summaries and figures but does not ch
 Every finding has a figure in [figures.js](figures.js), under its Audit Science number, or under `own-` or `outside-` and its number. The top of that file describes the types and their fields. [scripts/figure.js](scripts/figure.js) checks the data and draws it as HTML and SVG, in both languages. The build puts the figure on the paper's page and in the list on the home page.
 
 - Take the numbers from the evidence that Audit Science publishes with the finding, from the paper for Paper Audit's own, or from the source, the paper and its corrections for the others, and compare each one with it. If anything is worked out or approximate, say so in `note`.
-- Do not copy pictures from the papers or from Audit Science. The `image` type draws made-up shapes that show how two pictures line up, and says that it is a drawing. `see` says where the pictures are when that is not the original finding.
+- Do not copy pictures from the papers or from Audit Science. The `image` type draws made-up shapes that show how two pictures line up, and says that it is a drawing.
 - Leave nothing blank. A missing number, a wrong count or a figure without its finding fails the build, and the tests fail when a finding has no figure.
 
 The build adds a line on the paper's funding to the foot of each figure.
@@ -50,7 +43,7 @@ The [Funding page](https://www.yasufumi.net/audit-science/funding/) lists the pa
 
 The data is in [funding.js](funding.js), one row per paper, joined to `reviews.js` by DOI. A row without a review fails the build. `evidence` records where the funding was found: `paper` when the paper or its preprint names the funder, `index` when only OpenAlex does, and `kaken` when only a KAKEN project report lists the paper. A `paper` row lists only the projects that the paper names, and leaves out others whose KAKEN reports list the paper. Author names belong in `authors.js`. Update the date in `checked` when the funding is read again.
 
-`amount` is the whole project's budget in thousands of yen, direct and indirect costs, as published by KAKEN or AMEDfind. It is not the amount spent on the paper. Leave it out when no budget is published. AMEDfind's terms forbid automated searching, so look its projects up by hand. JST's project database gives none. Set `shared: true` on platforms and hubs that many groups use, so that their budgets stay out of every total. Set `kaken: true` on a project when the paper names the funder but only KAKEN gives the number. Where a public document says how much was spent on the paper, give that in `note`, in English and Japanese.
+`amount` is the whole project's budget in thousands of yen, direct and indirect costs, as published by KAKEN or AMEDfind. It is not the amount spent on the paper. Leave it out when no budget is published. AMEDfind's terms forbid automated searching, so look its projects up by hand. JST's project database gives none. Set `shared: true` on platforms and hubs that many groups use, so that their budgets stay out of every total. Set `kaken: true` on a project when the paper names the funder but only KAKEN gives the number.
 
 No database gives project budgets for MEXT's other programmes, but the ministry's yearly [programme reviews](https://www.mext.go.jp/a_menu/kouritsu/detail/1334066.htm) (行政事業レビュー) list whom it paid and how much. For a project with a grant number, `paid` holds what each fiscal year brought `payee`, the lead institution, with the `url` of the review that says so, and the project's `amount` is the sum. The build fails when they differ, or when a year or its link is missing. Leave out money that a review lists apart, such as PRISM. The payments of a fiscal year appear in the next year's review, under 支出先 in the government's [RS system](https://rssystem.go.jp/), so add a year when the funding is read again.
 
@@ -70,7 +63,9 @@ Each paper page lists the paper's authors under its title. Those identified in K
 
 ## Filters
 
-The lists of findings, papers, funding and authors can be filtered by institution and amount, and sorted. The findings and the papers can also be sorted by who made the finding, and filtered by the source and the status. The home page does this in [paper.js](paper.js). All other pages use [list.js](list.js), which reads the values from data attributes that the build writes on each row. The choices are kept in the page address there, so a filtered list can be linked. Without JavaScript those pages show the full list.
+The lists of findings, papers, funding and authors can be filtered by institution and amount, and sorted. The findings and the papers can also be sorted by who made the finding, and filtered by the source. A filter for the status appears once there are two of them. The home page does this in [paper.js](paper.js). All other pages use [list.js](list.js), which reads the values from data attributes that the build writes on each row. Without JavaScript those pages show the full list.
+
+The choices are kept in the page address, after `#` on the home page and after `?` on the others, so a filtered list can be linked and is still filtered on coming back from a paper. The selects on the home page have `autocomplete="off"`, because a browser otherwise puts old choices back into them by itself, and the cards would not match.
 
 ## Languages
 
@@ -80,7 +75,7 @@ Both versions of the interface text are in the HTML, as `<span lang="en">` and `
 
 ## What a finding means
 
-A finding describes a possible discrepancy in a published paper and its possible effect on the results. Most are an AI's reading of the paper, not a verdict, and have not been through journal peer review. An institutional finding is the decision of that institution, which the site reports and links to. The site itself makes no allegation of misconduct, fraud or intent by any author, and being an author does not mean having been involved. The home page, the methodology section, the paper index and every paper page say so.
+A finding describes a possible discrepancy in a published paper and its possible effect on the results. It is an AI's reading of the paper, not a verdict, and has not been through journal peer review. The site makes no allegation of misconduct, fraud or intent by any author, and being an author does not mean having been involved. The home page, the methodology section, the paper index and every paper page say so.
 
 ## Corrections
 
@@ -118,9 +113,9 @@ Each finding can also have these fields.
 | `audit` | The number of the Audit Science finding that this one summarises. The page then credits Audit Science and links to it, and `figures.js` uses the same number. Never leave it out for a finding that came from there. |
 | `own` | In place of `audit`, the number of a finding from Paper Audit's own AI audit: 1, 2, 3 and so on. Never use a number again. `figures.js` files the figure as `own-1`. |
 | `outside` | In place of `audit`, the number of a finding from any other source: 1, 2, 3 and so on. Never use a number again. `figures.js` files the figure as `outside-1`. The five fields below go with it. |
-| `source`, `status` | Who made the finding and how far it is confirmed, from `labels.js` |
-| `dated`, `url` | The day the source published it, or the day printed there, as `YYYY-MM-DD`, and the page or document that says so |
-| `by` | Optional. The account and the AI that made the finding, or a remark as `[English, Japanese]` |
+| `source`, `status` | Who made the finding and how, from `labels.js` |
+| `dated`, `url` | The day the source published it, or the day printed there, as `YYYY-MM-DD`, and the page that says so |
+| `by` | Optional. The account and the AI that made the finding |
 
 By default the DOI determines the path. For example, DOI `10.0000/Example.1` maps to `/audit-science/papers/10.0000-example.1/`. Supplying `id: "000001"` gives `/audit-science/papers/000001/`. Keep the identifier stable after publication. A title change or reordering does not affect the URL.
 
